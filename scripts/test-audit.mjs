@@ -156,9 +156,20 @@ test('Chromium renders accessible navigation and uses the actual Service Worker 
         await page.evaluate(() => navigator.serviceWorker.ready);
         await page.waitForFunction(() => !!navigator.serviceWorker.controller);
         assert.equal(await page.$('#logoutBtn'), null);
-        assert.equal(await page.$eval('.hp-hero-ctas', el => getComputedStyle(el).gap), '16px');
-        assert.match(await page.$eval('.hp-hero-ctas', el => el.textContent), /Explore Tools/);
-        assert.ok(!(await page.$eval('.hp-hero-ctas', el => el.textContent)).includes('Try the Examples'));
+        for (const removed of ['.hp-hero-ctas', '.hp-search-wrap', '#security-architecture', '#capabilities', '#how-it-works', '#faq']) {
+            assert.equal(await page.$(removed), null, `Removed homepage element still present: ${removed}`);
+        }
+        const footerStyles = await page.evaluate(() => {
+            const pick = el => {
+                const style = getComputedStyle(el);
+                return { fontFamily: style.fontFamily, fontSize: style.fontSize, fontWeight: style.fontWeight, lineHeight: style.lineHeight, color: style.color };
+            };
+            return {
+                link: pick(document.querySelector('.hp-footer a[href="/dmca"]')),
+                cookie: pick(document.querySelector('#footerCookiePreferences'))
+            };
+        });
+        assert.deepEqual(footerStyles.cookie, footerStyles.link, 'Cookie Preferences button must match legal footer links');
         assert.equal(await page.$eval('svg[aria-label="PRIVACY FREEDOM SIMPLICITY SECURITY TRUST"]', el =>
             [...el.querySelectorAll('text')].map(text => text.textContent).join(' ')), 'PRIVACY FREEDOM SIMPLICITY SECURITY TRUST');
         for (const width of [390, 1280]) {

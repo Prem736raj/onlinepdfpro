@@ -101,11 +101,10 @@ test('protected tools use the public Turnstile widget key observed in the accoun
     }
 });
 
-test('the clean sitemap contains real canonical pages and no empty product detail', () => {
+test('the clean sitemap contains real canonical pages without removed study materials', () => {
     const urls = [...fs.readFileSync(path.join(site, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
     assert.equal(new Set(urls).size, urls.length);
-    assert.ok(!urls.some(url => url.includes('.html') || url.includes('viewstudymaterials')));
-    assert.ok(urls.includes('https://onlinepdfpro.com/products/dbms-notes'));
+    assert.ok(!urls.some(url => url.includes('.html') || /study-materials|dbms-notes|viewstudymaterials/.test(url)));
     for (const url of urls) {
         const pathname = new URL(url).pathname;
         const file = pathname.endsWith('/') ? `${pathname}index.html` : `${pathname}.html`;
@@ -113,27 +112,14 @@ test('the clean sitemap contains real canonical pages and no empty product detai
     }
 });
 
-test('DBMS notes detail page renders 7 vertical chapter cards with new-tab View PDF and Download PDF without inline viewer', () => {
-    const html = fs.readFileSync(path.join(site, 'products/dbms-notes.html'), 'utf8');
-    assert.match(html, /DBMS Complete Notes/);
-    assert.match(html, /Free Study Materials for College Studies/i);
-    assert.match(html, /CHAPTER 01 • 30 PAGES • FREE PDF/);
-    assert.match(html, /CHAPTER 07 • 28 PAGES • FREE PDF/);
-    assert.match(html, /class="chapter-btn-view"[^>]*href="\/assets\/study-materials\/dbms-chapter-01\.pdf"[^>]*target="_blank"/);
-    assert.match(html, /download="DBMS-Chapter-01-Fundamentals\.pdf"/);
-    assert.ok(!html.includes('back-link'), 'No back-link should appear on the study material detail page');
-    assert.ok(!html.includes('pdf-viewer-container'), 'No inline PDF viewer should appear on the study material detail page');
-    const schemas = [];
-    let renderedChapters = 0;
-    walk(parse(html), node => {
-        if (node.tagName === 'script' && attribute(node, 'type') === 'application/ld+json') schemas.push(JSON.parse(node.childNodes[0].value));
-        if (node.tagName === 'article' && (attribute(node, 'class') || '').includes('chapter-card')) renderedChapters++;
-    });
-    const work = schemas.find(schema => schema['@type'] === 'CreativeWork');
-    assert.equal(work.isAccessibleForFree, true);
-    assert.equal(work.url, 'https://onlinepdfpro.com/products/dbms-notes');
-    assert.equal(renderedChapters, 7);
-    assert.match(fs.readFileSync(path.join(site, 'viewstudymaterials.html'), 'utf8'), /noindex, follow/);
+test('deleted study material routes and assets are absent so requests fall through to 404', () => {
+    for (const removed of ['study-materials.html', 'products/dbms-notes.html', 'viewstudymaterials.html', 'assets/study-materials', 'js/store.js', 'css/product-detail.css']) {
+        assert.equal(fs.existsSync(path.join(site, removed)), false, `Removed study material artifact still generated: ${removed}`);
+    }
+    const redirectsContent = fs.readFileSync(path.join(root, 'src/_redirects'), 'utf8');
+    assert.ok(!/study-materials|dbms-notes|viewstudymaterials/.test(redirectsContent), 'No redirects should point to deleted study material routes');
+    const swContent = fs.readFileSync(path.join(site, 'sw.js'), 'utf8');
+    assert.ok(!/study-materials|store\.js/.test(swContent), 'Service Worker must not reference deleted study material routes or store.js');
 });
 
 test('HTML preparation preserves executable scripts and user-facing content while fixing URLs', () => {

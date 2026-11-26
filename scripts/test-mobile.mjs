@@ -126,17 +126,17 @@ try {
   if (!probe) {
     for (const [width, height] of [[320, 740], [390, 844], [768, 1024]]) {
       const { context, page } = await createIsolatedPage(width, height, true);
-      await page.goto(base + '/products/dbms-notes', { waitUntil: 'load' });
+      await page.goto(base + '/about', { waitUntil: 'load' });
       assert.ok(await reachable(page, '#menuToggle', 36), 'Mobile menu must be reachable by touch');
       await page.tap('#menuToggle');
       assert.equal(await page.$eval('#menuToggle', el => el.getAttribute('aria-expanded')), 'true');
       assert.ok(await reachable(page, '#nav a[href="/tools"]'), 'Opened menu must expose navigation');
       await page.keyboard.press('Escape');
       assert.equal(await page.$eval('#menuToggle', el => el.getAttribute('aria-expanded')), 'false');
-      assert.ok(await reachable(page, '#viewPdfButton'), 'Chapter 1 View PDF button must be reachable on mobile');
-      assert.ok(await reachable(page, '#downloadPdfButton'), 'Chapter 1 Download PDF button must be reachable on mobile');
+      await page.goto(base + '/tools', { waitUntil: 'load' });
+      assert.ok(await reachable(page, '.tp-card'), 'Tool directory cards must be reachable on mobile');
       await context.close();
-      console.log(`PASS mobile interactions ${width}×${height}: menu and 3 DBMS chapter cards`);
+      console.log(`PASS mobile interactions ${width}×${height}: menu and tools directory`);
     }
   }
 } finally {

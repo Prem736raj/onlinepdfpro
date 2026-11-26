@@ -42,9 +42,8 @@ const measured = {
     homepage: size('_site/index.html'),
     coreCss: ['_site/css/style.css', '_site/css/mobile-fix-v2.css', '_site/css/tools-v2.css', '_site/css/analytics.css']
         .reduce((total, file) => total + size(file), 0),
-    coreJs: ['_site/js/app.js', '_site/js/store.js', '_site/js/analytics.js']
+    coreJs: ['_site/js/app.js', '_site/js/analytics.js']
         .reduce((total, file) => total + size(file), 0),
-    productCss: size('_site/css/product-detail.css'),
     site: sumFiles('_site') - editorFonts,
     editorFonts
 };
@@ -53,7 +52,6 @@ const budgets = {
     homepage: 100_000,
     coreCss: 180_000,
     coreJs: 140_000,
-    productCss: 20_000,
     site: 32_000_000,
     // Four locally hosted Tinos styles preserve Word/Times serif edits.
     // These fonts are requested only by the editor, not by the main site.

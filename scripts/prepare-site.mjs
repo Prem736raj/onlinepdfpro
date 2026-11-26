@@ -125,7 +125,7 @@ export function prepareHtml(html, { canonicalPath, routes, aliases = new Map(), 
                 if (Array.isArray(value)) value.forEach(updateSiteDescription);
                 else if (value && typeof value === 'object') {
                     if (value['@type'] === 'WebSite' && value.url === `${origin}/`) {
-                        value.description = 'PDF tools with practical examples and previewable AI-assisted study drafts.';
+                        value.description = 'Free browser PDF tools to merge, split, compress, edit, sign, and convert documents privately.';
                     }
                     Object.values(value).forEach(updateSiteDescription);
                 }
