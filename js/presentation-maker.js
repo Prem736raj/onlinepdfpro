@@ -623,32 +623,32 @@ const DECK_THEMES = {
     }
 };
 
-const SAMPLE_SEMINAR_OUTLINE = `# Database Management Systems (DBMS)
-Architecture, Normalization & Transaction Concurrency
+const SAMPLE_SEMINAR_OUTLINE = `# Privacy-First Document Workflows
+Local Processing, WebAssembly & High-Speed PDF Pipelines
 
-# Why DBMS Over File Systems?
-Eliminates redundant data storage across departments
-Enforces ACID properties for concurrent multi-user access
-Centralized security, role-based access, and automated backup recovery
-Declarative SQL querying with cost-based query optimization
+# Why Local Browser Processing Matters
+Eliminates uploading sensitive contracts and records to external servers
+Processes pages directly inside browser RAM with zero server retention
+Instant conversion, merging, and compression with zero upload wait times
+Full compatibility across modern desktop and mobile browsers
 
-# Three-Schema ANSI/SPARC Architecture
-External Level: Custom user views and restricted API projections
-Conceptual Level: Logical entities, attributes, and foreign key relationships
-Physical Level: B+ Tree index structures, data pages, and disk blocks
-Data Independence: Modify physical storage without breaking application queries
+# Modular PDF Processing Pipeline
+Input Layer: Drag-and-drop file validation and encrypted PDF detection
+Engine Layer: WebAssembly rendering, vector extraction, and compression
+Layout Layer: Page reordering, rotation, merging, and watermarking
+Export Layer: Crisp vector typography and downloadable output files
 
-# Normalization & Schema Quality
-1NF: Ensure atomic attribute values and eliminate repeating groups
-2NF: Remove partial dependencies on composite primary keys
-3NF: Eliminate transitive dependencies between non-prime attributes
-BCNF: Every functional dependency determinant must be a superkey
+# Performance & Quality Optimization
+Streaming page rendering keeps memory usage predictable on large files
+Subsetting embedded fonts preserves crisp text without bloated file sizes
+Smart image downsampling shrinks scanned PDFs while keeping readability
+Deterministic client-side output without server queue bottlenecks
 
-# Concurrency Control & Indexing
-Two-Phase Locking (2PL) guarantees conflict-serializable schedules
-MVCC enables non-blocking reads with snapshot isolation
-B+ Trees provide O(log N) range scans and equality lookups
-Write-Ahead Logging (WAL) ensures durability after system crash`;
+# Security & Offline Resilience
+Strict Content Security Policy blocks untrusted script execution
+Service Worker caches static assets for instant offline tool access
+Zero mandatory sign-ups or personal account tracking
+Automatic memory cleanup when you close or reload the tab`;
 
 const STARTER_DECKS = [
     {
@@ -701,7 +701,7 @@ Direct browser export to PowerPoint (.pptx) and high-DPI PDF
 Zero customer acquisition cost driven by organic search and referrals
 
 # Business Model & 12-Month Roadmap
-Q1-Q2: Core document suite & study materials marketplace
+Q1-Q2: Core PDF & document conversion suite
 Q3: Team brand kits, custom fonts, and collaborative slide libraries
 Q4: Enterprise workspace licensing and API integrations`
     },

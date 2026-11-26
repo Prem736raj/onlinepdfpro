@@ -12,7 +12,6 @@ const STATIC_ASSETS = [
     '/404',
     '/about',
     '/tools',
-    '/study-materials',
     '/dmca',
     '/privacy',
     '/terms',
@@ -25,7 +24,6 @@ const STATIC_ASSETS = [
     // JS core
     'js/app.js',
     'js/auth.js',
-    'js/store.js',
     'release.json',
 
     // Images & manifest
@@ -122,7 +120,7 @@ self.addEventListener('fetch', (event) => {
     }
 
     // --- Strategy 2: Network-first for JavaScript files ---
-    // This prevents stale JS (auth.js, store.js, app.js etc.) from being served
+    // This prevents stale JS (auth.js, app.js etc.) from being served
     // after deployments that add new features like Razorpay checkout.
     const isJavaScript = url.pathname.endsWith('.js') && url.origin === self.location.origin;
     if (isJavaScript) {

@@ -11,8 +11,7 @@ permalink: /sitemap.xml
   { url: '/dmca', priority: '0.5', changefreq: 'yearly' },
   { url: '/privacy', priority: '0.5', changefreq: 'yearly' },
   { url: '/terms', priority: '0.5', changefreq: 'yearly' },
-  { url: '/disclaimer', priority: '0.5', changefreq: 'yearly' },
-  { url: '/study-materials', priority: '0.9', changefreq: 'weekly' }
+  { url: '/disclaimer', priority: '0.5', changefreq: 'yearly' }
 ] -%}
 {%- for page in staticPages %}
   <url>
@@ -27,13 +26,6 @@ permalink: /sitemap.xml
     <loc>https://onlinepdfpro.com{{ tool.href }}</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-  </url>
-{%- endfor %}
-{%- for id, product in storeProducts %}
-  <url>
-    <loc>https://onlinepdfpro.com{{ product.url }}</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
   </url>
 {%- endfor %}
 </urlset>

@@ -147,14 +147,7 @@ for (const page of ['src/tools/pdf-to-word.html', 'src/tools/word-to-pdf.html'])
     const source = read(page);
     check(/render\(container/.test(source) && /reset\(turnstileWidgetId\)/.test(source), `${page} explicitly renders and resets Turnstile by widget ID`);
 }
-const storeSource = read('src/js/store.js');
-check(/viewStudyPdf|downloadStudyPdf/i.test(storeSource) && /dbms-chapter-01\.pdf/.test(storeSource), 'Free study materials flow exposes View and Download PDF helpers');
-const studySource = read('src/study-materials.html');
-const studyDetailSource = read('src/_includes/study-detail.njk');
-check(/catalog-cover/.test(studySource) && /products\/dbms-notes/.test(studySource) && /catalog-actions/.test(studySource) && /dbms-chapter-01\.pdf/.test(studySource), 'Study materials listing stays focused on the cover and free View/Download actions');
-check(/chapter-card/.test(studyDetailSource) && /chapter-btn-view/.test(studyDetailSource) && /target="_blank"/.test(studyDetailSource) && !/pdf-viewer-container/.test(studyDetailSource) && !/back-link/.test(studyDetailSource), 'Study material detail page renders 3 vertical chapter cards with new-tab PDF view and download without inline viewer or legacy store sidebar');
-check(/includes/.test(storeSource) && /previewPages/.test(storeSource) && /products\/dbms-notes/.test(storeSource), 'Study material product metadata supports reusable static detail pages');
-check(createRequire(import.meta.url)('../src/_data/dbmsPages.js').length === 30, 'DBMS Chapter 1 study guide dataset contains all 30 pages');
+check(!exists('src/study-materials.html') && !exists('src/products/dbms-notes.njk') && !exists('src/viewstudymaterials.njk') && !exists('src/_includes/study-detail.njk') && !exists('src/assets/study-materials') && !exists('src/js/store.js') && !exists('src/_data/dbmsPages.js') && !exists('src/_data/storeProducts.js'), 'Deprecated study materials pages, PDFs, and store metadata are removed');
 const pageNumbers = read('src/tools/add-page-numbers-to-pdf.html');
 check(/textContent\s*=\s*`\s*\$\{file\.name\}/.test(pageNumbers) && !/textContent\s*=\s*`[^`]*escapeHTML\(file\.name\)/.test(pageNumbers), 'File names assigned through textContent are not double-escaped');
 
@@ -209,7 +202,6 @@ if (exists('_site/release.json')) {
 check(/\.wrangler\//.test(read('.gitignore')), 'Wrangler runtime files are ignored');
 check(exists('src/_redirects') && /about-us/.test(read('src/_redirects')), 'Legacy About URLs have redirects');
 check(/tools\/qr-generator\.html\s+\/tools\/qr-code-generator\s+301/.test(read('src/_redirects')) && /text-to-audio\.html\s+\/text-to-speech\s+301/.test(read('src/_redirects')), 'Legacy tool aliases redirect to final clean URLs');
-check(!/@supabase\/supabase-js/.test(read('src/study-materials.html')) && !/@supabase\/supabase-js/.test(read('src/_includes/study-detail.njk')), 'Study materials pages do not load sign-in scripts');
 check(!/@supabase\/supabase-js/.test(read('src/_includes/base.njk')), 'Shared base layout does not load sign-in scripts');
 check(/note-item\.active \.note-title/.test(read('src/pdf-scratchpad.html')), 'Scratchpad updates the active note title selector');
 const sharedApp = read('src/js/app.js');
@@ -345,38 +337,6 @@ async function browserSmoke() {
         await page.goto(`${base}/tools/merge-pdf.html`, { waitUntil: 'domcontentloaded' });
         await page.waitForFunction(() => document.querySelectorAll('[data-generated-related-tools] .related-tool-card').length === 3, { timeout: 5000 });
         check(await page.$eval('[data-generated-related-tools]', node => node.querySelector('h2')?.textContent === 'Related tools'), 'Registry renders related tools on tool pages');
-
-        await page.setViewport({ width: 1280, height: 900 });
-        await page.goto(`${base}/study-materials.html`, { waitUntil: 'domcontentloaded' });
-        await page.waitForSelector('.catalog-cover', { timeout: 5000 });
-        const catalogState = await page.evaluate(() => ({
-            imageLoaded: Boolean(document.querySelector('.catalog-cover')?.complete && document.querySelector('.catalog-cover')?.naturalWidth > 0),
-            actions: document.querySelectorAll('.catalog-actions a').length,
-            detailHref: document.querySelector('.catalog-cover-link')?.getAttribute('href'),
-            hasLargePreview: Boolean(document.querySelector('.preview-grid, .preview-stage, .product-showcase'))
-        }));
-        check(catalogState.imageLoaded && catalogState.actions === 2 && catalogState.detailHref?.endsWith('/products/dbms-notes') && !catalogState.hasLargePreview, 'Study materials listing shows only the DBMS cover and two free PDF actions');
-
-        await page.goto(`${base}/products/dbms-notes.html`, { waitUntil: 'domcontentloaded' });
-        await page.waitForSelector('#previewGrid .preview-thumb', { timeout: 5000 });
-        await page.waitForFunction(() => [...document.querySelectorAll('#previewGrid img')].every(image => image.complete && image.naturalWidth > 0), { timeout: 10000 });
-        const previewInitial = await page.evaluate(() => ({
-            thumbnails: document.querySelectorAll('#previewGrid .preview-thumb').length,
-            widths: [...document.querySelectorAll('#previewGrid .preview-thumb')].map(node => node.getBoundingClientRect().width),
-            title: document.querySelector('#productTitle')?.textContent.trim(),
-            included: document.querySelectorAll('#includedList li').length
-        }));
-        check(previewInitial.thumbnails === 5 && previewInitial.widths.every(width => width < 200) && previewInitial.title === 'DBMS Complete Notes' && previewInitial.included === 5, 'Detail page renders five compact previews and one copy of each coverage item');
-        await page.click('#previewGrid .preview-thumb:nth-child(3)');
-        await page.waitForFunction(() => document.querySelector('#previewDialog')?.open === true, { timeout: 5000 });
-        check(await page.$eval('#dialogImage', image => /page 3 of 5/i.test(image.alt)), 'Detail preview opens the selected page in the dialog');
-        await page.click('#dialogNext');
-        await page.waitForFunction(() => /Page 4 of 5/.test(document.querySelector('#dialogPage')?.textContent || ''), { timeout: 5000 });
-        await page.keyboard.press('Escape');
-        await page.waitForFunction(() => !document.querySelector('#previewDialog')?.open, { timeout: 5000 });
-        await page.click('#previewGrid .preview-thumb:nth-child(5)');
-        check(await page.$eval('#dialogImage', image => /page 5 of 5/i.test(image.alt)), 'Detail preview thumbnails open the fifth page');
-        await page.keyboard.press('Escape');
 
         // The shared upload component is present on many legacy tool pages.
         // Force dark mode and compare its computed surface to the active theme
@@ -609,11 +569,7 @@ async function browserSmoke() {
             { path: '/index.html', width: 390, height: 844, heading: 'h1' },
             { path: '/index.html', width: 910, height: 768, heading: 'h1' },
             { path: '/tools.html', width: 390, height: 844, heading: '.tp-hero-heading' },
-            { path: '/tools.html', width: 910, height: 768, heading: '.tp-hero-heading' },
-            { path: '/study-materials.html', width: 390, height: 844, heading: '.catalog-cover' },
-            { path: '/study-materials.html', width: 1280, height: 900, heading: '.catalog-cover' },
-            { path: '/products/dbms-notes.html', width: 390, height: 844, heading: '#productTitle' },
-            { path: '/products/dbms-notes.html', width: 1280, height: 900, heading: '#productTitle' }
+            { path: '/tools.html', width: 910, height: 768, heading: '.tp-hero-heading' }
         ]) {
             await page.setViewport({ width: layout.width, height: layout.height });
             await page.goto(`${base}${layout.path}`, { waitUntil: 'domcontentloaded' });
