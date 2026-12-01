@@ -4,7 +4,7 @@
 <head>
     <!-- Fix: Force scroll to top on page load (prevents blank-page bug) -->
    
- <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://challenges.cloudflare.com https://checkout.razorpay.com https://www.googletagmanager.com https://pagead2.googlesyndication.com https://adservice.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://www.clarity.ms https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; frame-src 'self' https://challenges.cloudflare.com https://api.razorpay.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://pagead2.googlesyndication.com https://www.google.com; object-src 'none'; connect-src 'self' https://onlinepdfpro-proxy.prem736raj.workers.dev https://*.supabase.co https://api.ocr.space https://api.imgbb.com https://tmpfiles.org https://api.razorpay.com https://lumberjack.razorpay.com https://challenges.cloudflare.com https://cdn.jsdelivr.net https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://pagead2.googlesyndication.com https://adservice.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://*.clarity.ms https://cloudflareinsights.com https://huggingface.co https://*.huggingface.co https://*.hf.co blob: data:; worker-src 'self' blob:;">
+ <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://challenges.cloudflare.com https://www.googletagmanager.com https://pagead2.googlesyndication.com https://adservice.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://www.clarity.ms https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; frame-src 'self' https://challenges.cloudflare.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://pagead2.googlesyndication.com https://www.google.com; object-src 'none'; connect-src 'self' https://onlinepdfpro-proxy.prem736raj.workers.dev https://api.ocr.space https://api.imgbb.com https://tmpfiles.org https://challenges.cloudflare.com https://cdn.jsdelivr.net https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://pagead2.googlesyndication.com https://adservice.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://*.clarity.ms https://cloudflareinsights.com https://huggingface.co https://*.huggingface.co https://*.hf.co blob: data:; worker-src 'self' blob:;">
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
@@ -13,7 +13,7 @@
  <!-- Primary Meta Tags -->
  <title>Sign PDF Online Free | OnlinePDFPro</title>
  <meta name="description"
- content="Sign PDF online free. Add your signature to any PDF document without uploading files. Draw your signature directly on the page. 100% free — no server processing.">
+ content="Sign PDF online. Add your drawn, typed, or uploaded signature directly onto PDF pages.">
 <meta name="author" content="OnlinePDFPro">
  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
  <link rel="canonical" href="https://onlinepdfpro.com/tools/sign-pdf">
@@ -23,7 +23,7 @@
  <meta property="og:url" content="https://onlinepdfpro.com/tools/sign-pdf">
  <meta property="og:title" content="Sign PDF Online Free | OnlinePDFPro">
  <meta property="og:description"
- content="Sign PDF online free. Add your signature to any PDF document without uploading files. Draw your signature directly on the page. 100% free — no server processing.">
+ content="Sign PDF online. Add your drawn, typed, or uploaded signature directly onto PDF pages.">
  <meta property="og:image" content="https://onlinepdfpro.com/og-image.jpg">
  <meta property="og:site_name" content="OnlinePDFPro">
  <meta property="og:locale" content="en_US">
@@ -33,7 +33,7 @@
  <meta name="twitter:url" content="https://onlinepdfpro.com/tools/sign-pdf">
  <meta name="twitter:title" content="Sign PDF Online Free | OnlinePDFPro">
  <meta name="twitter:description"
- content="Sign PDF online free. Add your signature to any PDF document without uploading files. Draw your signature directly on the page. 100% free — no server processing.">
+ content="Sign PDF online. Add your drawn, typed, or uploaded signature directly onto PDF pages.">
  <meta name="twitter:image" content="https://onlinepdfpro.com/og-image.jpg">
 
  <!-- Favicons -->
@@ -57,7 +57,7 @@
  <link rel="stylesheet" href="../css/mobile-fix-v2.css">
  <link rel="stylesheet" href="../css/tools-v2.css">
 
- <!-- PDF.js for client-side rendering -->
+ <!-- PDF.js library -->
  <script src="/js/vendor/pdfjs/pdf.min.js"></script>
 
  <!-- MOBILE FIX -->
@@ -99,19 +99,29 @@
  border-radius: 12px;
  overflow: visible;
  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+ background: var(--surface-1);
+ }
+
+ .page-canvas-wrap {
+ position: relative;
+ display: block;
  }
 
  .page canvas {
  display: block;
+ max-width: 100%;
+ height: auto;
  }
 
  .page-label {
  text-align: center;
- padding: 8px;
+ padding: 8px 12px;
  font-size: 0.85rem;
+ font-weight: 600;
  color: var(--text-muted);
  background: var(--surface-2);
  border-bottom: 1px solid var(--border);
+ border-radius: 11px 11px 0 0;
  }
 
  /* Signature element — draggable & resizable */
@@ -121,74 +131,309 @@
  background-size: contain;
  background-repeat: no-repeat;
  background-position: center;
- border: 2px dashed transparent;
- border-radius: 8px;
- transition: border-color 0.2s, box-shadow 0.2s;
+ border: 2px dashed rgba(139, 105, 20, 0.45);
+ border-radius: 6px;
+ transition: border-color 0.16s, box-shadow 0.16s;
  z-index: 10;
  user-select: none;
  touch-action: none;
  }
 
  .signature:hover {
- border-color: #6366f1;
- box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+ border-color: #8b6914;
+ box-shadow: 0 0 0 3px rgba(139, 105, 20, 0.18);
  }
 
  .signature.active {
- border-color: #6366f1;
- box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.25);
+ border-color: #8b6914;
+ box-shadow: 0 0 0 4px rgba(139, 105, 20, 0.25);
  z-index: 20;
  }
 
  /* Delete button on signature */
- .signature.delete-btn {
+ .signature .delete-btn {
  position: absolute;
  top: -12px;
  right: -12px;
  width: 26px;
  height: 26px;
- background: #ef4444;
- color: white;
+ background: #dc2626;
+ color: #ffffff;
+ border: 2px solid #ffffff;
  border-radius: 50%;
  display: flex;
  align-items: center;
  justify-content: center;
  font-size: 16px;
- font-weight: bold;
+ line-height: 1;
+ font-weight: 700;
  cursor: pointer;
  opacity: 0;
- transition: opacity 0.2s, transform 0.15s;
+ transition: opacity 0.16s, transform 0.14s;
  z-index: 30;
- box-shadow: 0 2px 8px rgba(239, 68, 68, 0.4);
+ box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
  }
 
- .signature:hover.delete-btn,
- .signature.active.delete-btn {
+ .signature:hover .delete-btn,
+ .signature.active .delete-btn {
  opacity: 1;
  }
 
- .signature.delete-btn:hover {
- transform: scale(1.15);
+ .signature .delete-btn:hover {
+ transform: scale(1.12);
  }
 
  /* Resize handle on signature */
- .signature.resize-handle {
+ .signature .resize-handle {
  position: absolute;
- bottom: -4px;
- right: -4px;
- width: 18px;
- height: 18px;
- background: #6366f1;
+ bottom: -7px;
+ right: -7px;
+ width: 16px;
+ height: 16px;
+ background: #8b6914;
+ border: 2px solid #ffffff;
  border-radius: 4px;
  cursor: nwse-resize;
  opacity: 0;
- transition: opacity 0.2s;
+ transition: opacity 0.16s;
  z-index: 30;
+ box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
  }
 
- .signature:hover.resize-handle,
- .signature.active.resize-handle {
+ .signature:hover .resize-handle,
+ .signature.active .resize-handle {
  opacity: 1;
+ }
+
+ /* Editor toolbar */
+ .sign-top-bar {
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ gap: 10px;
+ flex-wrap: wrap;
+ padding: 14px 18px;
+ background: var(--surface-1);
+ border: 1px solid var(--border);
+ border-radius: 14px;
+ margin-bottom: 18px;
+ }
+
+ .sign-primary-btn {
+ display: inline-flex;
+ align-items: center;
+ gap: 8px;
+ padding: 11px 20px;
+ background: #8b6914;
+ color: #ffffff;
+ border: none;
+ border-radius: 10px;
+ font-size: 0.92rem;
+ font-weight: 700;
+ cursor: pointer;
+ transition: background-color 0.16s ease, transform 0.14s ease;
+ }
+
+ .sign-primary-btn:hover {
+ background: #a47d1b;
+ transform: translateY(-1px);
+ }
+
+ .sign-secondary-btn {
+ display: inline-flex;
+ align-items: center;
+ gap: 6px;
+ padding: 10px 16px;
+ background: var(--surface-2);
+ color: var(--text-primary);
+ border: 1px solid var(--border);
+ border-radius: 10px;
+ font-size: 0.9rem;
+ font-weight: 600;
+ cursor: pointer;
+ transition: border-color 0.16s ease, background-color 0.16s ease;
+ }
+
+ .sign-secondary-btn:hover {
+ border-color: #8b6914;
+ background: var(--surface-3);
+ }
+
+ .sign-danger-btn {
+ padding: 10px 14px;
+ background: var(--surface-2);
+ color: #dc2626;
+ border: 1px solid var(--border);
+ border-radius: 10px;
+ font-size: 0.88rem;
+ font-weight: 600;
+ cursor: pointer;
+ }
+
+ .sign-danger-btn:hover {
+ border-color: #dc2626;
+ }
+
+ .sign-page-nav {
+ display: inline-flex;
+ align-items: center;
+ gap: 8px;
+ padding: 4px 8px;
+ background: #8b6914;
+ color: #ffffff;
+ border-radius: 10px;
+ }
+
+ .sign-nav-btn {
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ width: 38px;
+ height: 36px;
+ background: rgba(255, 255, 255, 0.15);
+ color: #ffffff;
+ border: 1px solid rgba(255, 255, 255, 0.25);
+ border-radius: 7px;
+ cursor: pointer;
+ transition: background-color 0.15s ease, opacity 0.15s ease;
+ }
+
+ .sign-nav-btn:hover:not(:disabled) {
+ background: rgba(255, 255, 255, 0.28);
+ }
+
+ .sign-nav-btn:disabled {
+ opacity: 0.42;
+ cursor: not-allowed;
+ }
+
+ .sign-page-indicator {
+ font-size: 0.9rem;
+ font-weight: 700;
+ color: #ffffff;
+ min-width: 92px;
+ text-align: center;
+ font-variant-numeric: tabular-nums;
+ }
+
+ .sign-status-msg {
+ display: none;
+ max-width: 680px;
+ margin: 0 auto 14px;
+ padding: 10px 14px;
+ border-radius: 8px;
+ font-size: 0.88rem;
+ font-weight: 600;
+ text-align: center;
+ }
+
+ .sign-status-msg.info {
+ display: block;
+ background: rgba(139, 105, 20, 0.12);
+ border: 1px solid rgba(139, 105, 20, 0.35);
+ color: var(--text-primary);
+ }
+
+ .sign-status-msg.error {
+ display: block;
+ background: rgba(220, 38, 38, 0.12);
+ border: 1px solid rgba(220, 38, 38, 0.35);
+ color: #dc2626;
+ }
+
+ /* Modal tabs & controls */
+ .sig-tabs {
+ display: inline-flex;
+ gap: 4px;
+ padding: 4px;
+ background: var(--surface-2);
+ border: 1px solid var(--border);
+ border-radius: 10px;
+ margin-bottom: 14px;
+ }
+
+ .sig-tab {
+ padding: 8px 16px;
+ border: none;
+ border-radius: 7px;
+ background: transparent;
+ color: var(--text-secondary);
+ font-size: 0.88rem;
+ font-weight: 600;
+ cursor: pointer;
+ }
+
+ .sig-tab.active {
+ background: #8b6914;
+ color: #ffffff;
+ }
+
+ .sig-draw-controls {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ flex-wrap: wrap;
+ gap: 12px;
+ margin-bottom: 10px;
+ font-size: 0.84rem;
+ color: var(--text-secondary);
+ }
+
+ .sig-swatches {
+ display: inline-flex;
+ align-items: center;
+ gap: 8px;
+ }
+
+ .sig-swatch {
+ width: 24px;
+ height: 24px;
+ border-radius: 50%;
+ border: 2px solid transparent;
+ cursor: pointer;
+ }
+
+ .sig-swatch.active {
+ border-color: #8b6914;
+ box-shadow: 0 0 0 2px var(--surface-1), 0 0 0 4px #8b6914;
+ }
+
+ .sig-type-input {
+ width: 100%;
+ padding: 12px 14px;
+ border: 1px solid var(--border);
+ border-radius: 10px;
+ background: var(--surface-2);
+ color: var(--text-primary);
+ font-size: 1rem;
+ box-sizing: border-box;
+ margin-bottom: 12px;
+ }
+
+ .sig-font-grid {
+ display: grid;
+ grid-template-columns: repeat(3, 1fr);
+ gap: 8px;
+ margin-bottom: 12px;
+ }
+
+ .sig-font-card {
+ padding: 12px 8px;
+ border: 1px solid var(--border);
+ border-radius: 10px;
+ background: #ffffff;
+ color: #111827;
+ text-align: center;
+ font-size: 1.35rem;
+ cursor: pointer;
+ overflow: hidden;
+ text-overflow: ellipsis;
+ white-space: nowrap;
+ }
+
+ .sig-font-card.active {
+ border-color: #8b6914;
+ box-shadow: 0 0 0 2px rgba(139, 105, 20, 0.25);
  }
 
  /* Modal canvas */
@@ -197,9 +442,9 @@
  width: 100%;
  max-width: 550px;
  margin: 0 auto;
- background: #fff;
- border-radius: 12px;
- border: 2px solid var(--border);
+ background: #ffffff;
+ border-radius: 10px;
+ border: 1px solid var(--border);
  cursor: crosshair;
  touch-action: none;
  }
@@ -269,43 +514,42 @@
  <input type="file" id="fileInput" accept=".pdf" hidden />
  </div>
 
- <div id="editor" style="display:none; margin-top: 32px;">
- <div class="fixed-top-bar"
- style="display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; padding: 16px 24px; background: var(--surface-1); border: 1px solid var(--border); border-radius: 16px; margin-bottom: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.15);">
- <button onclick="openSignatureModal()"
- style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white; border: none; border-radius: 12px; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 12px rgba(99,102,241,0.3);">
- Draw Signature</button>
+ <div id="signStatus" class="sign-status-msg" role="status"></div>
 
- <!-- Page navigation: prev/next instead of scroll -->
- <div style="display: flex; align-items: center; gap: 8px;">
- <button id="prevPageBtn" onclick="prevPage()"
- style="padding: 10px 16px; background: var(--surface-2); color: var(--text-primary); border: 1px solid var(--border); border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.2s;"
- disabled></button>
- <span id="pageIndicator"
- style="font-size: 0.9rem; font-weight: 600; color: var(--text-primary); min-width: 100px; text-align: center;">Page
- 1 / 1</span>
- <button id="nextPageBtn" onclick="nextPage()"
- style="padding: 10px 16px; background: var(--surface-2); color: var(--text-primary); border: 1px solid var(--border); border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.2s;"></button>
+ <div id="editor" style="display:none; margin-top: 24px;">
+ <div class="fixed-top-bar sign-top-bar">
+ <button type="button" id="addSigBtn" onclick="openSignatureModal()" class="sign-primary-btn">
+ <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>
+ Add Signature
+ </button>
+
+ <!-- Horizontal page navigation bar -->
+ <div class="sign-page-nav" role="navigation" aria-label="PDF page navigation">
+ <button type="button" id="prevPageBtn" onclick="prevPage()" class="sign-nav-btn" aria-label="Previous page" title="Previous page" disabled>
+ <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+ </button>
+ <span id="pageIndicator" class="sign-page-indicator">Page 1 / 1</span>
+ <button type="button" id="nextPageBtn" onclick="nextPage()" class="sign-nav-btn" aria-label="Next page" title="Next page">
+ <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+ </button>
  </div>
  <select id="pageSelector" style="display:none;"></select>
 
- <button id="applyAllBtn" onclick="applyToAll()"
- style="display: none; padding: 12px 24px; background: linear-gradient(135deg, #10b981, #059669); color: white; border: none; border-radius: 12px; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 12px rgba(16,185,129,0.3);">
- Apply to All Pages</button>
+ <button type="button" id="applyAllBtn" onclick="applyToAll()" class="sign-secondary-btn" style="display: none;">
+ Apply to All Pages
+ </button>
 
- <button onclick="downloadPDF()"
- style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; background: linear-gradient(135deg, #f59e0b, #d97706); color: white; border: none; border-radius: 12px; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 12px rgba(245,158,11,0.3);">
- Download Signed PDF</button>
- <button onclick="window.location.reload()" style="display:block; margin:20px auto 0; padding:14px 32px; font-size:16px; font-weight:600; border-radius:12px; background:transparent; color:var(--accent, #2563eb); border:2px solid var(--accent, #2563eb); cursor:pointer; transition:all 0.3s;" onmouseenter="this.style.background='var(--accent, #2563eb)';this.style.color='#fff'" onmouseleave="this.style.background='transparent';this.style.color='var(--accent, #2563eb)'">&#8635; Process Another File</button>
+ <button type="button" id="downloadSignedBtn" onclick="downloadPDF()" class="sign-primary-btn">
+ Download Signed PDF
+ </button>
 
- <button onclick="clearAll()"
- style="padding: 10px 20px; background: var(--surface-2); color: #ef4444; border: 1px solid var(--border); border-radius: 10px; font-size: 0.85rem; font-weight: 600; cursor: pointer;">
- Clear All</button>
+ <button type="button" onclick="clearAll()" class="sign-danger-btn">Clear All</button>
+
+ <button type="button" onclick="window.location.reload()" class="sign-secondary-btn">New File</button>
  </div>
 
  <div id="pages-container" class="fade-in">
- <p style="color: var(--text-muted); font-size: 0.85rem; margin: 0 0 12px; text-align: center;">Draw
- a signature, then drag it anywhere on the page. Use   to switch pages.</p>
+ <p style="color: var(--text-muted); font-size: 0.85rem; margin: 0 0 12px; text-align: center;">Add a signature (draw, type, or upload), then drag to position and pull the bottom-right handle to resize.</p>
  <div id="pages" style="text-align: center;"></div>
  </div>
  </div>
@@ -313,33 +557,88 @@
 
 </main>
 
- <!-- Drawing Modal -->
+ <!-- Signature Creation Modal (Draw / Type / Upload) -->
  <div id="signatureModal" class="modal-overlay"
- style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:9999; align-items:center; justify-content:center;">
+ style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(26,23,20,0.68); z-index:9999; align-items:center; justify-content:center;">
  <div class="modal-content"
- style="background:var(--surface-1, #1e293b); border-radius:16px; padding:32px; max-width:620px; width:90%; box-shadow:0 20px 60px rgba(0,0,0,0.4);">
- <h2 style="margin-bottom:20px; color: var(--text-primary);">Draw Your Signature</h2>
- <canvas id="modalCanvas" width="550" height="280"></canvas>
- <div class="modal-actions" style="justify-content: center; margin-top: 20px;">
- <button onclick="closeSignatureModal()" class="btn"
- style="padding:12px 24px; background:var(--surface-2); color:var(--text-primary); border:none; border-radius:12px;">Cancel</button>
- <button onclick="clearModalCanvas()" class="btn"
- style="padding:12px 30px; background:#ef4444; color:white; border:none; border-radius:12px; margin:0 10px;">Clear</button>
- <button onclick="saveModalSignature()" class="btn"
- style="padding:14px 40px; background:#10b981; color:white; border:none; border-radius:12px; font-size:18px; font-weight:bold;">
- Use This Signature</button>
+ style="background:var(--surface-1); border: 1px solid var(--border); border-radius:16px; padding:26px; max-width:600px; width:92%; box-shadow:0 20px 60px rgba(0,0,0,0.35);">
+ <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px;">
+ <h2 style="margin:0; font-size:1.25rem; color: var(--text-primary);">Create Your Signature</h2>
+ <div class="sig-tabs" role="tablist" aria-label="Signature input method" style="margin:0;">
+ <button type="button" class="sig-tab active" data-sig-tab="draw" onclick="switchSigTab('draw')">Draw</button>
+ <button type="button" class="sig-tab" data-sig-tab="type" onclick="switchSigTab('type')">Type</button>
+ <button type="button" class="sig-tab" data-sig-tab="upload" onclick="switchSigTab('upload')">Upload</button>
+ </div>
+ </div>
+
+ <div id="sigDrawPanel">
+ <div class="sig-draw-controls">
+ <div class="sig-swatches" role="group" aria-label="Ink color">
+ <span>Ink:</span>
+ <button type="button" class="sig-swatch active" data-color="#111827" style="background:#111827;" aria-label="Black ink" onclick="setInkColor('#111827', this)"></button>
+ <button type="button" class="sig-swatch" data-color="#1e3a8a" style="background:#1e3a8a;" aria-label="Navy blue ink" onclick="setInkColor('#1e3a8a', this)"></button>
+ <button type="button" class="sig-swatch" data-color="#991b1b" style="background:#991b1b;" aria-label="Crimson ink" onclick="setInkColor('#991b1b', this)"></button>
+ </div>
+ <label style="display:inline-flex; align-items:center; gap:8px;">
+ <span>Width</span>
+ <input type="range" id="sigStrokeWidth" min="1.5" max="6" step="0.5" value="3" style="width:90px; accent-color:#8b6914;">
+ </label>
+ </div>
+ <canvas id="modalCanvas" width="550" height="240"></canvas>
+ </div>
+
+ <div id="sigTypePanel" style="display:none;">
+ <input type="text" id="typedSignatureInput" class="sig-type-input" placeholder="Type your full name..." maxlength="60" oninput="updateTypedPreview()">
+ <div class="sig-font-grid" id="sigFontGrid">
+ <button type="button" class="sig-font-card active" data-font="'Brush Script MT', 'Segoe Script', cursive" style="font-family:'Brush Script MT', 'Segoe Script', cursive;" onclick="selectTypedFont(this)">Your Name</button>
+ <button type="button" class="sig-font-card" data-font="Georgia, 'Times New Roman', serif" style="font-family:Georgia, 'Times New Roman', serif; font-style:italic;" onclick="selectTypedFont(this)">Your Name</button>
+ <button type="button" class="sig-font-card" data-font="'Lucida Handwriting', 'Snell Roundhand', cursive" style="font-family:'Lucida Handwriting', 'Snell Roundhand', cursive;" onclick="selectTypedFont(this)">Your Name</button>
+ </div>
+ <div class="sig-draw-controls">
+ <div class="sig-swatches" role="group" aria-label="Typed ink color">
+ <span>Ink:</span>
+ <button type="button" class="sig-swatch active" data-color="#111827" style="background:#111827;" aria-label="Black ink" onclick="setInkColor('#111827', this)"></button>
+ <button type="button" class="sig-swatch" data-color="#1e3a8a" style="background:#1e3a8a;" aria-label="Navy blue ink" onclick="setInkColor('#1e3a8a', this)"></button>
+ <button type="button" class="sig-swatch" data-color="#991b1b" style="background:#991b1b;" aria-label="Crimson ink" onclick="setInkColor('#991b1b', this)"></button>
+ </div>
+ </div>
+ </div>
+
+ <div id="sigUploadPanel" style="display:none; text-align:center; padding:18px; border:1px dashed var(--border); border-radius:10px; background:var(--surface-2);">
+ <input type="file" id="sigUploadInput" accept="image/png,image/jpeg,image/webp" hidden onchange="handleSigImageUpload(this.files[0])">
+ <button type="button" class="sign-secondary-btn" onclick="document.getElementById('sigUploadInput').click()">Choose Signature Image (PNG/JPG)</button>
+ <p id="sigUploadName" style="margin:10px 0 0; font-size:0.84rem; color:var(--text-muted);">Transparent PNG works best.</p>
+ <img id="sigUploadPreview" alt="Uploaded signature preview" style="display:none; max-width:100%; max-height:150px; margin:12px auto 0; background:#ffffff; padding:8px; border-radius:8px; border:1px solid var(--border);">
+ </div>
+
+ <div class="modal-actions" style="display:flex; justify-content:center; gap:10px; margin-top:18px; flex-wrap:wrap;">
+ <button type="button" onclick="closeSignatureModal()" class="sign-secondary-btn">Cancel</button>
+ <button type="button" id="clearModalBtn" onclick="clearModalCanvas()" class="sign-danger-btn">Clear</button>
+ <button type="button" id="useSignatureBtn" onclick="saveModalSignature()" class="sign-primary-btn">Use This Signature</button>
  </div>
  </div>
  </div>
 
  <script src="../js/app.js?v=96"></script>
-
+ <script src="/js/security-tools-core.js?v=1"></script>
  <script src="/js/vendor/pdflib/pdf-lib.min.js"></script>
 
  <script>
  let pdfDoc = null;
  let originalPdfBytes = null;
  let _originalFileName = '';
+
+ function showSignStatus(msg, kind = 'info') {
+ const el = document.getElementById('signStatus');
+ if (!el) return;
+ if (!msg) {
+ el.className = 'sign-status-msg';
+ el.textContent = '';
+ return;
+ }
+ el.className = 'sign-status-msg ' + kind;
+ el.textContent = msg;
+ }
 
  // Worker setup for PDF.js
  pdfjsLib.GlobalWorkerOptions.workerSrc = '/js/vendor/pdfjs/pdf.worker.min.js';
@@ -364,7 +663,12 @@
  let totalPages = 0;
 
  async function loadPDF(file) {
- if (!file || !file.size || !/\.pdf$/i.test(file.name)) return alert('Please upload a nonempty PDF.');
+ showSignStatus('');
+ if (!file || !file.size || !/\.pdf$/i.test(file.name)) {
+ fileInput.value = '';
+ showSignStatus('Please upload a valid, non-empty PDF file.', 'error');
+ return;
+ }
  try {
  _originalFileName = file.name;
  const arrayBuffer = await file.arrayBuffer();
@@ -380,9 +684,9 @@
 
  for (let i = 1; i <= pdf.numPages; i++) {
  const page = await pdf.getPage(i);
- const viewport = page.getViewport({ scale: 1.5 });
+ const viewport = page.getViewport({ scale: 1.35 });
  const dpr = Math.max(window.devicePixelRatio || 1, 2);
- const hiResViewport = page.getViewport({ scale: 1.5 * dpr });
+ const hiResViewport = page.getViewport({ scale: 1.35 * dpr });
  const canvas = document.createElement('canvas');
  canvas.width = hiResViewport.width;
  canvas.height = hiResViewport.height;
@@ -392,9 +696,15 @@
 
  const pageDiv = document.createElement('div');
  pageDiv.className = 'page';
- pageDiv.style.display = 'none'; // Hide all initially
- pageDiv.innerHTML = `<div class="page-label">Page ${i} of ${pdf.numPages}</div>`;
- pageDiv.appendChild(canvas);
+ pageDiv.style.display = 'none';
+ const labelDiv = document.createElement('div');
+ labelDiv.className = 'page-label';
+ labelDiv.textContent = `Page ${i} of ${pdf.numPages}`;
+ const canvasWrap = document.createElement('div');
+ canvasWrap.className = 'page-canvas-wrap';
+ canvasWrap.appendChild(canvas);
+ pageDiv.appendChild(labelDiv);
+ pageDiv.appendChild(canvasWrap);
  pagesDiv.appendChild(pageDiv);
 
  const option = document.createElement('option');
@@ -405,7 +715,7 @@
 
  dropArea.style.display = 'none';
  document.getElementById('editor').style.display = 'block';
- document.getElementById('applyAllBtn').style.display = totalPages > 1 ? 'inline-block' : 'none';
+ document.getElementById('applyAllBtn').style.display = totalPages > 1 ? 'inline-flex' : 'none';
 
  currentPageIndex = 0;
  showPage(0);
@@ -415,7 +725,7 @@
  document.getElementById('pages').replaceChildren();
  document.getElementById('editor').style.display = 'none';
  dropArea.style.display = '';
- alert('Could not open this PDF. Use an unencrypted, valid PDF and try again.');
+ showSignStatus('Could not open this PDF. Use an unencrypted, valid PDF and try again.', 'error');
  }
  }
 
@@ -453,14 +763,104 @@
  showPage(currentPageIndex + 1);
  }
 
- // Modal logic
+ // Modal logic (Draw / Type / Upload)
  const modal = document.getElementById('signatureModal');
  const pad = document.getElementById('modalCanvas');
  const ctx = pad.getContext('2d');
+ let currentInkColor = '#111827';
+ let currentSigTab = 'draw';
+ let selectedTypedFont = "'Brush Script MT', 'Segoe Script', cursive";
+ let uploadedSigDataUrl = '';
  ctx.lineWidth = 3;
  ctx.lineCap = 'round';
- ctx.strokeStyle = '#2563eb'; // Deep blue signature
+ ctx.lineJoin = 'round';
+ ctx.strokeStyle = currentInkColor;
  let drawing = false;
+
+ document.getElementById('sigStrokeWidth').addEventListener('input', (e) => {
+ ctx.lineWidth = parseFloat(e.target.value) || 3;
+ });
+
+ function switchSigTab(tab) {
+ currentSigTab = tab;
+ document.querySelectorAll('.sig-tab').forEach(btn => {
+ btn.classList.toggle('active', btn.dataset.sigTab === tab);
+ });
+ document.getElementById('sigDrawPanel').style.display = tab === 'draw' ? 'block' : 'none';
+ document.getElementById('sigTypePanel').style.display = tab === 'type' ? 'block' : 'none';
+ document.getElementById('sigUploadPanel').style.display = tab === 'upload' ? 'block' : 'none';
+ document.getElementById('clearModalBtn').style.display = tab === 'draw' ? 'inline-flex' : 'none';
+ if (tab === 'type') {
+ document.getElementById('typedSignatureInput').focus();
+ updateTypedPreview();
+ }
+ }
+
+ function setInkColor(color, btn) {
+ currentInkColor = color;
+ ctx.strokeStyle = color;
+ document.querySelectorAll('.sig-swatch').forEach(el => {
+ el.classList.toggle('active', el.dataset.color === color);
+ });
+ updateTypedPreview();
+ }
+
+ function selectTypedFont(card) {
+ selectedTypedFont = card.dataset.font;
+ document.querySelectorAll('.sig-font-card').forEach(c => c.classList.remove('active'));
+ card.classList.add('active');
+ }
+
+ function updateTypedPreview() {
+ const raw = document.getElementById('typedSignatureInput').value.trim();
+ const text = raw || 'Your Name';
+ document.querySelectorAll('.sig-font-card').forEach(c => {
+ c.textContent = text;
+ c.style.color = currentInkColor;
+ });
+ }
+
+ function handleSigImageUpload(file) {
+ if (!file) return;
+ const reader = new FileReader();
+ reader.onload = (e) => {
+ const img = new Image();
+ img.onload = () => {
+ const c = document.createElement('canvas');
+ const maxW = 600, maxH = 260;
+ const scale = Math.min(maxW / img.width, maxH / img.height, 1);
+ c.width = Math.max(1, Math.round(img.width * scale));
+ c.height = Math.max(1, Math.round(img.height * scale));
+ c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+ uploadedSigDataUrl = c.toDataURL('image/png');
+ const prev = document.getElementById('sigUploadPreview');
+ prev.src = uploadedSigDataUrl;
+ prev.style.display = 'block';
+ document.getElementById('sigUploadName').textContent = file.name;
+ };
+ img.src = e.target.result;
+ };
+ reader.readAsDataURL(file);
+ }
+
+ function renderTypedSignaturePng(text) {
+ const c = document.createElement('canvas');
+ c.width = 550;
+ c.height = 200;
+ const tctx = c.getContext('2d');
+ tctx.clearRect(0, 0, c.width, c.height);
+ tctx.fillStyle = currentInkColor;
+ tctx.textAlign = 'center';
+ tctx.textBaseline = 'middle';
+ let fontSize = 64;
+ const isItalic = selectedTypedFont.includes('Georgia') ? 'italic ' : '';
+ do {
+ tctx.font = `${isItalic}${fontSize}px ${selectedTypedFont}`;
+ fontSize -= 4;
+ } while (tctx.measureText(text).width > c.width - 40 && fontSize > 22);
+ tctx.fillText(text, c.width / 2, c.height / 2);
+ return c.toDataURL('image/png');
+ }
 
  function getMousePos(canvas, evt) {
  var rect = canvas.getBoundingClientRect();
@@ -482,6 +882,8 @@
  function startPadDraw(e) {
  if (e.type.includes('touch')) e.preventDefault();
  drawing = true;
+ ctx.strokeStyle = currentInkColor;
+ ctx.lineWidth = parseFloat(document.getElementById('sigStrokeWidth').value) || 3;
  const pos = getMousePos(pad, e);
  ctx.beginPath();
  ctx.moveTo(pos.x, pos.y);
@@ -518,6 +920,25 @@
  }
 
  function saveModalSignature() {
+ if (currentSigTab === 'type') {
+ const typed = document.getElementById('typedSignatureInput').value.trim();
+ if (!typed) {
+ closeSignatureModal();
+ return;
+ }
+ placeSignature(renderTypedSignaturePng(typed));
+ closeSignatureModal();
+ return;
+ }
+ if (currentSigTab === 'upload') {
+ if (!uploadedSigDataUrl) {
+ closeSignatureModal();
+ return;
+ }
+ placeSignature(uploadedSigDataUrl);
+ closeSignatureModal();
+ return;
+ }
  const blank = document.createElement('canvas');
  blank.width = pad.width;
  blank.height = pad.height;
@@ -550,48 +971,54 @@
  Object.assign(sig.style, { left: x * size.width + 'px', top: y * size.height + 'px', width: w * size.width + 'px', height: h * size.height + 'px' });
  }
  window.addEventListener('resize', () => document.querySelectorAll('.page:not([style*="display: none"]) .signature').forEach(positionSignature));
- function placeSignature(dataURL, pageIndex = document.getElementById('pageSelector').value, rect = [.25,.4,.5,.2], id = crypto.randomUUID()) {
- const pages = document.querySelectorAll('.page');
- if (pages.length === 0 || !pages[pageIndex]) return;
 
- const pageDiv = pages[pageIndex];
-
- // Using div with background image to avoid img nesting issues
+ function mountSignatureNode(pageDiv, dataURL, rect, id) {
+ const host = pageDiv.querySelector('.page-canvas-wrap') || pageDiv;
  const sig = document.createElement('div');
- sig.className = 'signature';
+ sig.className = 'signature active';
  sig.dataset.url = dataURL;
  sig.dataset.signatureId = id;
  sig.dataset.rect = JSON.stringify(rect);
  sig.style.backgroundImage = `url(${dataURL})`;
- sig.style.left = '200px';
- sig.style.top = '250px';
- sig.style.width = '300px';
- sig.style.height = '152px';
- // Ratio of modal pad (550x280 = 1.96:1 ratio)
 
  const resize = document.createElement('div');
  resize.className = 'resize-handle';
+ resize.title = 'Drag to resize';
 
  const del = document.createElement('div');
  del.className = 'delete-btn';
+ del.title = 'Remove signature';
  del.textContent = '×';
  del.onclick = (e) => { e.stopPropagation(); sig.remove(); };
 
  sig.appendChild(resize);
  sig.appendChild(del);
 
- pageDiv.appendChild(sig);
+ document.querySelectorAll('.signature').forEach(s => s.classList.remove('active'));
+ host.appendChild(sig);
  positionSignature(sig);
 
  makeDraggable(sig);
  makeResizable(sig, resize);
+ return sig;
+ }
 
+ function placeSignature(dataURL, pageIndex = document.getElementById('pageSelector').value, rect = [.25,.4,.5,.2], id = crypto.randomUUID()) {
+ const pages = document.querySelectorAll('.page');
+ if (pages.length === 0 || !pages[pageIndex]) return;
+
+ const pageDiv = pages[pageIndex];
+ mountSignatureNode(pageDiv, dataURL, rect, id);
+ showSignStatus('');
  pageDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
  }
 
  function applyToAll() {
  const pages = document.querySelectorAll('.page');
- if (pages.length <= 1) return alert("This document only has 1 page.");
+ if (pages.length <= 1) {
+ showSignStatus('This document only has 1 page.', 'info');
+ return;
+ }
 
  const allSigs = new Map();
  pages.forEach((page, pageIndex) => {
@@ -601,50 +1028,24 @@
  if (!allSigs.has(sig.dataset.signatureId)) allSigs.set(sig.dataset.signatureId, {
  sourcePageIndex: pageIndex,
  dataURL: sig.dataset.url,
- x: sig.style.left,
- y: sig.style.top,
- width: sig.style.width,
- height: sig.style.height,
  rect: JSON.parse(sig.dataset.rect), id: sig.dataset.signatureId
  });
  });
  });
 
- if (allSigs.size === 0) return alert("Please add at least one signature first!");
+ if (allSigs.size === 0) {
+ showSignStatus('Add at least one signature before applying to all pages.', 'error');
+ return;
+ }
 
- pages.forEach((page, targetIdx) => {
+ pages.forEach((page) => {
  allSigs.forEach(sigData => {
  if (!page.querySelector(`[data-signature-id="${sigData.id}"]`)) {
- const newSig = document.createElement('div');
- newSig.className = 'signature';
- newSig.dataset.url = sigData.dataURL;
- newSig.dataset.signatureId = sigData.id;
- newSig.dataset.rect = JSON.stringify(sigData.rect);
- newSig.style.backgroundImage = `url(${sigData.dataURL})`;
- newSig.style.left = sigData.x;
- newSig.style.top = sigData.y;
- newSig.style.width = sigData.width;
- newSig.style.height = sigData.height;
-
- const resize = document.createElement('div');
- resize.className = 'resize-handle';
-
- const del = document.createElement('div');
- del.className = 'delete-btn';
- del.textContent = '×';
- del.onclick = (e) => { e.stopPropagation(); newSig.remove(); };
-
- newSig.appendChild(resize);
- newSig.appendChild(del);
-
- page.appendChild(newSig);
- positionSignature(newSig);
- makeDraggable(newSig);
- makeResizable(newSig, resize);
+ mountSignatureNode(page, sigData.dataURL, sigData.rect, sigData.id);
  }
  });
  });
- alert("All signatures applied to every page! ");
+ showSignStatus(`Applied ${allSigs.size} signature(s) across all ${pages.length} pages.`, 'info');
  }
 
  function makeDraggable(el) {
@@ -732,7 +1133,10 @@
  }
 
  async function downloadPDF() {
- if (!pdfDoc) return alert("Upload PDF first");
+ if (!pdfDoc) {
+ showSignStatus('Please upload a PDF first.', 'error');
+ return;
+ }
 
  try {
  const outputDoc = await PDFLib.PDFDocument.load(originalPdfBytes);
@@ -750,24 +1154,16 @@
 
  const page = outputDoc.getPage(i);
  if (pages[i].style.display !== 'none') rememberSignature(sig);
- const [left,top,rw,rh] = JSON.parse(sig.dataset.rect);
- const box = page.getCropBox(), angle = ((page.getRotation().angle % 360) + 360) % 360;
- const dw = angle % 180 ? box.height : box.width, dh = angle % 180 ? box.width : box.height;
- const vx = left * dw, vy = (1 - top - rh) * dh;
- let x, y;
- if (angle === 90) { x = box.x + box.width - vy; y = box.y + vx; }
- else if (angle === 180) { x = box.x + box.width - vx; y = box.y + box.height - vy; }
- else if (angle === 270) { x = box.x + vy; y = box.y + box.height - vx; }
- else { x = box.x + vx; y = box.y + vy; }
+ const rect = JSON.parse(sig.dataset.rect);
+ const placement = window.SecurityToolsCore.computeSignaturePdfPlacement(rect, page.getCropBox(), page.getRotation().angle);
  page.drawImage(pngImage, {
- x, y, width: rw * dw, height: rh * dh, rotate: PDFLib.degrees(angle)
+ x: placement.x,
+ y: placement.y,
+ width: placement.width,
+ height: placement.height,
+ rotate: PDFLib.degrees(placement.rotateDeg)
  });
  }
- }
-
- if (!hasSignatures) {
- const confirmEmpty = confirm("There are no signatures added. Do you want to download the original PDF?");
- if (!confirmEmpty) return;
  }
 
  incrementCounter('signPDF');
@@ -775,9 +1171,14 @@
  const finalBytes = await outputDoc.save();
 
  const blob = new Blob([finalBytes], { type: 'application/pdf' });
- OnlinePDFPro.Downloader.saveBlob(blob, _originalFileName || 'signed.pdf');
+ const outName = window.SecurityToolsCore.buildSuffixedPdfName(_originalFileName, 'signed');
+ OnlinePDFPro.Downloader.saveBlob(blob, outName);
+ showSignStatus(
+ hasSignatures ? 'Signed PDF downloaded.' : 'No signatures placed — downloaded unmodified PDF.',
+ 'info'
+ );
  } catch (err) {
- alert('Error generating PDF: ' + err.message);
+ showSignStatus('Error generating PDF: ' + err.message, 'error');
  console.error(err);
  }
  }
@@ -826,7 +1227,7 @@
  });
  });
  </script>
-<aside id="cookieConsentBanner" class="cookie-consent-banner" role="region" aria-label="Cookie Consent &amp; Privacy Choices" style="display:none;"><div class="cookie-consent-container"><div class="cookie-consent-text"><p><strong>Cookie &amp; Privacy Notice:</strong> OnlinePDFPro uses cookies to analyze site traffic, personalize content, and serve relevant advertisements via Google AdSense. Your document files are always processed 100% locally in your browser and are never uploaded or stored. Learn more in our <a href="/privacy">Privacy &amp; Cookie Policy</a>.</p></div><div class="cookie-consent-actions"><button type="button" id="cookieConsentAccept" class="cookie-btn cookie-btn-accept">Accept All Cookies</button><button type="button" id="cookieConsentDecline" class="cookie-btn cookie-btn-decline">Essential Only</button></div></div></aside></body>
+<aside id="cookieConsentBanner" class="cookie-consent-banner" role="region" aria-label="Cookie Consent &amp; Privacy Choices" style="display:none;"><div class="cookie-consent-container"><div class="cookie-consent-text"><p><strong>Cookie &amp; Privacy Notice:</strong> OnlinePDFPro uses cookies to analyze site traffic, personalize content, and serve relevant advertisements via Google AdSense. Learn more in our <a href="/privacy">Privacy &amp; Cookie Policy</a>.</p></div><div class="cookie-consent-actions"><button type="button" id="cookieConsentAccept" class="cookie-btn cookie-btn-accept">Accept All Cookies</button><button type="button" id="cookieConsentDecline" class="cookie-btn cookie-btn-decline">Essential Only</button></div></div></aside></body>
 
 </html>
 

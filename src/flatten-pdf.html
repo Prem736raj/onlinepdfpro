@@ -86,9 +86,10 @@
  text-align: center;
  }
 
- .info-card.icon {
+ .info-card .icon {
  font-size: 36px;
  margin-bottom: 10px;
+ color: #8b6914;
  }
 
  .info-card h3 {
@@ -104,19 +105,23 @@
  }
 
  .card-form {
- background: rgba(239, 68, 68, 0.1);
+ background: rgba(239, 68, 68, 0.08);
+ border: 1px solid var(--border);
  }
 
  .card-anno {
- background: var(--surface-1)beb;
+ background: rgba(139, 105, 20, 0.1);
+ border: 1px solid var(--border);
  }
 
  .card-comment {
  background: var(--surface-2);
+ border: 1px solid var(--border);
  }
 
  .card-layer {
- background: rgba(16, 185, 129, 0.1);
+ background: rgba(16, 185, 129, 0.08);
+ border: 1px solid var(--border);
  }
 
  .options-box {
@@ -153,25 +158,26 @@
  }
 
  .option-item input[type="checkbox"] {
- width: 24px;
- height: 24px;
+ width: 22px;
+ height: 22px;
  cursor: pointer;
- accent-color: var(--accent);
+ accent-color: #8b6914;
  flex-shrink: 0;
  }
 
- .option-item.option-icon {
- font-size: 28px;
+ .option-item .option-icon {
+ font-size: 26px;
  flex-shrink: 0;
+ color: #8b6914;
  }
 
- .option-item.option-text h3 {
+ .option-item .option-text h3 {
  font-size: 16px;
  margin: 0 0 3px;
  color: var(--text-primary);
  }
 
- .option-item.option-text p {
+ .option-item .option-text p {
  font-size: 13px;
  color: var(--text-secondary);
  margin: 0;
@@ -181,20 +187,21 @@
  width: 100%;
  padding: 20px;
  font-size: 22px;
- border-radius: 16px;
- background: linear-gradient(135deg, #2563eb, #7c3aed);
- color: white;
+ border-radius: 12px;
+ background: #8b6914;
+ color: #ffffff;
  border: none;
  cursor: pointer;
- font-weight: bold;
- box-shadow: 0 10px 30px rgba(37, 99, 235, 0.3);
- transition: all 0.3s;
+ font-weight: 700;
+ box-shadow: 0 8px 24px rgba(139, 105, 20, 0.28);
+ transition: background 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
  margin-top: 25px;
  }
 
  .flatten-btn:hover {
- transform: translateY(-3px);
- box-shadow: 0 15px 40px rgba(37, 99, 235, 0.5);
+ background: #a47d1b;
+ transform: translateY(-2px);
+ box-shadow: 0 12px 28px rgba(139, 105, 20, 0.38);
  }
 
  .progress-section {
@@ -206,9 +213,9 @@
 
  .progress-bar {
  width: 100%;
- height: 20px;
- background: #e2e8f0;
- border-radius: 50px;
+ height: 14px;
+ background: var(--surface-3);
+ border-radius: 999px;
  margin: 20px 0;
  overflow: hidden;
  }
@@ -216,9 +223,9 @@
  .progress-fill {
  width: 0%;
  height: 100%;
- background: linear-gradient(90deg, #2563eb, #7c3aed);
- border-radius: 50px;
- transition: width 0.5s;
+ background: #8b6914;
+ border-radius: 999px;
+ transition: width 0.4s ease;
  }
 
  .result-box {
@@ -254,33 +261,36 @@
  min-width: 130px;
  }
 
- .stat-item.number {
- font-size: 36px;
- font-weight: bold;
- color: var(--accent);
+ .stat-item .number {
+ font-size: 32px;
+ font-weight: 700;
+ color: #8b6914;
  display: block;
  }
 
- .stat-item.label {
+ .stat-item .label {
  font-size: 13px;
  color: var(--text-secondary);
  margin-top: 5px;
+ display: block;
  }
 
  .before-after {
  display: flex;
  justify-content: center;
  align-items: center;
- gap: 20px;
+ gap: 14px;
  margin: 20px 0;
  flex-wrap: wrap;
+ color: var(--text-primary);
+ font-weight: 600;
  }
 
- .before-after.file-size {
- padding: 15px 25px;
- border-radius: 14px;
- font-weight: bold;
- font-size: 18px;
+ .before-after .file-size {
+ padding: 10px 18px;
+ border-radius: 10px;
+ font-weight: 700;
+ font-size: 16px;
  }
 
  .size-before {
@@ -294,41 +304,109 @@
  }
 
  .size-arrow {
- font-size: 28px;
+ font-size: 22px;
  color: var(--text-secondary);
  }
 
  .download-btn {
- padding: 18px 60px;
- font-size: 20px;
- border-radius: 16px;
- background: linear-gradient(135deg, #10b981, #059669);
- color: white;
+ padding: 16px 48px;
+ font-size: 18px;
+ border-radius: 12px;
+ background: #8b6914;
+ color: #ffffff;
  border: none;
  cursor: pointer;
- font-weight: bold;
- box-shadow: 0 10px 30px rgba(16, 185, 129, 0.3);
- transition: all 0.3s;
+ font-weight: 700;
+ box-shadow: 0 8px 24px rgba(139, 105, 20, 0.28);
+ transition: background 0.18s ease, transform 0.18s ease;
  margin-top: 20px;
  }
 
  .download-btn:hover {
- transform: translateY(-3px);
- box-shadow: 0 15px 40px rgba(16, 185, 129, 0.5);
+ background: #a47d1b;
+ transform: translateY(-2px);
+ }
+
+ .secondary-action-btn {
+ display: block;
+ margin: 16px auto 0;
+ padding: 12px 28px;
+ font-size: 15px;
+ font-weight: 600;
+ border-radius: 10px;
+ background: transparent;
+ color: #8b6914;
+ border: 2px solid #8b6914;
+ cursor: pointer;
+ transition: background 0.18s ease, color 0.18s ease;
+ }
+
+ .secondary-action-btn:hover {
+ background: #8b6914;
+ color: #ffffff;
  }
 
  .file-info {
  display: none;
  max-width: 600px;
  margin: 20px auto;
- padding: 18px 25px;
+ padding: 14px 20px;
  background: var(--surface-2);
- border-radius: 14px;
- border: 2px solid #2563eb;
+ border-radius: 12px;
+ border: 1px solid #8b6914;
  text-align: center;
- color: var(--accent);
- font-weight: bold;
- font-size: 16px;
+ color: var(--text-primary);
+ font-weight: 600;
+ font-size: 15px;
+ }
+
+ .flatten-error {
+ display: none;
+ max-width: 600px;
+ margin: 14px auto;
+ padding: 12px 16px;
+ border-radius: 10px;
+ background: rgba(220, 38, 38, 0.12);
+ border: 1px solid rgba(220, 38, 38, 0.35);
+ color: #ef4444;
+ font-weight: 600;
+ font-size: 14px;
+ text-align: center;
+ }
+
+ .flatten-select {
+ display: block;
+ width: 100%;
+ padding: 12px 14px;
+ margin: 10px 0 14px;
+ border-radius: 10px;
+ border: 1px solid var(--border);
+ background: var(--surface-2);
+ color: var(--text-primary);
+ font-size: 15px;
+ font-weight: 600;
+ }
+
+ .accept-image-row {
+ display: flex;
+ align-items: flex-start;
+ gap: 10px;
+ margin: 14px 0;
+ padding: 12px 14px;
+ border-radius: 10px;
+ background: var(--surface-2);
+ border: 1px solid var(--border);
+ line-height: 1.5;
+ cursor: pointer;
+ }
+
+ .accept-image-row input[type="checkbox"] {
+ accent-color: #8b6914;
+ width: 18px;
+ height: 18px;
+ margin-top: 2px;
+ flex-shrink: 0;
+ cursor: pointer;
  }
 
  @media (max-width: 768px) {
@@ -359,12 +437,6 @@
  }
  body {
  color: var(--text-primary) !important;
- }
- header {
-
- }
- header h1, header h1 a {
- color: white !important;
  }
  </style>
 
@@ -430,6 +502,7 @@
  </div>
 
  <div class="file-info" id="fileInfo"></div>
+ <div class="flatten-error" id="flattenError" role="alert"></div>
 
  <div class="info-section" id="infoSection">
  <h2>What Does "Flatten PDF" Mean?</h2>
@@ -459,15 +532,15 @@
  </div>
 
  <div class="options-box" id="optionsBox">
- <h2> Flatten Options</h2>
+ <h2>Flatten Options</h2>
 
- <label for="flattenMode">Output mode</label>
- <select id="flattenMode" style="display:block; padding:12px; margin:12px 0; max-width:100%;">
+ <label for="flattenMode" style="font-weight:600;">Output mode</label>
+ <select id="flattenMode" class="flatten-select">
  <option value="forms">Flatten form fields, keep searchable text</option>
  <option value="images">Render all pages as images</option>
  </select>
- <p style="line-height:1.6;">Form mode makes filled fields static and keeps other annotations and links. It does not flatten comments or layers. Image mode creates JPEG pages: visible appearances are rendered, while searchable text, links, form fields, attachments, bookmarks and accessibility tags are lost. Neither mode makes a PDF impossible to edit. Saving can invalidate digital signatures; keep your original.</p>
- <label for="acceptImageOutput" style="display:block; margin:16px 0; line-height:1.6;"><input type="checkbox" id="acceptImageOutput"> I accept the loss of document features if I choose image mode.</label>
+ <p style="line-height:1.6; color:var(--text-secondary); font-size:14px;">Form mode makes filled fields static and keeps other annotations and links. Image mode renders every page as a clean white-backed JPEG so visible appearances are baked in while searchable text, links, form fields, attachments, and bookmarks are removed. Saving can invalidate digital signatures; keep your original.</p>
+ <label for="acceptImageOutput" class="accept-image-row"><input type="checkbox" id="acceptImageOutput"> <span>I accept the loss of searchable text and interactive features if I choose image mode.</span></label>
  <label class="option-item" for="opt5">
  <input type="checkbox" id="opt5">
  <div class="option-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg></div>
@@ -477,7 +550,7 @@
  </div>
  </label>
 
- <button onclick="flattenPDF()" class="flatten-btn"> Flatten PDF Now</button>
+ <button type="button" onclick="flattenPDF()" class="flatten-btn">Flatten PDF Now</button>
  </div>
 
  <div class="progress-section" id="progressSection">
@@ -489,15 +562,15 @@
  </div>
 
  <div class="result-box" id="resultBox">
- <h2> PDF Flattened Successfully!</h2>
+ <h2>PDF Flattened Successfully!</h2>
  <p id="resultSummary" style="color:var(--text-secondary);"></p>
 
  <div class="result-stats" id="resultStats"></div>
 
  <div class="before-after" id="beforeAfter"></div>
 
- <button onclick="downloadFlattened()" class="download-btn">Download Flattened PDF</button>
- <button onclick="window.location.reload()" style="display:block; margin:20px auto 0; padding:14px 32px; font-size:16px; font-weight:600; border-radius:12px; background:transparent; color:var(--accent, #2563eb); border:2px solid var(--accent, #2563eb); cursor:pointer; transition:all 0.3s;" onmouseenter="this.style.background='var(--accent, #2563eb)';this.style.color='#fff'" onmouseleave="this.style.background='transparent';this.style.color='var(--accent, #2563eb)'">Process Another File</button>
+ <button type="button" onclick="downloadFlattened()" class="download-btn">Download Flattened PDF</button>
+ <button type="button" onclick="window.location.reload()" class="secondary-action-btn">Process Another File</button>
  </div>
 
 </div>
@@ -506,6 +579,7 @@
 
  <script src="/js/vendor/pdfjs/pdf.min.js"></script>
  <script src="/js/vendor/pdflib/pdf-lib.min.js"></script>
+ <script src="/js/security-tools-core.js"></script>
  <script src="/js/pdf-flatten.js"></script>
  <script defer src="/js/vendor/download/download.min.js"></script>
 
@@ -516,6 +590,18 @@
  let flattenedBytes = null;
  let originalSize = 0;
  let _originalFileName = 'flattened.pdf';
+
+ const flattenErrorEl = document.getElementById('flattenError');
+
+ function showFlattenError(message) {
+ if (!message) {
+ flattenErrorEl.style.display = 'none';
+ flattenErrorEl.textContent = '';
+ return;
+ }
+ flattenErrorEl.textContent = message;
+ flattenErrorEl.style.display = 'block';
+ }
 
  document.getElementById('dropArea').onclick = () => document.getElementById('fileInput').click();
  document.getElementById('fileInput').onchange = e => loadFile(e.target.files[0]);
@@ -528,25 +614,56 @@
 
  async function loadFile(file) {
  if (!file) return;
+ showFlattenError('');
+ if (file.size > 100 * 1024 * 1024) {
+ showFlattenError('Maximum file size is 100 MB.');
+ return;
+ }
+
+ try {
+ const buffer = await file.arrayBuffer();
+ const header = new TextDecoder().decode(new Uint8Array(buffer.slice(0, 8)));
+ if (!header.includes('%PDF-')) {
+ showFlattenError('Please upload a valid PDF file.');
+ return;
+ }
+
+ const inspected = await PDFLib.PDFDocument.load(buffer.slice(0));
+ const pageCount = inspected.getPageCount();
+ let fieldCount = 0;
+ try {
+ fieldCount = inspected.getForm().getFields().length;
+ } catch (_) {
+ fieldCount = 0;
+ }
+
  _originalFileName = file.name;
- if (file.size > 100 * 1024 * 1024) { alert('Maximum file size is 100 MB.'); return; }
- originalBytes = await file.arrayBuffer();
+ originalBytes = buffer;
  flattenedBytes = null;
  document.getElementById('acceptImageOutput').checked = false;
  originalSize = file.size;
 
  document.getElementById('fileInfo').style.display = 'block';
- document.getElementById('fileInfo').textContent = file.name + ' (' + formatSize(file.size) + ')';
+ document.getElementById('fileInfo').textContent =
+ file.name + ' (' + formatSize(file.size) + ' · ' + pageCount + (pageCount === 1 ? ' page' : ' pages') + ' · ' + fieldCount + (fieldCount === 1 ? ' fillable field' : ' fillable fields') + ')';
  document.getElementById('optionsBox').style.display = 'block';
  document.getElementById('infoSection').style.display = 'none';
  document.getElementById('resultBox').style.display = 'none';
+ } catch (err) {
+ originalBytes = null;
+ flattenedBytes = null;
+ document.getElementById('fileInfo').style.display = 'none';
+ document.getElementById('optionsBox').style.display = 'none';
+ showFlattenError('Could not read this PDF. Make sure it is a valid, unlocked PDF file.');
+ }
  }
 
  async function flattenPDF() {
  if (!originalBytes) return;
+ showFlattenError('');
  const mode = document.getElementById('flattenMode').value;
  if (mode === 'images' && !document.getElementById('acceptImageOutput').checked) {
- alert('Please accept the loss of document features before choosing image mode.');
+ showFlattenError('Please check the confirmation box to accept the loss of searchable text before using image mode.');
  return;
  }
  flattenedBytes = null;
@@ -569,12 +686,14 @@
  document.getElementById('resultStats').innerHTML =
  '<div class="stat-item"><span class="number">' + result.pageCount + '</span><span class="label">Pages Processed</span></div>' +
  (mode === 'forms' ? '<div class="stat-item"><span class="number">' + result.fieldsFlattened + '</span><span class="label">Form Fields Flattened</span></div>' : '');
- document.getElementById('beforeAfter').textContent = 'Before: ' + formatSize(originalSize) + ' → After: ' + formatSize(flattenedBytes.length);
+ document.getElementById('beforeAfter').innerHTML =
+ '<span class="file-size size-before">Before: ' + formatSize(originalSize) + '</span>' +
+ '<span class="size-arrow" aria-hidden="true">→</span>' +
+ '<span class="file-size size-after">After: ' + formatSize(flattenedBytes.length) + '</span>';
  document.getElementById('resultBox').style.display = 'block';
- incrementCounter('flattenPDF');
- incrementTodayCount();
+ try { incrementCounter('flattenPDF'); incrementTodayCount(); } catch (_) {}
  } catch (err) {
- alert('Error flattening PDF: ' + err.message);
+ showFlattenError('Error flattening PDF: ' + (err && err.message ? err.message : 'Unknown error'));
  document.getElementById('optionsBox').style.display = 'block';
  } finally {
  document.getElementById('progressSection').style.display = 'none';
@@ -584,7 +703,10 @@
  function downloadFlattened() {
  if (!flattenedBytes) return;
  const blob = new Blob([flattenedBytes], { type: 'application/pdf' });
- OnlinePDFPro.Downloader.saveBlob(blob, _originalFileName);
+ const outName = window.SecurityToolsCore
+ ? window.SecurityToolsCore.buildSuffixedPdfName(_originalFileName, 'flattened')
+ : _originalFileName.replace(/\.pdf$/i, '-flattened.pdf');
+ OnlinePDFPro.Downloader.saveBlob(blob, outName);
  }
 
  function formatSize(bytes) {

@@ -39,11 +39,6 @@ const checks = [
     forbidden: ['Click to Upload', '<span>📁</span>']
   },
   {
-    file: 'src/tools/pdf-page-counter.html',
-    expectedButtons: ['Choose PDF Files'],
-    forbidden: ['class="select-btn"']
-  },
-  {
     file: 'src/tools/pdf-to-word.html',
     expectedButtons: ['Choose PDF File'],
     forbidden: []

@@ -13,12 +13,6 @@ WORD_TO_PDF_URL = "https://prem736raj--docx2pdf-convert.modal.run"
 enabled = true
 head_sampling_rate = 1
 
-# ─── R2 Bucket Binding ───
-# This gives the Worker direct access to the private R2 bucket.
-[[r2_buckets]]
-binding = "PRODUCTS_BUCKET"
-bucket_name = "onlinepdfpro-products"
-
 # Distributed rate limiting per route profile using Cloudflare-supported periods.
 [[ratelimits]]
 name = "API_RATE_LIMITER"
@@ -53,11 +47,6 @@ namespace_id = "20260907"
 #
 #   npx wrangler secret put GROQ_API_KEY
 #   npx wrangler secret put OPENROUTER_API_KEY
-#   npx wrangler secret put RAZORPAY_KEY_ID
-#   npx wrangler secret put RAZORPAY_KEY_SECRET
-#   npx wrangler secret put RAZORPAY_WEBHOOK_SECRET
-#   npx wrangler secret put SUPABASE_URL
-#   npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
 #   npx wrangler secret put TURNSTILE_SECRET_KEY
 #   npx wrangler secret put CONVERSION_SIGNING_SECRET
 #   npx wrangler secret put MODAL_API_TOKEN  # required for production conversions

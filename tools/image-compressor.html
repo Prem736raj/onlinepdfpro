@@ -4,7 +4,7 @@
 <head>
     <!-- Fix: Force scroll to top on page load (prevents blank-page bug) -->
    
- <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://challenges.cloudflare.com https://checkout.razorpay.com https://www.googletagmanager.com https://pagead2.googlesyndication.com https://adservice.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://www.clarity.ms https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; frame-src 'self' https://challenges.cloudflare.com https://api.razorpay.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://pagead2.googlesyndication.com https://www.google.com; object-src 'none'; connect-src 'self' https://onlinepdfpro-proxy.prem736raj.workers.dev https://*.supabase.co https://api.ocr.space https://api.imgbb.com https://tmpfiles.org https://api.razorpay.com https://lumberjack.razorpay.com https://challenges.cloudflare.com https://cdn.jsdelivr.net https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://pagead2.googlesyndication.com https://adservice.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://*.clarity.ms https://cloudflareinsights.com https://huggingface.co https://*.huggingface.co https://*.hf.co blob: data:; worker-src 'self' blob:;">
+ <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://challenges.cloudflare.com https://www.googletagmanager.com https://pagead2.googlesyndication.com https://adservice.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://www.clarity.ms https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; frame-src 'self' https://challenges.cloudflare.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://pagead2.googlesyndication.com https://www.google.com; object-src 'none'; connect-src 'self' https://onlinepdfpro-proxy.prem736raj.workers.dev https://api.ocr.space https://api.imgbb.com https://tmpfiles.org https://challenges.cloudflare.com https://cdn.jsdelivr.net https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://pagead2.googlesyndication.com https://adservice.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://*.clarity.ms https://cloudflareinsights.com https://huggingface.co https://*.huggingface.co https://*.hf.co blob: data:; worker-src 'self' blob:;">
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
@@ -26,7 +26,7 @@
  <meta property="og:type" content="website">
  <meta property="og:url" content="https://onlinepdfpro.com/tools/image-compressor">
  <meta property="og:title" content="Compress Images Free Online — Reduce JPG/PNG Size Without Quality Loss | OnlinePDFPro">
- <meta property="og:description" content="Compress images free online. Reduce JPG, PNG, WEBP file sizes with adjustable quality; PNG transparency is preserved. Batch compress multiple images. 100% free.">
+ <meta property="og:description" content="Compress images online. Reduce JPG, PNG, WEBP file sizes with adjustable quality while preserving PNG transparency.">
  <meta property="og:image" content="https://onlinepdfpro.com/og-image.jpg">
  <meta property="og:site_name" content="OnlinePDFPro">
  <meta property="og:locale" content="en_US">
@@ -35,7 +35,7 @@
  <meta name="twitter:card" content="summary_large_image">
  <meta name="twitter:url" content="https://onlinepdfpro.com/tools/image-compressor">
  <meta name="twitter:title" content="Compress Images Free Online — Reduce JPG/PNG Size Without Quality Loss | OnlinePDFPro">
- <meta name="twitter:description" content="Compress images free online. Reduce JPG, PNG, WEBP file sizes with adjustable quality; PNG transparency is preserved. Batch compress multiple images. 100% free.">
+ <meta name="twitter:description" content="Compress images online. Reduce JPG, PNG, WEBP file sizes with adjustable quality while preserving PNG transparency.">
  <meta name="twitter:image" content="https://onlinepdfpro.com/og-image.jpg">
 
  <!-- Favicons -->
@@ -114,50 +114,164 @@
  <h1 class="tool-title fade-in">Compress Images Free — Reduce File Size Online</h1>
  </div>
 
+ <style>
+  .ic-target-row {
+   display: flex;
+   align-items: center;
+   gap: 12px;
+   flex-wrap: wrap;
+  }
+  .ic-target-inputs {
+   display: flex;
+   align-items: center;
+   gap: 8px;
+  }
+  .ic-presets {
+   display: flex;
+   gap: 8px;
+   flex-wrap: wrap;
+  }
+  .ic-preset-btn {
+   padding: 8px 14px;
+   border-radius: 8px;
+   border: 1px solid var(--border);
+   background: var(--bg-primary);
+   color: var(--text-primary);
+   font-size: 0.85rem;
+   font-weight: 600;
+   cursor: pointer;
+   transition: all 0.2s;
+  }
+  .ic-preset-btn:hover {
+   border-color: var(--accent, #2563eb);
+   color: var(--accent, #2563eb);
+  }
+  .ic-preset-btn.active {
+   background: var(--accent, #2563eb);
+   border-color: var(--accent, #2563eb);
+   color: #fff;
+  }
+  .ic-format-row {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   gap: 12px;
+   flex-wrap: wrap;
+   margin-top: 18px;
+   padding-top: 16px;
+   border-top: 1px solid var(--border);
+  }
+  .ic-error-msg {
+   color: #dc2626;
+   font-size: 0.85rem;
+   font-weight: 500;
+   margin-top: 8px;
+   display: none;
+  }
+  .ic-hint-msg {
+   color: #d97706;
+   font-size: 0.84rem;
+   font-weight: 500;
+   margin-top: 8px;
+   display: none;
+  }
+  .ic-mode-note {
+   font-size: 0.8rem;
+   color: var(--text-secondary);
+   margin-top: 3px;
+  }
+  .ic-badge-met {
+   color: #16a34a;
+   font-weight: 600;
+  }
+  .ic-badge-min {
+   color: #d97706;
+   font-weight: 600;
+  }
+  .ic-type-tag {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   min-width: 44px;
+   height: 30px;
+   padding: 0 8px;
+   border-radius: 7px;
+   font-size: 0.7rem;
+   font-weight: 700;
+   letter-spacing: 0.04em;
+   background: rgba(37, 99, 235, 0.12);
+   color: var(--accent, #2563eb);
+   flex-shrink: 0;
+  }
+  .sr-only {
+   position: absolute;
+   width: 1px;
+   height: 1px;
+   overflow: hidden;
+   clip: rect(0, 0, 0, 0);
+   white-space: nowrap;
+  }
+ </style>
+
  <div class="upload-zone glass-card fade-in" id="uploadZone" style="animation-delay: 0.2s;">
- <p class="upload-text">Select images to shrink</p>
- <p class="upload-hint" style="display: flex; gap: 12px; justify-content: center; align-items: center;">
- <span style="display: flex; align-items: center; gap: 4px;"><svg width="14" height="14"
- viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
- <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
- </svg> Fast</span> <span>•</span> <span>Max: 100MB</span> <span>•</span> <span
- style="display: flex; align-items: center; gap: 4px;"><svg width="14" height="14"
- viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
- <circle cx="12" cy="12" r="10"></circle>
- <polyline points="12 6 12 12 16 14"></polyline>
- </svg> Instant</span></p>
- <button class="btn btn-primary upload-btn">Choose Photos</button>
+ <p class="upload-text">Drop JPG, PNG, WebP, BMP, GIF, or AVIF images here</p>
+ <p class="upload-hint" style="display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap;"><span>Max: 100 MB</span> <span>•</span> <span>Exact target KB / MB</span></p>
+ <button type="button" class="btn btn-primary upload-btn">Choose Photos</button>
  </div>
 
  <div id="fileSection" style="display: none;">
- <div class="options-panel glass-card" style="padding: 40px; margin-bottom: 32px;">
+ <div class="options-panel glass-card" style="padding: 32px; margin-bottom: 28px;">
  <h3 class="options-title"
- style="font-family: 'Outfit', sans-serif; font-size: 1.5rem; margin-bottom: 8px;">Target Quality
+ style="font-family: 'Outfit', sans-serif; font-size: 1.35rem; margin-bottom: 14px;">Target File Size
  </h3>
- <p style="color: var(--text-secondary); margin-bottom: 12px;">Balanced compression is usually best
- at 80%</p>
- <div
- style="text-align: center; font-size: 2.5rem; font-weight: 800; color: var(--aurora-azure); font-family: 'Outfit', sans-serif;">
- <span id="qualityValue">80</span><span style="font-size: 1.25rem;">%</span>
+
+ <div class="ic-target-row">
+ <div class="ic-target-inputs">
+ <label for="targetSizeInput" class="sr-only">Target size value</label>
+ <input type="number" id="targetSizeInput" min="1" step="1" value="200" style="padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-primary); color: var(--text-primary); font-size: 1.1rem; width: 120px; outline: none; font-weight: 600;">
+ <label for="targetSizeUnit" class="sr-only">Target size unit</label>
+ <select id="targetSizeUnit" style="padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-primary); color: var(--text-primary); font-size: 1rem; outline: none; cursor: pointer;">
+ <option value="KB" selected>KB</option>
+ <option value="MB">MB</option>
+ </select>
  </div>
- <p style="color:var(--text-secondary);font-size:.85rem">Quality changes JPEG and WebP output. PNG stays lossless and transparent. The original is kept if re-encoding is larger.</p>
- <input type="range" class="quality-slider" id="qualitySlider" min="10" max="100" value="80">
- <div
- style="display: flex; justify-content: space-between; font-size: 0.8125rem; color: var(--text-muted); font-weight: 500;">
- <span>Max Savings</span>
- <span>Near Lossless</span>
+ <div class="ic-presets" role="group" aria-label="Quick target size presets">
+ <button type="button" class="ic-preset-btn" data-val="50" data-unit="KB">50 KB</button>
+ <button type="button" class="ic-preset-btn" data-val="100" data-unit="KB">100 KB</button>
+ <button type="button" class="ic-preset-btn active" data-val="200" data-unit="KB">200 KB</button>
+ <button type="button" class="ic-preset-btn" data-val="500" data-unit="KB">500 KB</button>
+ <button type="button" class="ic-preset-btn" data-val="1" data-unit="MB">1 MB</button>
+ <button type="button" class="ic-preset-btn" data-val="2" data-unit="MB">2 MB</button>
+ </div>
+ </div>
+ <div id="targetSizeError" class="ic-error-msg" role="alert"></div>
+ <div id="targetSizeHint" class="ic-hint-msg" role="status"></div>
+
+ <div class="ic-format-row">
+ <label for="outputFormatSelect" style="font-size: 0.92rem; font-weight: 600; color: var(--text-primary);">Output Format</label>
+ <select id="outputFormatSelect" style="padding: 9px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-primary); color: var(--text-primary); font-size: 0.92rem; outline: none; cursor: pointer; min-width: 240px;">
+ <option value="auto" selected>Auto (Best Quality for Target Size)</option>
+ <option value="original">Keep Original Format</option>
+ <option value="jpg">JPEG (.jpg)</option>
+ <option value="webp">WebP (.webp)</option>
+ <option value="png">PNG (.png)</option>
+ </select>
+ </div>
+
+ <div style="margin-top: 16px; padding: 12px 16px; background: rgba(37, 99, 235, 0.08); border: 1px solid rgba(37, 99, 235, 0.2); border-radius: 10px; font-size: 0.86rem; color: var(--text-secondary); line-height: 1.45;">
+ Quality-first exact sizing: Transparent graphics &amp; logos compress cleanly as sharp PNG-8, while heavy photographic PNGs automatically optimize at full resolution so every image matches your chosen KB or MB without getting blurry.
  </div>
  </div>
 
  <div id="fileList"></div>
 
- <div style="text-align: center; margin: 32px 0;">
- <button class="btn btn-secondary" id="addMoreBtn">+ Add Projects</button>
+ <div style="text-align: center; margin: 28px 0;">
+ <button type="button" class="btn btn-secondary" id="addMoreBtn">+ Add More Images</button>
  </div>
 
  <div class="action-buttons">
- <button class="btn btn-primary btn-lg" id="compressBtn"
- style="width: 100%; padding: 18px; font-size: 1.1rem;">Begin Batch Compression</button>
+ <button type="button" class="btn btn-primary btn-lg" id="compressBtn"
+ style="width: 100%; padding: 18px; font-size: 1.1rem;">Compress Images</button>
  </div>
  </div>
 
@@ -174,7 +288,7 @@
  style="height: 100%; background: var(--aurora-violet); width: 0%; transition: width 0.3s;" data-nosnippet>
  </div>
  </div>
- <button class="btn btn-secondary" id="cancelBtn">Stop Process</button>
+ <button type="button" class="btn btn-secondary" id="cancelBtn">Stop Process</button>
  </div>
  <div id="processingList" style="margin-top: 32px;" data-nosnippet></div>
  </div>
@@ -183,7 +297,7 @@
  <div class="results-section glass-card" style="padding: 48px;" data-nosnippet>
  <div class="success-message"
  style="background: none; border: none; font-size: 1.75rem; font-weight: 700; text-align: center; color: var(--success); padding: 0; margin-bottom: 40px;" data-nosnippet>
- Batch Complete
+ Optimization Complete
  </div>
 
  <div class="results-stats" data-nosnippet>
@@ -197,7 +311,7 @@
  </div>
  <div class="stat-item savings">
  <div class="stat-value" id="totalSaved" style="color: var(--success);">0%</div>
- <div class="stat-label">Reduction</div>
+ <div class="stat-label" id="totalSavedLabel">Reduction</div>
  </div>
  </div>
 
@@ -205,20 +319,19 @@
  style="margin: 32px 0; border-top: 1px solid var(--glass-border); padding-top: 24px;" data-nosnippet></div>
 
  <div class="download-section" data-nosnippet>
- <button class="btn btn-primary btn-lg" id="downloadAllBtn" style="width: 100%;">Download All
+ <button type="button" class="btn btn-primary btn-lg" id="downloadAllBtn" style="width: 100%;">Download All
  (.ZIP)</button>
- <button onclick="window.location.reload()" style="display:block; margin:20px auto 0; padding:14px 32px; font-size:16px; font-weight:600; border-radius:12px; background:transparent; color:var(--accent, #2563eb); border:2px solid var(--accent, #2563eb); cursor:pointer; transition:all 0.3s;" onmouseenter="this.style.background='var(--accent, #2563eb)';this.style.color='#fff'" onmouseleave="this.style.background='transparent';this.style.color='var(--accent, #2563eb)'">Process Another File</button>
+ <button type="button" id="processAnotherBtn" style="display:block; margin:20px auto 0; padding:14px 32px; font-size:16px; font-weight:600; border-radius:12px; background:transparent; color:var(--accent, #2563eb); border:2px solid var(--accent, #2563eb); cursor:pointer; transition:all 0.3s;">&#8635; Compress Another Image</button>
  </div>
  <div class="auto-clear" id="autoClear" style="margin-top: 24px;" data-nosnippet>Privacy sweep in 5:00</div>
  </div>
  <div class="action-buttons mt-lg" style="text-align: center;">
- <button class="btn btn-secondary" id="compressAnother">New Batch</button>
+ <button type="button" class="btn btn-secondary" id="compressAnother">New Batch</button>
  </div>
  </div>
 
  <div class="privacy-reminder fade-in" style="animation-delay: 0.3s; margin-top: 20px;">
- 
- <span>Pro-grade efficiency. Absolute local security.</span>
+ <span>Original photos remain unmodified; download the compressed copy when ready.</span>
  </div>
  </div>
 
@@ -226,281 +339,506 @@
 
  <script src="../js/app.js?v=96"></script>
  <script src="/js/vendor/jszip/jszip.min.js"></script>
+ <script src="/js/file-compressor-core.js?v=9"></script>
+ <script src="/js/file-compressor-engine.js?v=9"></script>
  <script>
-
- function escapeHTML(str) {
- return String(str).replace(/[&<>'"]/g, tag => ({
- '&': '&amp;',
- '<': '&lt;',
- '>': '&gt;',
- "'": '&#39;',
- '"': '&quot;'
- }[tag] || tag));
- }
-
  (function () {
- let files = [];
- let results = [];
- let quality = 80;
- let isCancelled = false;
- let thumbnails = {};
+  const core = window.FileCompressorCore;
+  const engine = window.FileCompressorEngine;
 
- const uploadZone = document.getElementById('uploadZone');
- const fileSection = document.getElementById('fileSection');
- const processingSection = document.getElementById('processingSection');
- const resultsSection = document.getElementById('resultsSection');
- const fileList = document.getElementById('fileList');
- const processingList = document.getElementById('processingList');
- const resultsList = document.getElementById('resultsList');
- const qualitySlider = document.getElementById('qualitySlider');
- const qualityValue = document.getElementById('qualityValue');
+  let files = [];
+  let results = [];
+  let isCancelled = false;
+  let userEditedTarget = false;
+  let thumbnails = new Map();
 
- const addMoreInput = document.createElement('input');
- addMoreInput.type = 'file';
- addMoreInput.accept = 'image/jpeg,image/png,image/webp';
- addMoreInput.multiple = true;
- addMoreInput.style.display = 'none';
- document.body.appendChild(addMoreInput);
+  const uploadZone = document.getElementById('uploadZone');
+  const fileSection = document.getElementById('fileSection');
+  const processingSection = document.getElementById('processingSection');
+  const resultsSection = document.getElementById('resultsSection');
+  const fileList = document.getElementById('fileList');
+  const processingList = document.getElementById('processingList');
+  const resultsList = document.getElementById('resultsList');
+  const targetInput = document.getElementById('targetSizeInput');
+  const targetUnit = document.getElementById('targetSizeUnit');
+  const targetError = document.getElementById('targetSizeError');
+  const targetHint = document.getElementById('targetSizeHint');
+  const outputFormatSelect = document.getElementById('outputFormatSelect');
+  const presetBtns = document.querySelectorAll('.ic-preset-btn');
+  const IMAGE_ACCEPT = 'image/jpeg,image/png,image/webp,image/bmp,image/gif,image/avif';
 
- OnlinePDFPro.FileUploader.init('uploadZone', {
- accept: 'image/jpeg,image/png,image/webp',
- multiple: true,
- maxFiles: 20,
- maxSize: 50 * 1024 * 1024,
- onFilesSelected: handleFilesSelected
- });
+  const addMoreInput = document.createElement('input');
+  addMoreInput.type = 'file';
+  addMoreInput.accept = IMAGE_ACCEPT;
+  addMoreInput.multiple = true;
+  addMoreInput.style.display = 'none';
+  document.body.appendChild(addMoreInput);
 
- qualitySlider.addEventListener('input', (e) => {
- quality = parseInt(e.target.value);
- qualityValue.textContent = quality;
- });
+  OnlinePDFPro.FileUploader.init('uploadZone', {
+   accept: IMAGE_ACCEPT,
+   multiple: true,
+   maxFiles: 25,
+   maxSize: 100 * 1024 * 1024,
+   onFilesSelected: handleFilesSelected
+  });
 
- async function handleFilesSelected(newFiles) {
- for (const file of newFiles) {
- files.push(file);
- thumbnails[file.name] = await createThumbnail(file);
- }
- renderFileList();
- uploadZone.style.display = 'none';
- fileSection.style.display = 'block';
- }
+  function getCurrentTargetBytes() {
+   const val = parseFloat(targetInput.value);
+   if (isNaN(val) || val <= 0) return 0;
+   return targetUnit.value === 'MB' ? Math.round(val * 1024 * 1024) : Math.round(val * 1024);
+  }
 
- function createThumbnail(file) {
- return new Promise((resolve) => {
- const reader = new FileReader();
- reader.onload = (e) => resolve(e.target.result);
- reader.readAsDataURL(file);
- });
- }
+  function updateTargetHint() {
+   if (!targetHint) return;
+   const targetBytes = getCurrentTargetBytes();
+   if (!files.length || !targetBytes) {
+    targetHint.style.display = 'none';
+    return;
+   }
+   const smallerCount = files.filter((f) => f.size < targetBytes).length;
+   if (smallerCount > 0) {
+    const label = targetInput.value + ' ' + targetUnit.value;
+    targetHint.textContent = smallerCount === 1
+     ? `1 image is smaller than ${label} — its file size will be increased to ${label} while preserving original quality.`
+     : `${smallerCount} images are smaller than ${label} — their file sizes will be increased to ${label} while preserving original quality.`;
+    targetHint.style.display = 'block';
+   } else {
+    targetHint.style.display = 'none';
+   }
+  }
 
- function renderFileList() {
- fileList.innerHTML = files.map((file, index) => `
- <div class="batch-file-item" data-index="${index}">
- <div class="batch-file-header">
- <img loading="lazy" src="${thumbnails[file.name]}" class="batch-file-thumb" alt="Thumbnail preview">
- <div class="batch-file-info">
- <div class="batch-file-name">${escapeHTML(file.name)}</div>
- <div class="batch-file-size">${OnlinePDFPro.Utils.formatFileSize(file.size)}</div>
- </div>
- <button class="btn btn-secondary" style="padding: 4px 12px; font-size: 0.75rem;" data-index="${index}">Remove</button>
- </div>
- </div>
- `).join('');
+  function syncPresetHighlight() {
+   const val = String(targetInput.value).trim();
+   const unit = targetUnit.value;
+   presetBtns.forEach((btn) => {
+    const match = btn.dataset.val === val && btn.dataset.unit === unit;
+    btn.classList.toggle('active', match);
+   });
+   updateTargetHint();
+  }
 
- fileList.querySelectorAll('button').forEach(btn => {
- btn.addEventListener('click', (e) => {
- const idx = parseInt(e.target.dataset.index);
- delete thumbnails[files[idx].name];
- files.splice(idx, 1);
- if (files.length === 0) resetTool();
- else renderFileList();
- });
- });
- }
+  presetBtns.forEach((btn) => {
+   btn.addEventListener('click', () => {
+    userEditedTarget = true;
+    targetInput.value = btn.dataset.val;
+    targetUnit.value = btn.dataset.unit;
+    targetError.style.display = 'none';
+    syncPresetHighlight();
+   });
+  });
 
- document.getElementById('addMoreBtn').addEventListener('click', () => addMoreInput.click());
- addMoreInput.addEventListener('change', (e) => {
- handleFilesSelected(Array.from(e.target.files));
- addMoreInput.value = '';
- });
+  targetInput.addEventListener('input', () => {
+   userEditedTarget = true;
+   targetError.style.display = 'none';
+   syncPresetHighlight();
+  });
+  targetUnit.addEventListener('change', () => {
+   userEditedTarget = true;
+   targetError.style.display = 'none';
+   syncPresetHighlight();
+  });
 
- document.getElementById('compressBtn').addEventListener('click', startBatchCompression);
- document.getElementById('cancelBtn').addEventListener('click', () => { isCancelled = true; });
- document.getElementById('compressAnother').addEventListener('click', resetTool);
+  function createThumbnail(file) {
+   return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = (e) => resolve(e.target.result);
+    reader.onerror = () => resolve('');
+    reader.readAsDataURL(file);
+   });
+  }
 
- async function startBatchCompression() {
- if (files.length === 0) return;
- isCancelled = false;
- results = [];
- fileSection.style.display = 'none';
- processingSection.style.display = 'block';
- document.getElementById('totalCount').textContent = files.length;
+  function readFileAsArrayBuffer(file) {
+   if (typeof file.arrayBuffer === 'function') return file.arrayBuffer();
+   return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error('Could not read image file'));
+    reader.readAsArrayBuffer(file);
+   });
+  }
 
- processingList.innerHTML = files.map((file, index) => `
- <div class="batch-file-item" id="process-${index}">
- <div class="batch-file-header">
- <img loading="lazy" src="${thumbnails[file.name]}" class="batch-file-thumb" alt="Thumbnail preview">
- <div class="batch-file-info">
- <div class="batch-file-name">${escapeHTML(file.name)}</div>
- <div class="batch-file-size">${OnlinePDFPro.Utils.formatFileSize(file.size)}</div>
- </div>
- </div>
- <div class="batch-file-progress">
- <div class="batch-file-progress-fill"></div>
- </div>
- <div class="batch-file-status">
- <span class="status-text">Pending...</span>
- <span class="status-result"></span>
- </div>
- </div>
- `).join('');
+  async function handleFilesSelected(newFiles) {
+   for (const file of newFiles) {
+    files.push(file);
+    thumbnails.set(file, await createThumbnail(file));
+   }
+   if (!userEditedTarget && files.length > 0) {
+    const maxFileBytes = Math.max(...files.map((f) => f.size || 0));
+    const currentTarget = getCurrentTargetBytes();
+    if (maxFileBytes > 0 && maxFileBytes <= currentTarget) {
+     const suggestedKb = Math.max(10, Math.round((maxFileBytes / 1024) * 0.5));
+     targetInput.value = String(suggestedKb);
+     targetUnit.value = 'KB';
+    }
+   }
+   syncPresetHighlight();
+   renderFileList();
+   uploadZone.style.display = 'none';
+   fileSection.style.display = 'block';
+  }
 
- let totalOriginal = 0;
- let totalCompressed = 0;
+  function buildImageCard(file, index, withRemove) {
+   const item = document.createElement('div');
+   item.className = 'batch-file-item';
+   if (!withRemove) item.id = `process-${index}`;
 
- for (let i = 0; i < files.length; i++) {
- if (isCancelled) break;
- const file = files[i];
- const item = document.getElementById(`process-${i}`);
- const progressFill = item.querySelector('.batch-file-progress-fill');
- const statusText = item.querySelector('.status-text');
- const statusResult = item.querySelector('.status-result');
+   const header = document.createElement('div');
+   header.className = 'batch-file-header';
 
- try {
- statusText.textContent = 'Processing...';
- progressFill.style.width = '30%';
- const candidate = await compressImage(file, quality / 100);
- const compressedBlob = candidate.size < file.size ? candidate : file;
- if (isCancelled) break;
- progressFill.style.width = '100%';
+   const thumbUrl = thumbnails.get(file);
+   if (thumbUrl) {
+    const img = document.createElement('img');
+    img.loading = 'lazy';
+    img.src = thumbUrl;
+    img.className = 'batch-file-thumb';
+    img.alt = 'Thumbnail preview';
+    header.appendChild(img);
+   }
 
- const originalSize = file.size;
- const compressedSize = compressedBlob.size;
- const savedPercent = Math.round((1 - compressedSize / originalSize) * 100);
+   const infoBox = document.createElement('div');
+   infoBox.className = 'batch-file-info';
 
- totalOriginal += originalSize;
- totalCompressed += compressedSize;
+   const nameEl = document.createElement('div');
+   nameEl.className = 'batch-file-name';
+   nameEl.textContent = file.name;
 
- item.classList.add('success');
- statusText.textContent = compressedSize < originalSize ? 'Optimized' : 'Original kept — already smaller';
- statusResult.textContent = `${OnlinePDFPro.Utils.formatFileSize(compressedSize)} (${savedPercent}% smaller)`;
+   const sizeEl = document.createElement('div');
+   sizeEl.className = 'batch-file-size';
+   sizeEl.textContent = OnlinePDFPro.Utils.formatFileSize(file.size);
 
- results.push({
- name: file.name.replace(/\.[^.]+$/, '-compressed' + (file.type === 'image/png' ? '.png' : file.type === 'image/webp' ? '.webp' : '.jpg')),
- originalSize, compressedSize, savedPercent,
- blob: compressedBlob, success: true
- });
- } catch (error) {
- item.classList.add('error');
- statusText.textContent = 'Error: ' + error.message;
- results.push({ name: file.name, success: false });
- }
- document.getElementById('processedCount').textContent = i + 1;
- document.getElementById('overallProgress').style.width = ((i + 1) / files.length * 100) + '%';
- }
+   infoBox.append(nameEl, sizeEl);
+   header.appendChild(infoBox);
 
- if (!isCancelled) showResults(totalOriginal, totalCompressed);
- else resetTool();
- }
+   if (withRemove) {
+    const removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.className = 'btn btn-secondary';
+    removeBtn.style.cssText = 'padding: 4px 12px; font-size: 0.75rem;';
+    removeBtn.textContent = 'Remove';
+    removeBtn.setAttribute('aria-label', `Remove ${file.name}`);
+    removeBtn.addEventListener('click', () => {
+     thumbnails.delete(files[index]);
+     files.splice(index, 1);
+     if (files.length === 0) resetTool();
+     else {
+      renderFileList();
+      updateTargetHint();
+     }
+    });
+    header.appendChild(removeBtn);
+    item.appendChild(header);
+   } else {
+    const progressWrap = document.createElement('div');
+    progressWrap.className = 'batch-file-progress';
+    const progressFill = document.createElement('div');
+    progressFill.className = 'batch-file-progress-fill';
+    progressWrap.appendChild(progressFill);
 
- function compressImage(file, quality) {
- return new Promise((resolve, reject) => {
- const img = new Image();
- img.onload = () => {
- const canvas = document.createElement('canvas');
- // Keep original full resolution — no dimension reduction
- canvas.width = img.width; canvas.height = img.height;
- const ctx = canvas.getContext('2d');
- // Use high-quality rendering
- ctx.imageSmoothingEnabled = true;
- ctx.imageSmoothingQuality = 'high';
- ctx.drawImage(img, 0, 0, img.width, img.height);
+    const statusWrap = document.createElement('div');
+    statusWrap.className = 'batch-file-status';
+    const statusText = document.createElement('span');
+    statusText.className = 'status-text';
+    statusText.textContent = 'Waiting...';
+    const statusResult = document.createElement('span');
+    statusResult.className = 'status-result';
+    statusWrap.append(statusText, statusResult);
 
- // Determine output format based on input
- const isPng = file.type === 'image/png';
- const isWebp = file.type === 'image/webp';
+    item.append(header, progressWrap, statusWrap);
+   }
+   return item;
+  }
 
- if (isPng) {
- // Preserve PNG transparency and lossless pixels at every quality setting.
- canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Process failed')), 'image/png');
- } else if (isWebp) {
- canvas.toBlob((blob) => {
- if (blob) resolve(blob);
- else reject(new Error('Process failed'));
- }, 'image/webp', quality);
- } else {
- // JPEG: apply quality-based compression
- canvas.toBlob((blob) => {
- if (blob) resolve(blob);
- else reject(new Error('Process failed'));
- }, 'image/jpeg', quality);
- }
- };
- img.onerror = () => reject(new Error('Invalid image'));
- img.src = URL.createObjectURL(file);
- });
- }
+  function renderFileList() {
+   fileList.replaceChildren();
+   files.forEach((file, index) => {
+    fileList.appendChild(buildImageCard(file, index, true));
+   });
+  }
 
- function showResults(totalOriginal, totalCompressed) {
- const successResults = results.filter(r => r.success);
- let summary = resultsSection.querySelector('.batch-result-status');
- if (!summary) { summary = document.createElement('p'); summary.className = 'batch-result-status'; summary.setAttribute('role','status'); resultsSection.prepend(summary); }
- summary.textContent = successResults.length + ' of ' + results.length + ' files processed successfully.' + (results.some(r => !r.success) ? ' Some files could not be decoded or processed. Try valid files again.' : '');
+  document.getElementById('addMoreBtn').addEventListener('click', () => addMoreInput.click());
+  addMoreInput.addEventListener('change', (e) => {
+   if (e.target.files && e.target.files.length) {
+    handleFilesSelected(Array.from(e.target.files));
+   }
+   addMoreInput.value = '';
+  });
 
- const totalSaved = totalOriginal > 0 ? Math.round((1 - totalCompressed / totalOriginal) * 100) : 0;
+  document.getElementById('compressBtn').addEventListener('click', startBatchCompression);
+  document.getElementById('cancelBtn').addEventListener('click', () => { isCancelled = true; });
+  document.getElementById('compressAnother').addEventListener('click', resetTool);
+  document.getElementById('processAnotherBtn').addEventListener('click', resetTool);
 
- document.getElementById('totalOriginal').textContent = OnlinePDFPro.Utils.formatFileSize(totalOriginal);
- document.getElementById('totalCompressed').textContent = OnlinePDFPro.Utils.formatFileSize(totalCompressed);
- document.getElementById('totalSaved').textContent = totalSaved + '%';
+  async function startBatchCompression() {
+   if (files.length === 0) return;
 
- resultsList.innerHTML = successResults.map((result, index) => `
- <div class="batch-file-item">
- <div class="batch-file-header">
- <span style="display:inline-flex; align-items:center;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg></span>
- <div class="batch-file-info">
- <div class="batch-file-name">${escapeHTML(result.name)}</div>
- <div class="batch-file-size">${result.savedPercent}% saved</div>
- </div>
- <button class="btn btn-secondary" style="padding: 4px 12px; font-size: 0.75rem;" data-index="${index}">Download</button>
- </div>
- </div>
- `).join('');
+   const targetVal = parseFloat(targetInput.value);
+   const unit = targetUnit.value;
+   const outputFormat = outputFormatSelect.value;
 
- resultsList.querySelectorAll('button').forEach(btn => {
- btn.addEventListener('click', (e) => {
- const idx = parseInt(e.target.dataset.index);
- const result = successResults[idx];
- OnlinePDFPro.Downloader.saveBlob(result.blob, result.name);
- });
- });
+   if (isNaN(targetVal) || targetVal <= 0) {
+    targetError.textContent = 'Please enter a valid target image size greater than 0.';
+    targetError.style.display = 'block';
+    targetInput.focus();
+    return;
+   }
+   targetError.style.display = 'none';
 
- processingSection.style.display = 'none';
- resultsSection.style.display = 'block';
- OnlinePDFPro.AutoClear.start(300, resetTool, document.getElementById('autoClear'));
- OnlinePDFPro.RecentlyUsed.add('image-compress', 'Image Compress');
- }
+   let targetBytes = Math.round(targetVal * 1024);
+   if (unit === 'MB') targetBytes = Math.round(targetVal * 1024 * 1024);
 
- document.getElementById('downloadAllBtn').addEventListener('click', async () => {
- const successResults = results.filter(r => r.success);
- if (successResults.length === 0) return;
- const zip = new JSZip();
- OnlinePDFPro.Downloader.addUniqueZipFiles(zip, successResults);
- const content = await zip.generateAsync({ type: 'blob' });
- OnlinePDFPro.Downloader.saveBlob(content, 'shrunk-images.zip');
- });
+   isCancelled = false;
+   results = [];
+   fileSection.style.display = 'none';
+   processingSection.style.display = 'block';
+   document.getElementById('totalCount').textContent = String(files.length);
+   document.getElementById('processedCount').textContent = '0';
+   document.getElementById('overallProgress').style.width = '0%';
 
- function resetTool() {
- files = []; results = []; thumbnails = {}; isCancelled = false;
- fileList.innerHTML = ''; processingList.innerHTML = ''; resultsList.innerHTML = '';
- uploadZone.style.display = 'block'; fileSection.style.display = 'none';
- processingSection.style.display = 'none'; resultsSection.style.display = 'none';
- OnlinePDFPro.AutoClear.clearAll();
- }
+   processingList.replaceChildren();
+   files.forEach((file, index) => {
+    processingList.appendChild(buildImageCard(file, index, false));
+   });
+
+   let totalOriginal = 0;
+   let totalCompressed = 0;
+
+   for (let i = 0; i < files.length; i++) {
+    if (isCancelled) break;
+    const file = files[i];
+    const item = document.getElementById(`process-${i}`);
+    const progressFill = item.querySelector('.batch-file-progress-fill');
+    const statusText = item.querySelector('.status-text');
+    const statusResult = item.querySelector('.status-result');
+
+    try {
+     statusText.textContent = 'Reading image...';
+     progressFill.style.width = '8%';
+
+     const arrayBuffer = await readFileAsArrayBuffer(file);
+     if (isCancelled) break;
+
+     const originalSize = file.size;
+     const outcome = await engine.compressAnyFile(file, arrayBuffer, {
+      targetBytes,
+      strictTarget: true,
+      exactTarget: true,
+      allowSizeIncrease: true,
+      outputFormat,
+      isCancelled: () => isCancelled,
+      onProgress: (label, pct) => {
+       statusText.textContent = label;
+       progressFill.style.width = `${Math.max(8, Math.min(98, pct))}%`;
+      }
+     });
+
+     if (!outcome || isCancelled) break;
+
+     let bestBytes = outcome.bytes;
+     let outputExt = outcome.outputExt || core.getExtension(file.name);
+     let outputMode = outcome.outputMode;
+
+     // Never bloat an image larger than original when compressing (target <= original) unless format conversion was requested
+     if (targetBytes <= originalSize && outputFormat === 'auto' && bestBytes.length >= originalSize) {
+      bestBytes = new Uint8Array(arrayBuffer);
+      outputExt = core.getExtension(file.name);
+      outputMode = 'Original image (already smaller than target)';
+     }
+
+     const compressedSize = bestBytes.length;
+     const isIncreased = compressedSize > originalSize;
+     const savedPercent = originalSize > 0
+      ? Math.max(0, Math.round((1 - compressedSize / originalSize) * 100))
+      : 0;
+     const increasePercent = originalSize > 0 && isIncreased
+      ? Math.round(((compressedSize - originalSize) / originalSize) * 100)
+      : 0;
+     const targetMet = compressedSize <= targetBytes;
+     const exactMatched = compressedSize === targetBytes;
+     const outputName = isIncreased
+      ? core.buildOutputFilename(file.name, outputExt).replace(/-compressed(\.[^.]+)$/i, '-resized$1')
+      : core.buildOutputFilename(file.name, outputExt);
+     const mimeType = core.getMimeTypeForExtension(outputExt);
+     const blob = new Blob([bestBytes], { type: mimeType });
+
+     progressFill.style.width = '100%';
+     totalOriginal += originalSize;
+     totalCompressed += compressedSize;
+
+     item.classList.add('success');
+     statusText.textContent = exactMatched
+      ? `Exact target matched (${OnlinePDFPro.Utils.formatFileSize(compressedSize)})`
+      : (targetMet
+       ? `Target met (${OnlinePDFPro.Utils.formatFileSize(compressedSize)})`
+       : `Quality-safe minimum (${OnlinePDFPro.Utils.formatFileSize(compressedSize)})`);
+     statusResult.textContent = isIncreased
+      ? `${OnlinePDFPro.Utils.formatFileSize(originalSize)} → ${OnlinePDFPro.Utils.formatFileSize(compressedSize)} (+${increasePercent}% increased)`
+      : `${OnlinePDFPro.Utils.formatFileSize(originalSize)} → ${OnlinePDFPro.Utils.formatFileSize(compressedSize)} (${savedPercent}% saved)`;
+
+     results.push({
+      name: outputName,
+      ext: outputExt,
+      originalSize,
+      compressedSize,
+      isIncreased,
+      savedPercent,
+      increasePercent,
+      targetBytes,
+      targetMet,
+      exactMatched,
+      outputMode,
+      thumbUrl: thumbnails.get(file) || '',
+      blob,
+      success: true
+     });
+    } catch (error) {
+     item.classList.add('error');
+     progressFill.style.width = '100%';
+     statusText.textContent = 'Error: ' + (error && error.message ? error.message : 'Invalid image');
+     results.push({ name: file.name, success: false });
+    }
+
+    document.getElementById('processedCount').textContent = String(i + 1);
+    document.getElementById('overallProgress').style.width = `${Math.round(((i + 1) / files.length) * 100)}%`;
+   }
+
+   if (!isCancelled) showResults(totalOriginal, totalCompressed);
+   else resetTool();
+  }
+
+  function showResults(totalOriginal, totalCompressed) {
+   const successResults = results.filter(r => r.success);
+   let summary = resultsSection.querySelector('.batch-result-status');
+   if (!summary) {
+    summary = document.createElement('p');
+    summary.className = 'batch-result-status';
+    summary.setAttribute('role', 'status');
+    summary.style.cssText = 'text-align:center; font-size:0.9rem; color:var(--text-secondary); margin-bottom:14px;';
+    resultsSection.prepend(summary);
+   }
+   const isBatchIncreased = totalCompressed > totalOriginal;
+   summary.textContent = successResults.length + ' of ' + results.length + ' image' + (results.length === 1 ? '' : 's') + (isBatchIncreased ? ' resized to target size successfully.' : ' compressed successfully.') + (results.some(r => !r.success) ? ' Some files could not be decoded. Try valid images again.' : '');
+
+   const totalSavedLabel = document.getElementById('totalSavedLabel');
+   document.getElementById('totalOriginal').textContent = OnlinePDFPro.Utils.formatFileSize(totalOriginal);
+   document.getElementById('totalCompressed').textContent = OnlinePDFPro.Utils.formatFileSize(totalCompressed);
+   if (isBatchIncreased) {
+    const totalIncrease = totalOriginal > 0 ? Math.round(((totalCompressed - totalOriginal) / totalOriginal) * 100) : 0;
+    if (totalSavedLabel) totalSavedLabel.textContent = 'Size Increased';
+    document.getElementById('totalSaved').textContent = '+' + totalIncrease + '%';
+   } else {
+    const totalSaved = totalOriginal > 0 ? Math.max(0, Math.round((1 - totalCompressed / totalOriginal) * 100)) : 0;
+    if (totalSavedLabel) totalSavedLabel.textContent = 'Reduction';
+    document.getElementById('totalSaved').textContent = totalSaved + '%';
+   }
+
+   const dlBtn = document.getElementById('downloadAllBtn');
+   dlBtn.textContent = successResults.length === 1
+    ? `Download ${successResults[0].name}`
+    : `Download All (${successResults.length} images .ZIP)`;
+
+   resultsList.replaceChildren();
+   successResults.forEach((result) => {
+    const item = document.createElement('div');
+    item.className = 'batch-file-item';
+
+    const header = document.createElement('div');
+    header.className = 'batch-file-header';
+
+    if (result.thumbUrl) {
+     const thumb = document.createElement('img');
+     thumb.src = result.thumbUrl;
+     thumb.className = 'batch-file-thumb';
+     thumb.alt = 'Preview';
+     header.appendChild(thumb);
+    } else {
+     const badge = document.createElement('span');
+     badge.className = 'ic-type-tag';
+     badge.textContent = (result.ext || 'IMG').toUpperCase();
+     header.appendChild(badge);
+    }
+
+    const infoBox = document.createElement('div');
+    infoBox.className = 'batch-file-info';
+
+    const nameEl = document.createElement('div');
+    nameEl.className = 'batch-file-name';
+    nameEl.textContent = result.name;
+
+    const sizeEl = document.createElement('div');
+    sizeEl.className = 'batch-file-size';
+    sizeEl.textContent = result.isIncreased
+     ? `${OnlinePDFPro.Utils.formatFileSize(result.originalSize)} → ${OnlinePDFPro.Utils.formatFileSize(result.compressedSize)} (+${result.increasePercent}% increased)`
+     : `${OnlinePDFPro.Utils.formatFileSize(result.originalSize)} → ${OnlinePDFPro.Utils.formatFileSize(result.compressedSize)} (${result.savedPercent}% saved)`;
+
+    const modeEl = document.createElement('div');
+    modeEl.className = 'ic-mode-note';
+    const badgeSpan = document.createElement('span');
+    badgeSpan.className = result.targetMet ? 'ic-badge-met' : 'ic-badge-min';
+    badgeSpan.textContent = result.exactMatched
+     ? `Exact target (${OnlinePDFPro.Utils.formatFileSize(result.compressedSize)})`
+     : (result.targetMet
+      ? `Target met (≤ ${OnlinePDFPro.Utils.formatFileSize(result.targetBytes)})`
+      : 'Closest quality-safe size');
+    modeEl.append(badgeSpan, document.createTextNode(` · ${result.outputMode}`));
+
+    infoBox.append(nameEl, sizeEl, modeEl);
+
+    const downloadBtn = document.createElement('button');
+    downloadBtn.type = 'button';
+    downloadBtn.className = 'btn btn-secondary';
+    downloadBtn.style.cssText = 'padding: 6px 14px; font-size: 0.8rem;';
+    downloadBtn.textContent = 'Download';
+    downloadBtn.setAttribute('aria-label', `Download ${result.name}`);
+    downloadBtn.addEventListener('click', () => {
+     OnlinePDFPro.Downloader.saveBlob(result.blob, result.name);
+    });
+
+    header.append(infoBox, downloadBtn);
+    item.appendChild(header);
+    resultsList.appendChild(item);
+   });
+
+   processingSection.style.display = 'none';
+   resultsSection.style.display = 'block';
+   OnlinePDFPro.AutoClear.start(300, resetTool, document.getElementById('autoClear'));
+   OnlinePDFPro.RecentlyUsed.add('image-compress', 'Image Compress');
+  }
+
+  document.getElementById('downloadAllBtn').addEventListener('click', async () => {
+   const successResults = results.filter(r => r.success);
+   if (successResults.length === 0) return;
+   if (successResults.length === 1) {
+    OnlinePDFPro.Downloader.saveBlob(successResults[0].blob, successResults[0].name);
+    return;
+   }
+   const zip = new JSZip();
+   OnlinePDFPro.Downloader.addUniqueZipFiles(zip, successResults);
+   const content = await zip.generateAsync({ type: 'blob' });
+   OnlinePDFPro.Downloader.saveBlob(content, 'compressed-images.zip');
+  });
+
+  function resetTool() {
+   files = [];
+   results = [];
+   thumbnails.clear();
+   isCancelled = false;
+   userEditedTarget = false;
+   fileList.replaceChildren();
+   processingList.replaceChildren();
+   resultsList.replaceChildren();
+   targetError.style.display = 'none';
+   if (targetHint) targetHint.style.display = 'none';
+   uploadZone.style.display = 'block';
+   fileSection.style.display = 'none';
+   processingSection.style.display = 'none';
+   resultsSection.style.display = 'none';
+   OnlinePDFPro.AutoClear.clearAll();
+  }
  })();
  </script>
 
  <!-- Schema.org Structured Data -->
- <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Compress Images","description":"Compress JPG, PNG, and WEBP images for free. Reduce file size with adjustable quality settings with adjustable quality; PNG transparency is preserved. 100% free.","url":"https://onlinepdfpro.com/tools/image-compressor","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires HTML5 support","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Organization","name":"OnlinePDFPro","url":"https://onlinepdfpro.com/"}}</script>
+ <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Compress Images","description":"Compress JPG, PNG, and WEBP images online with adjustable quality and target file size while preserving PNG transparency.","url":"https://onlinepdfpro.com/tools/image-compressor","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires HTML5 support","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Organization","name":"OnlinePDFPro","url":"https://onlinepdfpro.com/"}}</script>
 
 
 
@@ -541,7 +879,7 @@
  });
  });
  </script>
-<aside id="cookieConsentBanner" class="cookie-consent-banner" role="region" aria-label="Cookie Consent &amp; Privacy Choices" style="display:none;"><div class="cookie-consent-container"><div class="cookie-consent-text"><p><strong>Cookie &amp; Privacy Notice:</strong> OnlinePDFPro uses cookies to analyze site traffic, personalize content, and serve relevant advertisements via Google AdSense. Your document files are always processed 100% locally in your browser and are never uploaded or stored. Learn more in our <a href="/privacy">Privacy &amp; Cookie Policy</a>.</p></div><div class="cookie-consent-actions"><button type="button" id="cookieConsentAccept" class="cookie-btn cookie-btn-accept">Accept All Cookies</button><button type="button" id="cookieConsentDecline" class="cookie-btn cookie-btn-decline">Essential Only</button></div></div></aside></body>
+<aside id="cookieConsentBanner" class="cookie-consent-banner" role="region" aria-label="Cookie Consent &amp; Privacy Choices" style="display:none;"><div class="cookie-consent-container"><div class="cookie-consent-text"><p><strong>Cookie &amp; Privacy Notice:</strong> OnlinePDFPro uses cookies to analyze site traffic, personalize content, and serve relevant advertisements via Google AdSense. Learn more in our <a href="/privacy">Privacy &amp; Cookie Policy</a>.</p></div><div class="cookie-consent-actions"><button type="button" id="cookieConsentAccept" class="cookie-btn cookie-btn-accept">Accept All Cookies</button><button type="button" id="cookieConsentDecline" class="cookie-btn cookie-btn-decline">Essential Only</button></div></div></aside></body>
 
 </html>
 

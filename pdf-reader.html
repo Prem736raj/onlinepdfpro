@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- Fix: Force scroll to top on page load (prevents blank-page bug) -->
    
- <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://challenges.cloudflare.com https://checkout.razorpay.com https://www.googletagmanager.com https://pagead2.googlesyndication.com https://adservice.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://www.clarity.ms https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; frame-src 'self' https://challenges.cloudflare.com https://api.razorpay.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://pagead2.googlesyndication.com https://www.google.com; object-src 'none'; connect-src 'self' https://onlinepdfpro-proxy.prem736raj.workers.dev https://*.supabase.co https://api.ocr.space https://api.imgbb.com https://tmpfiles.org https://api.razorpay.com https://lumberjack.razorpay.com https://challenges.cloudflare.com https://cdn.jsdelivr.net https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://pagead2.googlesyndication.com https://adservice.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://*.clarity.ms https://cloudflareinsights.com https://huggingface.co https://*.huggingface.co https://*.hf.co blob: data:; worker-src 'self' blob:;">
+ <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://challenges.cloudflare.com https://www.googletagmanager.com https://pagead2.googlesyndication.com https://adservice.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://www.clarity.ms https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; frame-src 'self' https://challenges.cloudflare.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://pagead2.googlesyndication.com https://www.google.com; object-src 'none'; connect-src 'self' https://onlinepdfpro-proxy.prem736raj.workers.dev https://api.ocr.space https://api.imgbb.com https://tmpfiles.org https://challenges.cloudflare.com https://cdn.jsdelivr.net https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://pagead2.googlesyndication.com https://adservice.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://*.clarity.ms https://cloudflareinsights.com https://huggingface.co https://*.huggingface.co https://*.hf.co blob: data:; worker-src 'self' blob:;">
  <!-- ===== MUST HAVE SEO META TAGS ===== -->
  <!-- Primary Meta Tags -->
  <title>PDF Reader Online Free | OnlinePDFPro</title>
@@ -50,60 +50,98 @@
  .reader-toolbar {
  position: sticky;
  top: 60px;
- background: #1e293b;
- padding: 15px 20px;
- border-radius: 16px;
+ background: #8b6914;
+ color: #ffffff;
+ padding: 12px 18px;
+ border-radius: 14px;
  display: none;
  justify-content: center;
  align-items: center;
- gap: 15px;
+ gap: 12px;
  flex-wrap: wrap;
  z-index: 999;
  margin: 20px 0;
- box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+ box-shadow: 0 6px 20px rgba(139, 105, 20, 0.24);
  }
 
  .reader-toolbar button {
- padding: 10px 18px;
- background: #334155;
- color: white;
- border: none;
- border-radius: 10px;
+ padding: 9px 14px;
+ background: rgba(255, 255, 255, 0.16);
+ color: #ffffff;
+ border: 1px solid rgba(255, 255, 255, 0.26);
+ border-radius: 8px;
  cursor: pointer;
- font-weight: bold;
- font-size: 16px;
- transition: all 0.2s;
+ font-weight: 700;
+ font-size: 14px;
+ display: inline-flex;
+ align-items: center;
+ gap: 6px;
+ transition: background-color 0.18s ease;
  }
 
  .reader-toolbar button:hover {
- background: #2563eb;
+ background: rgba(255, 255, 255, 0.28);
+ }
+
+ .reader-toolbar button.active {
+ background: rgba(255, 255, 255, 0.34);
+ border-color: #ffffff;
  }
 
  .reader-toolbar span {
- color: white;
- font-weight: bold;
- font-size: 16px;
+ color: #ffffff;
+ font-weight: 700;
+ font-size: 14px;
+ font-variant-numeric: tabular-nums;
  }
 
  .reader-toolbar select {
- padding: 10px 15px;
- border-radius: 10px;
- border: none;
+ padding: 9px 12px;
+ border-radius: 8px;
+ border: 1px solid rgba(255, 255, 255, 0.3);
  font-size: 14px;
- background: #334155;
- color: white;
+ font-weight: 600;
+ background: rgba(255, 255, 255, 0.16);
+ color: #ffffff;
  }
+
+ .reader-toolbar select option {
+ background: #8b6914;
+ color: #ffffff;
+ }
+
+ .reader-status {
+ display: none;
+ max-width: 780px;
+ margin: 16px auto 0;
+ padding: 12px 16px;
+ border-radius: 12px;
+ font-size: 14px;
+ font-weight: 600;
+ text-align: center;
+ border: 1px solid var(--border);
+ background: var(--surface-1);
+ color: var(--text-primary);
+ }
+ .reader-status.show { display: block; }
+ .reader-status.error {
+ background: rgba(239, 68, 68, 0.12);
+ border-color: rgba(239, 68, 68, 0.4);
+ color: #dc2626;
+ }
+ [data-theme="dark"] .reader-status.error { color: #fca5a5; }
 
  .pdf-viewer {
  text-align: center;
  padding: 20px;
  min-height: 500px;
+ overflow-x: auto;
  }
 
  .pdf-viewer canvas {
  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
  border-radius: 8px;
- max-width: 100%;
+ display: block;
  }
 
  .page-thumbs {
@@ -111,14 +149,14 @@
  position: fixed;
  left: 0;
  top: 120px;
- width: 150px;
+ width: 158px;
  height: calc(100vh - 140px);
  overflow-y: auto;
- background: #1e293b;
+ background: #8b6914;
  padding: 10px;
  z-index: 998;
- border-radius: 0 16px 16px 0;
- box-shadow: 5px 0 20px rgba(0, 0, 0, 0.2);
+ border-radius: 0 14px 14px 0;
+ box-shadow: 5px 0 20px rgba(139, 105, 20, 0.24);
  }
 
  .thumb-item {
@@ -128,15 +166,16 @@
  border-radius: 8px;
  overflow: hidden;
  border: 3px solid transparent;
- transition: all 0.3s;
+ transition: border-color 0.2s ease;
+ background: rgba(255, 255, 255, 0.08);
  }
 
  .thumb-item:hover {
- border-color: var(--accent);
+ border-color: rgba(255, 255, 255, 0.75);
  }
 
  .thumb-item.active {
- border-color: var(--accent);
+ border-color: #ffffff;
  }
 
  .thumb-item canvas {
@@ -146,8 +185,9 @@
 
  .thumb-label {
  text-align: center;
- color: #94a3b8;
+ color: #ffffff;
  font-size: 12px;
+ font-weight: 600;
  padding: 5px;
  }
 
@@ -156,19 +196,31 @@
  position: fixed;
  top: 130px;
  right: 20px;
+ width: min(330px, calc(100vw - 32px));
  background: var(--surface-1);
- padding: 15px;
+ color: var(--text-primary);
+ border: 1px solid var(--border);
+ padding: 14px;
  border-radius: 14px;
- box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
- z-index: 999;
+ box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+ z-index: 1001;
+ }
+
+ .search-box-row {
+ display: flex;
+ align-items: center;
+ gap: 8px;
  }
 
  .search-box input {
- padding: 12px;
- border: 2px solid var(--border);
+ flex: 1;
+ min-width: 0;
+ padding: 10px 12px;
+ border: 1.5px solid var(--border);
  border-radius: 10px;
- font-size: 16px;
- width: 250px;
+ font-size: 14px;
+ background: var(--surface-2);
+ color: var(--text-primary);
  outline: none;
  }
 
@@ -176,18 +228,44 @@
  border-color: var(--accent);
  }
 
+ .search-close-btn {
+ width: 34px;
+ height: 34px;
+ flex-shrink: 0;
+ border-radius: 8px;
+ border: 1px solid var(--border);
+ background: var(--surface-2);
+ color: var(--text-primary);
+ font-size: 18px;
+ line-height: 1;
+ cursor: pointer;
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ }
+
+ .search-close-btn:hover {
+ border-color: var(--accent);
+ }
+
  .search-results {
  max-height: 300px;
  overflow-y: auto;
  margin-top: 10px;
- font-size: 14px;
+ font-size: 13.5px;
  }
 
  .search-result-item {
  padding: 10px;
- border-bottom: 1px solid #eee;
+ border-bottom: 1px solid var(--border);
+ color: var(--text-primary);
  cursor: pointer;
- transition: all 0.2s;
+ border-radius: 8px;
+ transition: background-color 0.15s ease;
+ }
+
+ .search-result-item:last-child {
+ border-bottom: none;
  }
 
  .search-result-item:hover {
@@ -195,14 +273,18 @@
  }
 
  .search-highlight {
- background: yellow;
- font-weight: bold;
+ background: #fde047;
+ color: #0f172a;
+ font-weight: 700;
+ padding: 0 2px;
+ border-radius: 3px;
  }
 
  /* Text selection layer for copy support */
  .pdf-page-container {
  position: relative;
  display: inline-block;
+ text-align: left;
  }
 
  .pdf-text-layer {
@@ -210,7 +292,7 @@
  top: 0;
  left: 0;
  overflow: hidden;
- opacity: 0.25;
+ opacity: 0.35;
  line-height: 1.4;
  z-index: 2;
  --hl-color: 255, 213, 0;
@@ -224,6 +306,11 @@
  cursor: text;
  line-height: 1.4;
  transform-origin: 0% 0%;
+ }
+
+ .pdf-text-layer span.search-hit {
+ background: rgba(250, 204, 21, 0.72);
+ border-radius: 2px;
  }
 
  .pdf-text-layer span::selection {
@@ -241,14 +328,14 @@
  display: flex;
  align-items: center;
  gap: 8px;
- margin-left: 8px;
+ margin-left: 6px;
  padding-left: 10px;
- border-left: 2px solid var(--border, #334155);
+ border-left: 1px solid rgba(255, 255, 255, 0.3);
  }
 
  .hl-controls label {
  font-size: 12px;
- color: var(--text-secondary, #94a3b8);
+ color: #ffffff;
  font-weight: 600;
  white-space: nowrap;
  }
@@ -256,9 +343,9 @@
  .hl-color-input {
  -webkit-appearance: none;
  appearance: none;
- width: 30px;
- height: 30px;
- border: 2px solid var(--border, #334155);
+ width: 28px;
+ height: 28px;
+ border: 2px solid rgba(255, 255, 255, 0.85);
  border-radius: 50%;
  cursor: pointer;
  padding: 0;
@@ -281,7 +368,7 @@
  }
 
  .hl-color-input:hover {
- transform: scale(1.1);
+ transform: scale(1.08);
  transition: transform 0.2s;
  }
 
@@ -290,7 +377,7 @@
  height: 6px;
  -webkit-appearance: none;
  appearance: none;
- background: linear-gradient(to right, rgba(0, 0, 0, 0.1), var(--accent, #2563eb));
+ background: rgba(255, 255, 255, 0.35);
  border-radius: 3px;
  outline: none;
  cursor: pointer;
@@ -302,7 +389,7 @@
  height: 16px;
  border-radius: 50%;
  background: #fff;
- border: 2px solid var(--accent, #2563eb);
+ border: 2px solid #8b6914;
  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
  cursor: pointer;
  }
@@ -312,25 +399,19 @@
  height: 16px;
  border-radius: 50%;
  background: #fff;
- border: 2px solid var(--accent, #2563eb);
+ border: 2px solid #8b6914;
  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
  cursor: pointer;
  }
 
  .hl-opacity-val {
- font-size: 11px;
- color: var(--text-secondary, #94a3b8);
+ font-size: 12px;
+ color: #ffffff;
  font-weight: 700;
- min-width: 32px;
+ min-width: 34px;
  text-align: center;
  }
- </style>
 
- <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
- <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
- <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-
- <style>
  .upload-area {
  border: 3px dashed var(--border);
  border-radius: 24px;
@@ -342,7 +423,8 @@
  color: var(--text-primary);
  }
 
- .upload-area:hover {
+ .upload-area:hover,
+ .upload-area.drag-active {
  border-color: var(--accent);
  background: var(--surface-2);
  }
@@ -351,19 +433,6 @@
  max-width: 1120px;
  margin: 0 auto;
  padding: 0 20px;
- }
-
- body {
- color: var(--text-primary) !important;
- }
-
- header {
-
- }
-
- header h1,
- header h1 a {
- color: white !important;
  }
  </style>
 
@@ -424,34 +493,35 @@
  style="font-size:2.5rem; font-weight:800; color:var(--text-primary); margin:0 0 12px; line-height:1.2;">
  PDF Reader</h1>
  </div>
- <div class="upload-area" id="dropArea" style="margin-top: 50px;">
- <p style="font-size:20px;">Drop your PDF here or Click to Upload<br><small>Read PDF directly in your
- browser
- — No download needed</small></p>
+ <div id="readerStatus" class="reader-status" role="status" aria-live="polite"></div>
+
+ <div class="upload-area" id="dropArea" style="margin-top: 32px;">
+ <p style="font-size:20px;">Drop your PDF here or Click to Upload<br><small>Open and read PDF pages with zoom, search, and navigation</small></p>
  <button class="btn btn-primary upload-btn" type="button">Choose PDF File</button>
- <input type="file" id="fileInput" accept=".pdf" hidden />
+ <input type="file" id="fileInput" accept=".pdf,application/pdf" hidden />
  </div>
 
  <div class="reader-toolbar" id="toolbar">
- <button onclick="toggleThumbs()" title="Thumbnails"></button>
- <button onclick="prevPage()">← Prev</button>
+ <button type="button" id="thumbsBtn" onclick="toggleThumbs()" title="Toggle page thumbnails" aria-label="Toggle page thumbnails"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg> Pages</button>
+ <button type="button" id="prevPageBtn" onclick="prevPage()" aria-label="Previous page">← Prev</button>
  <span id="pageInfo">1 / 1</span>
- <button onclick="nextPage()">Next →</button>
- <button onclick="zoomOut()">-</button>
+ <button type="button" id="nextPageBtn" onclick="nextPage()" aria-label="Next page">Next →</button>
+ <button type="button" id="zoomOutBtn" onclick="zoomOut()" aria-label="Zoom out">−</button>
  <span id="zoomLevel">100%</span>
- <button onclick="zoomIn()">+</button>
- <button onclick="toggleSearch()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg> Search</button>
- <select id="fitSelect" onchange="changeFit()">
+ <button type="button" id="zoomInBtn" onclick="zoomIn()" aria-label="Zoom in">+</button>
+ <button type="button" id="searchToggleBtn" onclick="toggleSearch()" aria-label="Search in PDF"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg> Search</button>
+ <select id="fitSelect" onchange="changeFit()" aria-label="Zoom fit mode">
  <option value="page">Fit Page</option>
  <option value="width">Fit Width</option>
  <option value="actual">Actual Size</option>
  </select>
- <button onclick="toggleFullscreen()"> Fullscreen</button>
+ <button type="button" id="fullscreenBtn" onclick="toggleFullscreen()" aria-label="Toggle fullscreen"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg> Fullscreen</button>
+ <button type="button" id="openNewBtn" onclick="openAnotherPdf()" aria-label="Open another PDF">Open New</button>
  <div class="hl-controls" id="hlControls">
- <label> Color</label>
+ <label for="hlColorPicker">Highlight</label>
  <input type="color" id="hlColorPicker" class="hl-color-input" value="#FFD500"
- onchange="updateHlColor()" oninput="updateHlColor()" title="Pick any highlight color">
- <label>Opacity</label>
+ onchange="updateHlColor()" oninput="updateHlColor()" title="Pick text selection highlight color">
+ <label for="hlOpacitySlider">Opacity</label>
  <input type="range" id="hlOpacitySlider" class="hl-opacity-slider" min="10" max="100" value="85"
  oninput="updateHlOpacity()" title="Adjust highlight opacity">
  <span class="hl-opacity-val" id="hlOpacityVal">85%</span>
@@ -461,7 +531,10 @@
  <div class="page-thumbs" id="thumbsPanel"></div>
 
  <div class="search-box" id="searchBox">
+ <div class="search-box-row">
  <input type="text" id="searchInput" placeholder="Search in PDF..." oninput="searchPDF()">
+ <button type="button" class="search-close-btn" id="closeSearchBtn" onclick="toggleSearch(false)" aria-label="Close search">&times;</button>
+ </div>
  <div class="search-results" id="searchResults"></div>
  </div>
 
@@ -479,10 +552,24 @@
  let pdfDoc = null;
  let currentPage = 1;
  let totalPages = 0;
- let currentScale = 1.5;
+ let currentScale = 1.0;
  let allPagesText = [];
+ let activeSearchQuery = '';
+ let renderToken = 0;
  let hlColor = '255, 213, 0';
  let hlOpacity = 0.85;
+
+ function setReaderStatus(message, isError) {
+ const box = document.getElementById('readerStatus');
+ if (!box) return;
+ if (!message) {
+ box.textContent = '';
+ box.className = 'reader-status';
+ return;
+ }
+ box.textContent = message;
+ box.className = 'reader-status show' + (isError ? ' error' : '');
+ }
 
  function hexToRgb(hex) {
  const r = parseInt(hex.slice(1, 3), 16);
@@ -512,29 +599,80 @@
  }
  }
 
- document.getElementById('dropArea').onclick = () => document.getElementById('fileInput').click();
- document.getElementById('fileInput').onchange = e => loadPDF(e.target.files[0]);
+ const dropAreaEl = document.getElementById('dropArea');
+ const fileInputEl = document.getElementById('fileInput');
 
- document.getElementById('dropArea').ondragover = e => { e.preventDefault(); };
- document.getElementById('dropArea').ondrop = e => {
- e.preventDefault();
- loadPDF(e.dataTransfer.files[0]);
+ dropAreaEl.onclick = (e) => {
+ if (e.target === fileInputEl) return;
+ fileInputEl.click();
  };
+ fileInputEl.onchange = e => {
+ const f = e.target.files && e.target.files[0];
+ fileInputEl.value = '';
+ if (f) loadPDF(f);
+ };
+
+ dropAreaEl.ondragover = e => { e.preventDefault(); dropAreaEl.classList.add('drag-active'); };
+ dropAreaEl.ondragleave = () => { dropAreaEl.classList.remove('drag-active'); };
+ dropAreaEl.ondrop = e => {
+ e.preventDefault();
+ dropAreaEl.classList.remove('drag-active');
+ const f = e.dataTransfer.files && e.dataTransfer.files[0];
+ if (f) loadPDF(f);
+ };
+
+ function openAnotherPdf() {
+ fileInputEl.click();
+ }
+
+ async function computeFitScale(page, fitMode) {
+ const natural = page.getViewport({ scale: 1 });
+ const viewer = document.getElementById('pdfViewer');
+ const availW = Math.max(300, (viewer.clientWidth || window.innerWidth) - 48);
+ const availH = Math.max(320, window.innerHeight - 210);
+ if (fitMode === 'width') {
+ return Math.max(0.4, Math.min(3.0, availW / Math.max(1, natural.width)));
+ }
+ if (fitMode === 'page') {
+ const byW = availW / Math.max(1, natural.width);
+ const byH = availH / Math.max(1, natural.height);
+ return Math.max(0.4, Math.min(3.0, Math.min(byW, byH)));
+ }
+ return 1.0;
+ }
 
  async function loadPDF(file) {
  if (!file) return;
+ setReaderStatus('');
+ if (file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name)) {
+ setReaderStatus('Please choose a valid PDF file.', true);
+ return;
+ }
 
+ try {
  const arrayBuffer = await file.arrayBuffer();
- pdfDoc = await pdfjsLib.getDocument({ isEvalSupported: false, data: arrayBuffer }).promise;
+ const nextDoc = await pdfjsLib.getDocument({ isEvalSupported: false, data: arrayBuffer }).promise;
+ if (pdfDoc && typeof pdfDoc.destroy === 'function') {
+ pdfDoc.destroy().catch(() => {});
+ }
+ pdfDoc = nextDoc;
  totalPages = pdfDoc.numPages;
  currentPage = 1;
  allPagesText = [];
+ activeSearchQuery = '';
+ document.getElementById('searchInput').value = '';
+ document.getElementById('searchResults').replaceChildren();
 
  document.getElementById('dropArea').style.display = 'none';
  document.getElementById('toolbar').style.display = 'flex';
+ document.getElementById('fitSelect').value = 'page';
 
- incrementCounter('pdfReader');
- incrementTodayCount();
+ if (typeof incrementCounter === 'function') incrementCounter('pdfReader');
+ if (typeof incrementTodayCount === 'function') incrementTodayCount();
+
+ const firstPage = await pdfDoc.getPage(1);
+ currentScale = await computeFitScale(firstPage, 'page');
+ await renderPage(currentPage);
 
  // Extract text for search
  for (let i = 1; i <= totalPages; i++) {
@@ -544,36 +682,46 @@
  allPagesText.push(text);
  }
 
- await renderPage(currentPage);
  await renderThumbnails();
+ } catch (err) {
+ const isEncrypted = /password|encrypt/i.test(err?.message || '');
+ setReaderStatus(
+ isEncrypted
+ ? 'This PDF is password-protected. Unlock it first to read it here.'
+ : 'Unable to open this PDF. The file may be corrupted or unsupported.',
+ true
+ );
+ }
  }
 
  async function renderPage(num) {
- currentPage = num;
- const page = await pdfDoc.getPage(num);
+ if (!pdfDoc) return;
+ const token = ++renderToken;
+ currentPage = Math.max(1, Math.min(totalPages, num));
+ const page = await pdfDoc.getPage(currentPage);
+ if (token !== renderToken) return;
+
  const viewport = page.getViewport({ scale: currentScale });
 
  const viewer = document.getElementById('pdfViewer');
- viewer.innerHTML = '';
-
- // Create a container for canvas + text layer
  const container = document.createElement('div');
  container.className = 'pdf-page-container';
  container.style.width = viewport.width + 'px';
  container.style.height = viewport.height + 'px';
 
  const canvas = document.createElement('canvas');
- const dpr = Math.max(window.devicePixelRatio || 1, 2);
+ const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 2), 3);
  const hiResViewport = page.getViewport({ scale: currentScale * dpr });
- canvas.width = hiResViewport.width;
- canvas.height = hiResViewport.height;
+ canvas.width = Math.max(1, Math.round(hiResViewport.width));
+ canvas.height = Math.max(1, Math.round(hiResViewport.height));
  canvas.style.width = viewport.width + 'px';
  canvas.style.height = viewport.height + 'px';
  await page.render({ canvasContext: canvas.getContext('2d'), viewport: hiResViewport }).promise;
+ if (token !== renderToken) return;
 
  container.appendChild(canvas);
 
- // Build text layer for text selection/copy
+ // Build text layer for text selection/copy & search highlighting
  const textLayerDiv = document.createElement('div');
  textLayerDiv.className = 'pdf-text-layer';
  textLayerDiv.style.setProperty('--hl-color', hlColor);
@@ -582,11 +730,17 @@
  textLayerDiv.style.height = viewport.height + 'px';
 
  const textContent = await page.getTextContent();
+ if (token !== renderToken) return;
+
+ const queryLower = activeSearchQuery.length >= 2 ? activeSearchQuery.toLowerCase() : '';
  textContent.items.forEach(item => {
  if (!item.str || item.str.length === 0) return;
  const tx = pdfjsLib.Util.transform(viewport.transform, item.transform);
  const span = document.createElement('span');
  span.textContent = item.str;
+ if (queryLower && item.str.toLowerCase().includes(queryLower)) {
+ span.classList.add('search-hit');
+ }
  const fontSize = Math.sqrt(tx[0] * tx[0] + tx[1] * tx[1]);
  span.style.fontSize = fontSize + 'px';
  span.style.fontFamily = item.fontName || 'sans-serif';
@@ -599,14 +753,14 @@
  });
 
  container.appendChild(textLayerDiv);
- viewer.appendChild(container);
+ viewer.replaceChildren(container);
 
- document.getElementById('pageInfo').textContent = num + ' / ' + totalPages;
+ document.getElementById('pageInfo').textContent = currentPage + ' / ' + totalPages;
  document.getElementById('zoomLevel').textContent = Math.round(currentScale * 100) + '%';
 
  // Update thumbnail active
  document.querySelectorAll('.thumb-item').forEach((t, i) => {
- t.classList.toggle('active', i === num - 1);
+ t.classList.toggle('active', i === currentPage - 1);
  });
  }
 
@@ -618,12 +772,12 @@
  const page = await pdfDoc.getPage(i);
  const viewport = page.getViewport({ scale: 0.3 });
  const canvas = document.createElement('canvas');
- canvas.width = viewport.width;
- canvas.height = viewport.height;
+ canvas.width = Math.max(1, Math.round(viewport.width));
+ canvas.height = Math.max(1, Math.round(viewport.height));
  await page.render({ canvasContext: canvas.getContext('2d'), viewport: viewport }).promise;
 
  const thumb = document.createElement('div');
- thumb.className = 'thumb-item' + (i === 1 ? ' active' : '');
+ thumb.className = 'thumb-item' + (i === currentPage ? ' active' : '');
  thumb.appendChild(canvas);
  const thumbLabel = document.createElement('div');
  thumbLabel.className = 'thumb-label';
@@ -636,20 +790,23 @@
 
  function prevPage() { if (currentPage > 1) renderPage(currentPage - 1); }
  function nextPage() { if (currentPage < totalPages) renderPage(currentPage + 1); }
- function zoomIn() { currentScale += 0.25; renderPage(currentPage); }
- function zoomOut() { if (currentScale > 0.5) { currentScale -= 0.25; renderPage(currentPage); } }
+ function zoomIn() { currentScale = Math.min(3.0, Math.round((currentScale + 0.25) * 100) / 100); renderPage(currentPage); }
+ function zoomOut() { if (currentScale > 0.5) { currentScale = Math.max(0.5, Math.round((currentScale - 0.25) * 100) / 100); renderPage(currentPage); } }
 
- function changeFit() {
+ async function changeFit() {
+ if (!pdfDoc) return;
  const fit = document.getElementById('fitSelect').value;
- if (fit === 'page') currentScale = 1.5;
- else if (fit === 'width') currentScale = 2.0;
- else currentScale = 1.0;
+ const page = await pdfDoc.getPage(currentPage);
+ currentScale = await computeFitScale(page, fit);
  renderPage(currentPage);
  }
 
  function toggleThumbs() {
  const panel = document.getElementById('thumbsPanel');
- panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+ const btn = document.getElementById('thumbsBtn');
+ const open = panel.style.display !== 'block';
+ panel.style.display = open ? 'block' : 'none';
+ if (btn) btn.classList.toggle('active', open);
  }
 
  // Re-render on browser zoom (Ctrl+scroll / pinch) so text stays crisp
@@ -665,7 +822,6 @@
  debounceTimer = setTimeout(() => renderPage(currentPage), 200);
  }
  }
- // Re-attach since matchMedia listeners are one-shot per query
  matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`)
  .addEventListener('change', onDprChange, { once: true });
  }
@@ -673,16 +829,27 @@
  .addEventListener('change', onDprChange, { once: true });
  })();
 
- function toggleSearch() {
+ function toggleSearch(forceState) {
  const box = document.getElementById('searchBox');
- box.style.display = box.style.display === 'block' ? 'none' : 'block';
- if (box.style.display === 'block') document.getElementById('searchInput').focus();
+ const btn = document.getElementById('searchToggleBtn');
+ const open = typeof forceState === 'boolean' ? forceState : box.style.display !== 'block';
+ box.style.display = open ? 'block' : 'none';
+ if (btn) btn.classList.toggle('active', open);
+ if (open) {
+ document.getElementById('searchInput').focus();
+ }
  }
 
  function searchPDF() {
  const query = document.getElementById('searchInput').value.toLowerCase().trim();
+ activeSearchQuery = query;
  const resultsDiv = document.getElementById('searchResults');
  resultsDiv.replaceChildren();
+
+ // Update inline text-layer highlights on current page
+ document.querySelectorAll('.pdf-text-layer span').forEach(span => {
+ span.classList.toggle('search-hit', query.length >= 2 && span.textContent.toLowerCase().includes(query));
+ });
 
  if (query.length < 2) return;
 
@@ -721,7 +888,7 @@
 
  if (resultsDiv.children.length === 0) {
  const empty = document.createElement('p');
- empty.style.cssText = 'padding:10px;color:var(--text-secondary);';
+ empty.style.cssText = 'padding:10px;color:var(--text-secondary);margin:0;';
  empty.textContent = 'No results found';
  resultsDiv.appendChild(empty);
  }
@@ -729,21 +896,36 @@
 
  function toggleFullscreen() {
  if (!document.fullscreenElement) {
- document.documentElement.requestFullscreen();
- } else {
- document.exitFullscreen();
+ if (document.documentElement.requestFullscreen) {
+ document.documentElement.requestFullscreen().catch(() => {});
+ }
+ } else if (document.exitFullscreen) {
+ document.exitFullscreen().catch(() => {});
  }
  }
 
- // Keyboard shortcuts
- document.onkeydown = e => {
- if (!pdfDoc) return;
+ // Keyboard shortcuts (ignored while typing inside inputs/selects)
+ document.addEventListener('keydown', e => {
+ const target = e.target;
+ const isTyping = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable);
+ if (e.key === 'Escape') {
+ const box = document.getElementById('searchBox');
+ if (box && box.style.display === 'block') {
+ toggleSearch(false);
+ return;
+ }
+ }
+ if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f' && pdfDoc) {
+ e.preventDefault();
+ toggleSearch(true);
+ return;
+ }
+ if (!pdfDoc || isTyping) return;
  if (e.key === 'ArrowLeft') prevPage();
  if (e.key === 'ArrowRight') nextPage();
  if (e.key === '+' || e.key === '=') zoomIn();
  if (e.key === '-') zoomOut();
- if (e.ctrlKey && e.key === 'f') { e.preventDefault(); toggleSearch(); }
- };
+ });
  </script>
 
  <script defer src="counter.js"></script>
@@ -757,7 +939,7 @@
  </script>
 
  <script defer src="/js/app.js?v=96"></script>
-<aside id="cookieConsentBanner" class="cookie-consent-banner" role="region" aria-label="Cookie Consent &amp; Privacy Choices" style="display:none;"><div class="cookie-consent-container"><div class="cookie-consent-text"><p><strong>Cookie &amp; Privacy Notice:</strong> OnlinePDFPro uses cookies to analyze site traffic, personalize content, and serve relevant advertisements via Google AdSense. Your document files are always processed 100% locally in your browser and are never uploaded or stored. Learn more in our <a href="/privacy">Privacy &amp; Cookie Policy</a>.</p></div><div class="cookie-consent-actions"><button type="button" id="cookieConsentAccept" class="cookie-btn cookie-btn-accept">Accept All Cookies</button><button type="button" id="cookieConsentDecline" class="cookie-btn cookie-btn-decline">Essential Only</button></div></div></aside></body>
+<aside id="cookieConsentBanner" class="cookie-consent-banner" role="region" aria-label="Cookie Consent &amp; Privacy Choices" style="display:none;"><div class="cookie-consent-container"><div class="cookie-consent-text"><p><strong>Cookie &amp; Privacy Notice:</strong> OnlinePDFPro uses cookies to analyze site traffic, personalize content, and serve relevant advertisements via Google AdSense. Learn more in our <a href="/privacy">Privacy &amp; Cookie Policy</a>.</p></div><div class="cookie-consent-actions"><button type="button" id="cookieConsentAccept" class="cookie-btn cookie-btn-accept">Accept All Cookies</button><button type="button" id="cookieConsentDecline" class="cookie-btn cookie-btn-decline">Essential Only</button></div></div></aside></body>
 
 </html>
 

@@ -1,7 +1,7 @@
 {
   "name": "doctools",
   "version": "1.0.0",
-  "description": "OnlinePDFPro — privacy-conscious PDF tools, powered by Eleventy.",
+  "description": "OnlinePDFPro — online PDF tools, powered by Eleventy.",
   "engines": {
     "node": ">=22.12.0"
   },
@@ -10,6 +10,7 @@
     "@pdf-lib/fontkit": "^1.1.1",
     "@pdfsmaller/pdf-decrypt": "^1.0.1",
     "@pdfsmaller/pdf-encrypt": "^1.2.0",
+    "express": "^4.21.2",
     "pdf-lib": "^1.17.1",
     "regenerator-runtime": "^0.14.1"
   },
@@ -25,7 +26,7 @@
     "js-yaml": "4.3.2"
   },
   "scripts": {
-    "build": "node scripts/clean-site.js && npx @11ty/eleventy && node scripts/write-release.js && node scripts/version-sw.js",
+    "build": "node scripts/clean-site.js && npx @11ty/eleventy && node scripts/write-release.js && node scripts/version-sw.js && node scripts/sync-to-root.js",
     "build:production": "node scripts/preflight-production.mjs && npm run build",
     "test": "node scripts/test-pdfjs-safety.mjs && node scripts/test-history-safety.mjs && node scripts/test-counter.mjs && node scripts/test-site.mjs && node scripts/test-public-indexability.mjs && node scripts/test-audit.mjs && node scripts/test-worker.mjs && node scripts/test-regression.mjs",
     "test:watchers": "node scripts/test-watchers.mjs",
@@ -36,8 +37,9 @@
     "test:worker": "node scripts/test-worker.mjs",
     "smoke:worker": "node scripts/smoke-worker.mjs",
     "perf:budget": "node scripts/check-performance-budget.mjs",
-    "dev": "npx @11ty/eleventy --serve --port=3000",
-    "start": "npm run dev",
+    "dev": "node server.js",
+    "start": "node server.js",
+    "lint": "node --check server.js && node --check scripts/server-routing.js && node --check .eleventy.js && node scripts/test-pdfjs-safety.mjs && node scripts/test-history-safety.mjs && node scripts/test-counter.mjs",
     "sync:root": "node scripts/sync-to-root.js",
     "test:pdf-output": "node scripts/test-pdf-output.mjs",
     "test:ai-document": "node scripts/test-ai-document.mjs",

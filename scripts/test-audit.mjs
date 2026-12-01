@@ -64,7 +64,7 @@ test('compression placeholders are excluded from snippets while upload instructi
         assert.notEqual(attribute(ids.get(id), 'data-nosnippet'), undefined, id);
     }
     assert.equal(attribute(ids.get('uploadZone'), 'data-nosnippet'), undefined);
-    assert.match(read('_site/tools/compress-pdf.html'), /up to 100 MB per file, no signup/);
+    assert.match(read('_site/tools/compress-pdf.html'), /up to 100 MB per file/);
     assert.match(read('_site/tools/compress-pdf.html'), /approach your requested size as closely as possible without destroying readability/);
 });
 
@@ -175,7 +175,7 @@ test('Chromium renders accessible navigation and uses the actual Service Worker 
         for (const width of [390, 1280]) {
             await page.setViewport({ width, height: 900 });
             await page.goto(origin + '/tools', { waitUntil: 'load' });
-            assert.equal(await page.$$eval('.tp-card', cards => cards.length), 46);
+            assert.equal(await page.$$eval('.tp-card', cards => cards.length), 44);
             assert.equal(await page.$$eval('.tp-card', cards => cards.every(card => !!card.querySelector('h3.tp-card-name'))), true);
             assert.equal(await page.$eval('#menuToggle span', span => span.getAttribute('aria-hidden')), 'true');
             if (width === 390) {

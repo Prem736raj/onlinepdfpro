@@ -44,7 +44,7 @@ module.exports = async function(eleventyConfig) {
   // fontkit files are sourced from src/js/vendor so they are not copied twice.
   [
     'docx', 'download', 'file-saver', 'heic2any', 'html2canvas', 'jspdf',
-    'jszip', 'marked', 'pdf-decrypt', 'pdf-encrypt', 'pdf-lib-plus-encrypt',
+    'jszip', 'pdf-decrypt', 'pdf-encrypt',
     'pdfjs', 'pdflib', 'pptxgenjs', 'qr-code-styling', 'tesseract'
   ].forEach(name => eleventyConfig.addPassthroughCopy({ [`js/vendor/${name}`]: `js/vendor/${name}` }));
   // Required for GitHub Pages custom domain + Cloudflare Pages headers
