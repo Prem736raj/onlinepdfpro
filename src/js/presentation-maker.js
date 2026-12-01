@@ -10,6 +10,9 @@ const app = {
     selectedElement: null,
     isDragging: false,
     isResizing: false,
+    didDragOrResize: false,
+    pointerDownX: 0,
+    pointerDownY: 0,
     resizeHandle: null,
     dragStartX: 0,
     dragStartY: 0,
@@ -21,8 +24,21 @@ const app = {
     inlineEditor: null,
     inlineEditIndex: null,
     pendingExportType: null,
-    isPresenting: false
+    isPresenting: false,
+    storageWarned: false
 };
+
+let pmToastTimer = null;
+function showToast(message, type = '') {
+    const el = document.getElementById('pmToast');
+    if (!el) return;
+    clearTimeout(pmToastTimer);
+    el.textContent = message;
+    el.className = 'pm-toast show' + (type ? ' ' + type : '');
+    pmToastTimer = setTimeout(() => {
+        el.className = 'pm-toast';
+    }, 4000);
+}
 
 const HISTORY_LIMIT = 100;
 const HANDLE_SIZE = 8;
@@ -338,30 +354,50 @@ function init() {
     ensureFontsForPresentation();
 }
 
+function createDefaultPresentation() {
+    return {
+        name: 'My Presentation',
+        slides: [
+            {
+                background: '#ffffff',
+                elements: [
+                    { type: 'text', x: 50, y: 50, width: 860, height: 100, text: 'Title', font: 'Arial', size: 54, color: '#000000', bold: true, italic: false, underline: false, align: 'left' },
+                    { type: 'text', x: 50, y: 170, width: 860, height: 300, text: 'Subtitle', font: 'Arial', size: 32, color: '#666666', bold: false, italic: false, underline: false, align: 'left' }
+                ]
+            }
+        ]
+    };
+}
+
 function loadPresentation() {
-    const saved = localStorage.getItem('presentation-maker-data');
-    if (saved) {
-        app.presentation = JSON.parse(saved);
+    let parsed = null;
+    try {
+        const saved = localStorage.getItem('presentation-maker-data');
+        if (saved) {
+            parsed = JSON.parse(saved);
+        }
+    } catch (err) {
+        parsed = null;
+    }
+
+    if (parsed && Array.isArray(parsed.slides) && parsed.slides.length > 0) {
+        app.presentation = parsed;
     } else {
-        app.presentation = {
-            name: 'My Presentation',
-            slides: [
-                {
-                    background: '#ffffff',
-                    elements: [
-                        { type: 'text', x: 50, y: 50, width: 860, height: 100, text: 'Title', font: 'Arial', size: 54, color: '#000000', bold: true, italic: false, underline: false, align: 'left' },
-                        { type: 'text', x: 50, y: 170, width: 860, height: 300, text: 'Subtitle', font: 'Arial', size: 32, color: '#666666', bold: false, italic: false, underline: false, align: 'left' }
-                    ]
-                }
-            ]
-        };
+        app.presentation = createDefaultPresentation();
     }
     normalizePresentation(app.presentation);
     app.currentSlideIndex = 0;
 }
 
 function savePresentation() {
-    localStorage.setItem('presentation-maker-data', JSON.stringify(app.presentation));
+    try {
+        localStorage.setItem('presentation-maker-data', JSON.stringify(app.presentation));
+    } catch (err) {
+        if (!app.storageWarned) {
+            app.storageWarned = true;
+            showToast('Browser storage is full — changes stay active this session, export PPTX/PDF to save.', 'error');
+        }
+    }
 }
 
 function commitChange() {
@@ -391,28 +427,40 @@ function saveHistory() {
     updateUndoRedoButtons();
 }
 
+function applyHistorySnapshot(index) {
+    closeInlineEditor(false);
+    app.historyIndex = index;
+    app.presentation = JSON.parse(JSON.stringify(app.history[app.historyIndex]));
+    normalizePresentation(app.presentation);
+    if (!app.presentation.slides.length) {
+        app.presentation = createDefaultPresentation();
+    }
+    app.currentSlideIndex = Math.max(0, Math.min(app.currentSlideIndex, app.presentation.slides.length - 1));
+    app.selectedElement = null;
+    app.lastSnapshot = JSON.stringify(app.presentation);
+
+    const titleInput = document.getElementById('presentationTitleInput');
+    if (titleInput && app.presentation.name) {
+        titleInput.value = app.presentation.name;
+    }
+
+    renderSlides();
+    updateSlideCounter();
+    syncBackgroundControls();
+    updateElementProperties();
+    savePresentation();
+}
+
 function undo() {
     if (app.historyIndex > 0) {
-        app.historyIndex--;
-        app.presentation = JSON.parse(JSON.stringify(app.history[app.historyIndex]));
-        app.lastSnapshot = JSON.stringify(app.presentation);
-        renderSlides();
-        renderCurrentSlide();
-        syncBackgroundControls();
-        savePresentation();
+        applyHistorySnapshot(app.historyIndex - 1);
     }
     updateUndoRedoButtons();
 }
 
 function redo() {
     if (app.historyIndex < app.history.length - 1) {
-        app.historyIndex++;
-        app.presentation = JSON.parse(JSON.stringify(app.history[app.historyIndex]));
-        app.lastSnapshot = JSON.stringify(app.presentation);
-        renderSlides();
-        renderCurrentSlide();
-        syncBackgroundControls();
-        savePresentation();
+        applyHistorySnapshot(app.historyIndex + 1);
     }
     updateUndoRedoButtons();
 }
@@ -429,6 +477,7 @@ function updateUndoRedoButtons() {
 
 // ======================== SLIDES MANAGEMENT ========================
 function addSlide() {
+    closeInlineEditor(true);
     const newSlide = {
         background: '#ffffff',
         elements: [
@@ -438,15 +487,18 @@ function addSlide() {
     };
     app.presentation.slides.push(newSlide);
     app.currentSlideIndex = app.presentation.slides.length - 1;
+    app.selectedElement = null;
     commitChange();
     renderSlides();
     updateSlideCounter();
     syncBackgroundControls();
+    updateElementProperties();
 }
 
 function deleteSlide() {
+    closeInlineEditor(false);
     if (app.presentation.slides.length <= 1) {
-        alert('Cannot delete the last slide');
+        showToast('Cannot delete the only slide in the presentation.', 'error');
         return;
     }
     app.presentation.slides.splice(app.currentSlideIndex, 1);
@@ -623,18 +675,18 @@ const DECK_THEMES = {
     }
 };
 
-const SAMPLE_SEMINAR_OUTLINE = `# Privacy-First Document Workflows
-Local Processing, WebAssembly & High-Speed PDF Pipelines
+const SAMPLE_SEMINAR_OUTLINE = `# Modern Document Workflows
+Structured Formatting, Typography & High-Speed PDF Pipelines
 
-# Why Local Browser Processing Matters
-Eliminates uploading sensitive contracts and records to external servers
-Processes pages directly inside browser RAM with zero server retention
-Instant conversion, merging, and compression with zero upload wait times
-Full compatibility across modern desktop and mobile browsers
+# Why Structured Document Pipelines Matter
+Consistent page layout across desktop and mobile readers
+Predictable export formatting for reports, decks, and handouts
+Fast merging, splitting, and compression for large document sets
+Clean typography and crisp vector diagrams at every zoom level
 
 # Modular PDF Processing Pipeline
-Input Layer: Drag-and-drop file validation and encrypted PDF detection
-Engine Layer: WebAssembly rendering, vector extraction, and compression
+Input Layer: Drag-and-drop file validation and structure checks
+Engine Layer: Rendering, vector extraction, and compression
 Layout Layer: Page reordering, rotation, merging, and watermarking
 Export Layer: Crisp vector typography and downloadable output files
 
@@ -642,13 +694,13 @@ Export Layer: Crisp vector typography and downloadable output files
 Streaming page rendering keeps memory usage predictable on large files
 Subsetting embedded fonts preserves crisp text without bloated file sizes
 Smart image downsampling shrinks scanned PDFs while keeping readability
-Deterministic client-side output without server queue bottlenecks
+Consistent output across standard PDF viewers and printers
 
-# Security & Offline Resilience
-Strict Content Security Policy blocks untrusted script execution
-Service Worker caches static assets for instant offline tool access
-Zero mandatory sign-ups or personal account tracking
-Automatic memory cleanup when you close or reload the tab`;
+# Reliability & Delivery
+Clear validation checks prevent broken exports before download
+Reusable templates keep slide spacing and contrast balanced
+Organized outlines convert directly into structured slide decks
+Ready for classroom seminars, briefings, and project reviews`;
 
 const STARTER_DECKS = [
     {
@@ -661,21 +713,21 @@ Presented by Student Name | Department of Computer Science
 # Problem Statement & Motivation
 Existing manual workflows suffer from high latency and human error
 Lack of real-time analytics prevents proactive decision making
-Need a privacy-first, scalable architecture with zero vendor lock-in
+Need a clean, scalable architecture that is easy to maintain
 
 # Proposed System Architecture
-Client Layer: Responsive Web Interface with local client-side processing
+Presentation Layer: Responsive web interface with intuitive controls
 Core Engine: Modular pipeline for validation, indexing, and transformation
 Storage & Export: Instant PPTX, PDF, and structured document output
 
 # Experimental Results & Performance
 3.8x faster document processing compared to legacy baseline tools
 99.4% accuracy across 500+ real-world academic and business test cases
-Zero server-side data retention for complete user privacy
+Consistent formatting verified across major document viewers
 
 # Conclusion & Future Scope
 Delivered a fast, accessible platform ready for production deployment
-Future work: Collaborative real-time annotations and offline PWA sync
+Future work: Collaborative annotations and expanded template libraries
 Questions & Discussion — Thank You!`
     },
     {
@@ -1005,7 +1057,7 @@ function addSlideWithLayout(layoutKey) {
                 y: 140,
                 width: 400,
                 height: 330,
-                text: 'Column A — Core Approach\n\n• Primary architecture & workflow\n• Fast local browser execution\n• Zero setup required',
+                text: 'Column A — Core Approach\n\n• Primary architecture & workflow\n• Fast slide generation\n• Clean reusable layout',
                 font: 'Inter',
                 size: 20,
                 color: bodyColor,
@@ -1349,23 +1401,27 @@ function getCanvasPoint(e) {
     };
 }
 
-function openInlineEditor(elem, elemIndex = app.selectedElement) {
-    closeInlineEditor(true);
-
+function positionInlineEditor(editor, elem) {
     const canvas = document.getElementById('slideCanvas');
+    if (!canvas || !editor || !elem) return;
     const rect = canvas.getBoundingClientRect();
     const scaleX = rect.width / canvas.width;
     const scaleY = rect.height / canvas.height;
-
-    const editor = document.createElement('textarea');
-    editor.value = elem.text;
-    editor.style.position = 'fixed';
-    editor.style.left = `${rect.left + elem.x * scaleX}px`;
-    editor.style.top = `${rect.top + elem.y * scaleY}px`;
+    editor.style.left = `${elem.x * scaleX}px`;
+    editor.style.top = `${elem.y * scaleY}px`;
     editor.style.width = `${Math.max(120, elem.width * scaleX)}px`;
     editor.style.height = `${Math.max(48, elem.height * scaleY)}px`;
-    editor.style.fontFamily = elem.font;
     editor.style.fontSize = `${Math.max(12, elem.size * scaleY)}px`;
+}
+
+function openInlineEditor(elem, elemIndex = app.selectedElement) {
+    closeInlineEditor(true);
+
+    const stage = document.getElementById('canvasStage') || document.body;
+    const editor = document.createElement('textarea');
+    editor.value = elem.text;
+    editor.style.position = 'absolute';
+    editor.style.fontFamily = elem.font;
     editor.style.color = elem.color;
     editor.style.fontWeight = elem.bold ? '700' : '400';
     editor.style.fontStyle = elem.italic ? 'italic' : 'normal';
@@ -1376,11 +1432,12 @@ function openInlineEditor(elem, elemIndex = app.selectedElement) {
     editor.style.border = '2px solid #3b82f6';
     editor.style.borderRadius = '6px';
     editor.style.background = 'rgba(15, 23, 42, 0.08)';
-    editor.style.zIndex = '2000';
+    editor.style.zIndex = '50';
     editor.style.resize = 'none';
     editor.style.outline = 'none';
     editor.style.boxSizing = 'border-box';
     editor.style.caretColor = elem.color;
+    positionInlineEditor(editor, elem);
 
     app.inlineEditor = editor;
     app.inlineEditIndex = elemIndex;
@@ -1403,7 +1460,7 @@ function openInlineEditor(elem, elemIndex = app.selectedElement) {
 
     editor.addEventListener('blur', () => closeInlineEditor(true));
 
-    document.body.appendChild(editor);
+    stage.appendChild(editor);
     editor.focus();
     editor.select();
 }
@@ -1417,7 +1474,7 @@ function closeInlineEditor(save = false) {
     app.inlineEditor = null;
     app.inlineEditIndex = null;
 
-    if ( editor.parentNode ) {
+    if (editor.parentNode) {
         editor.remove();
     }
 
@@ -1576,6 +1633,11 @@ function handleCanvasTouchEnd(e) {
 }
 
 function handleCanvasClick(e) {
+    if (app.didDragOrResize) {
+        app.didDragOrResize = false;
+        return;
+    }
+
     const { x, y } = getCanvasPoint(e);
 
     const slide = app.presentation.slides[app.currentSlideIndex];
@@ -1625,6 +1687,7 @@ function handleCanvasDoubleClick(e) {
 }
 
 function handleCanvasMouseDown(e) {
+    app.didDragOrResize = false;
     if (app.selectedElement === null) {
         return;
     }
@@ -1633,6 +1696,8 @@ function handleCanvasMouseDown(e) {
     const elem = slide.elements[app.selectedElement];
     if (!elem) return;
     const point = getCanvasPoint(e);
+    app.pointerDownX = point.x;
+    app.pointerDownY = point.y;
     const handle = getHandleAtPoint(elem, point.x, point.y);
 
     if (handle) {
@@ -1674,6 +1739,9 @@ function handleCanvasMouseMove(e) {
         const start = app.resizeStart;
         const dx = point.x - start.pointerX;
         const dy = point.y - start.pointerY;
+        if (Math.hypot(dx, dy) > 3) {
+            app.didDragOrResize = true;
+        }
 
         let newX = start.x;
         let newY = start.y;
@@ -1725,6 +1793,9 @@ function handleCanvasMouseMove(e) {
     }
 
     if (app.isDragging) {
+        if (Math.hypot(point.x - app.pointerDownX, point.y - app.pointerDownY) > 3) {
+            app.didDragOrResize = true;
+        }
         const dx = point.x - app.dragStartX;
         const dy = point.y - app.dragStartY;
 
@@ -1739,7 +1810,7 @@ function handleCanvasMouseMove(e) {
 }
 
 function handleCanvasMouseUp(e) {
-    const hadChange = app.isDragging || app.isResizing;
+    const hadChange = (app.isDragging || app.isResizing) && app.didDragOrResize;
     app.isDragging = false;
     app.isResizing = false;
     app.resizeHandle = null;
@@ -2012,7 +2083,7 @@ function getPresentationExportTitle(customName) {
 async function exportPptx(name) {
     closeInlineEditor(true);
     if (typeof PptxGenJS === 'undefined') {
-        alert('PptxGenJS is not available. Please refresh the page.');
+        showToast('PptxGenJS library failed to load. Please refresh the page.', 'error');
         return;
     }
 
@@ -2063,12 +2134,25 @@ async function exportPptx(name) {
     });
 
     await pres.writeFile({ fileName: exportName + '.pptx' });
+    showToast('PowerPoint (.pptx) downloaded.', 'success');
+}
+
+function waitForSlideImages(container) {
+    const imgs = Array.from(container.querySelectorAll('img'));
+    if (!imgs.length) return Promise.resolve();
+    return Promise.all(imgs.map((img) => {
+        if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+        return new Promise((resolve) => {
+            img.onload = () => resolve();
+            img.onerror = () => resolve();
+        });
+    }));
 }
 
 async function exportPdf(name) {
     closeInlineEditor(true);
     if (typeof html2canvas === 'undefined' || !window.jspdf) {
-        alert('PDF export libraries are not available. Please refresh the page.');
+        showToast('PDF export libraries failed to load. Please refresh the page.', 'error');
         return;
     }
 
@@ -2090,14 +2174,20 @@ async function exportPdf(name) {
 
         const slideNode = buildExportSlide(slide);
         document.body.appendChild(slideNode);
-        const canvas = await html2canvas(slideNode, { backgroundColor: null, scale: 2 });
-        document.body.removeChild(slideNode);
-
-        const imgData = canvas.toDataURL('image/png');
-        pdf.addImage(imgData, 'PNG', 0, 0, 254, 143);
+        try {
+            await waitForSlideImages(slideNode);
+            const canvas = await html2canvas(slideNode, { backgroundColor: null, scale: 2, useCORS: true });
+            const imgData = canvas.toDataURL('image/png');
+            pdf.addImage(imgData, 'PNG', 0, 0, 254, 143);
+        } finally {
+            if (slideNode.parentNode) {
+                slideNode.remove();
+            }
+        }
     }
 
     pdf.save(exportName + '.pdf');
+    showToast('PDF slides downloaded.', 'success');
 }
 
 function buildExportSlide(slide) {
@@ -2126,6 +2216,8 @@ function buildExportSlide(slide) {
             textEl.style.top = `${elem.y}px`;
             textEl.style.width = `${elem.width}px`;
             textEl.style.height = `${elem.height}px`;
+            textEl.style.padding = '8px';
+            textEl.style.boxSizing = 'border-box';
             textEl.style.fontFamily = elem.font;
             textEl.style.fontSize = `${elem.size}px`;
             textEl.style.color = elem.color;
@@ -2134,6 +2226,7 @@ function buildExportSlide(slide) {
             textEl.style.textDecoration = elem.underline ? 'underline' : 'none';
             textEl.style.textAlign = elem.align || 'left';
             textEl.style.whiteSpace = 'pre-wrap';
+            textEl.style.wordBreak = 'break-word';
             textEl.style.lineHeight = '1.25';
             textEl.style.overflow = 'hidden';
             container.appendChild(textEl);
@@ -2147,7 +2240,7 @@ function buildExportSlide(slide) {
             img.style.top = `${elem.y}px`;
             img.style.width = `${elem.width}px`;
             img.style.height = `${elem.height}px`;
-            img.style.objectFit = 'contain';
+            img.style.objectFit = 'fill';
             container.appendChild(img);
         }
     });
@@ -2286,7 +2379,7 @@ function setupEventListeners() {
         exporting = true;
         const buttons = ['exportPptxBtn', 'exportPdfBtn'].map(id => document.getElementById(id)).filter(Boolean);
         buttons.forEach(button => { button.disabled = true; button.setAttribute('aria-busy', 'true'); });
-        try { await action(); } catch (error) { alert('Could not export the presentation: ' + error.message); }
+        try { await action(); } catch (error) { showToast('Could not export presentation: ' + (error && error.message ? error.message : 'Unexpected error'), 'error'); }
         finally { exporting = false; buttons.forEach(button => { button.disabled = false; button.removeAttribute('aria-busy'); }); }
     }
     document.getElementById('exportPptxBtn').addEventListener('click', () => exportWithFeedback(exportPptx));
@@ -2396,13 +2489,16 @@ function setupEventListeners() {
         if (e.target.files.length > 0) {
             const file = e.target.files[0];
             if (file.size > 100 * 1024 * 1024) {
-                alert('Image is too large. Maximum size is 100 MB.');
+                showToast('Image is too large. Maximum size is 100 MB.', 'error');
                 e.target.value = '';
                 return;
             }
             const reader = new FileReader();
             reader.onload = (event) => {
                 const img = new Image();
+                img.onerror = () => {
+                    showToast('Could not load that image file.', 'error');
+                };
                 img.onload = () => {
                     const slide = app.presentation.slides[app.currentSlideIndex];
                     let w = img.width;
@@ -2411,13 +2507,26 @@ function setupEventListeners() {
                     const maxH = 320;
                     if (w > maxW) { h = h * (maxW / w); w = maxW; }
                     if (h > maxH) { w = w * (maxH / h); h = maxH; }
+
+                    // Downscale huge images for smoother rendering and storage
+                    let dataUrl = event.target.result;
+                    const MAX_STORE_DIM = 1280;
+                    if (img.width > MAX_STORE_DIM || img.height > MAX_STORE_DIM) {
+                        const scale = MAX_STORE_DIM / Math.max(img.width, img.height);
+                        const oc = document.createElement('canvas');
+                        oc.width = Math.round(img.width * scale);
+                        oc.height = Math.round(img.height * scale);
+                        oc.getContext('2d').drawImage(img, 0, 0, oc.width, oc.height);
+                        dataUrl = oc.toDataURL(file.type === 'image/png' ? 'image/png' : 'image/jpeg', 0.88);
+                    }
+
                     const newImage = {
                         type: 'image',
                         x: Math.round((SLIDE_WIDTH - w) / 2),
                         y: Math.round((SLIDE_HEIGHT - h) / 2),
                         width: Math.round(w),
                         height: Math.round(h),
-                        src: event.target.result
+                        src: dataUrl
                     };
                     slide.elements.push(newImage);
                     app.selectedElement = slide.elements.length - 1;
@@ -2428,6 +2537,14 @@ function setupEventListeners() {
                 img.src = event.target.result;
             };
             reader.readAsDataURL(file);
+        }
+    });
+
+    window.addEventListener('resize', () => {
+        if (app.inlineEditor && app.inlineEditIndex !== null) {
+            const slide = app.presentation.slides[app.currentSlideIndex];
+            const elem = slide && slide.elements[app.inlineEditIndex];
+            if (elem) positionInlineEditor(app.inlineEditor, elem);
         }
     });
 

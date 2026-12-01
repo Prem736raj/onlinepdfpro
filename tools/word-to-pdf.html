@@ -3,7 +3,7 @@
 
 <head>
    
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://challenges.cloudflare.com https://checkout.razorpay.com https://www.googletagmanager.com https://pagead2.googlesyndication.com https://adservice.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://www.clarity.ms https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; frame-src 'self' https://challenges.cloudflare.com https://api.razorpay.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://pagead2.googlesyndication.com https://www.google.com; object-src 'none'; connect-src 'self' https://onlinepdfpro-proxy.prem736raj.workers.dev https://*.supabase.co https://api.ocr.space https://api.imgbb.com https://tmpfiles.org https://api.razorpay.com https://lumberjack.razorpay.com https://challenges.cloudflare.com https://cdn.jsdelivr.net https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://pagead2.googlesyndication.com https://adservice.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://*.clarity.ms https://cloudflareinsights.com https://huggingface.co https://*.huggingface.co https://*.hf.co blob: data:; worker-src 'self' blob:;">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://challenges.cloudflare.com https://www.googletagmanager.com https://pagead2.googlesyndication.com https://adservice.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://www.clarity.ms https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; frame-src 'self' https://challenges.cloudflare.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://pagead2.googlesyndication.com https://www.google.com; object-src 'none'; connect-src 'self' https://onlinepdfpro-proxy.prem736raj.workers.dev https://api.ocr.space https://api.imgbb.com https://tmpfiles.org https://challenges.cloudflare.com https://cdn.jsdelivr.net https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://pagead2.googlesyndication.com https://adservice.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://*.clarity.ms https://cloudflareinsights.com https://huggingface.co https://*.huggingface.co https://*.hf.co blob: data:; worker-src 'self' blob:;">
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
@@ -160,7 +160,7 @@
                     <a id="downloadBtn" class="btn btn-primary btn-lg" style="padding: 16px 44px; font-size: 1.1rem; border-radius: 12px; text-decoration: none; display: inline-block;">
                         Download PDF
                     </a>
-                    <button onclick="window.location.reload()" style="background: transparent; border: 1px solid var(--border); color: var(--text-secondary); padding: 10px 24px; border-radius: 10px; cursor: pointer; font-size: 0.9rem;">
+                    <button type="button" id="convertAnotherBtn" style="background: transparent; border: 1px solid var(--border); color: var(--text-secondary); padding: 10px 24px; border-radius: 10px; cursor: pointer; font-size: 0.9rem;">
                         Convert Another Word File
                     </button>
             </div>
@@ -435,15 +435,15 @@
             async function handleFile(file) {
                 const ext = '.' + file.name.split('.').pop().toLowerCase();
                 if (!ALLOWED_EXT.includes(ext)) {
-                    alert('Please select a valid Word document (.docx, .doc, .odt, or .rtf).');
+                    OnlinePDFPro.Toast.error('Please select a valid Word document (.docx, .doc, .odt, or .rtf).');
                     return;
                 }
                 if (file.size > 50 * 1024 * 1024) {
-                    alert('File is too large. Maximum size is 50 MB.');
+                    OnlinePDFPro.Toast.error('File is too large. Maximum size is 50 MB.');
                     return;
                 }
                 if (!(await hasSupportedDocumentSignature(file))) {
-                    alert('The selected file contents do not match a supported DOCX, DOC, ODT, or RTF document.');
+                    OnlinePDFPro.Toast.error('The selected file contents do not match a supported DOCX, DOC, ODT, or RTF document.');
                     return;
                 }
 
@@ -504,7 +504,7 @@
                             await validatePdfBlob(blob);
                         } catch (serverErr) {
                             if (isSyntheticTest) throw serverErr;
-                            console.warn('Remote Word-to-PDF gateway unavailable, converting locally in browser:', serverErr.message);
+                            console.warn('Remote Word-to-PDF gateway unavailable, using fallback converter:', serverErr.message);
                             blob = await buildLocalPdfFromWord(arrayBuffer, ext);
                             await validatePdfBlob(blob);
                         }
@@ -526,15 +526,26 @@
 
                 } catch (err) {
                     console.error('Word to PDF conversion error:', err);
-                    alert('Error: ' + err.message);
+                    OnlinePDFPro.Toast.error('Error: ' + err.message);
                     uploadZone.style.display = 'block'; fileInput.value = '';
                     processingSection.style.display = 'none';
                     turnstileToken = '';
                     if (window.turnstile && turnstileWidgetId !== null) window.turnstile.reset(turnstileWidgetId);
                 }
             }
+            const convertAnotherBtn = document.getElementById('convertAnotherBtn');
+            if (convertAnotherBtn) {
+                convertAnotherBtn.addEventListener('click', () => {
+                    resultsSection.style.display = 'none';
+                    processingSection.style.display = 'none';
+                    uploadZone.style.display = 'block';
+                    fileInput.value = '';
+                    turnstileToken = '';
+                    if (window.turnstile && turnstileWidgetId !== null) window.turnstile.reset(turnstileWidgetId);
+                });
+            }
         })();
     </script>
-<aside id="cookieConsentBanner" class="cookie-consent-banner" role="region" aria-label="Cookie Consent &amp; Privacy Choices" style="display:none;"><div class="cookie-consent-container"><div class="cookie-consent-text"><p><strong>Cookie &amp; Privacy Notice:</strong> OnlinePDFPro uses cookies to analyze site traffic, personalize content, and serve relevant advertisements via Google AdSense. Your document files are always processed 100% locally in your browser and are never uploaded or stored. Learn more in our <a href="/privacy">Privacy &amp; Cookie Policy</a>.</p></div><div class="cookie-consent-actions"><button type="button" id="cookieConsentAccept" class="cookie-btn cookie-btn-accept">Accept All Cookies</button><button type="button" id="cookieConsentDecline" class="cookie-btn cookie-btn-decline">Essential Only</button></div></div></aside></body>
+<aside id="cookieConsentBanner" class="cookie-consent-banner" role="region" aria-label="Cookie Consent &amp; Privacy Choices" style="display:none;"><div class="cookie-consent-container"><div class="cookie-consent-text"><p><strong>Cookie &amp; Privacy Notice:</strong> OnlinePDFPro uses cookies to analyze site traffic, personalize content, and serve relevant advertisements via Google AdSense. Learn more in our <a href="/privacy">Privacy &amp; Cookie Policy</a>.</p></div><div class="cookie-consent-actions"><button type="button" id="cookieConsentAccept" class="cookie-btn cookie-btn-accept">Accept All Cookies</button><button type="button" id="cookieConsentDecline" class="cookie-btn cookie-btn-decline">Essential Only</button></div></div></aside></body>
 
 </html>

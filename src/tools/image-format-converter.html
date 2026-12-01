@@ -17,7 +17,7 @@
  <link rel="preconnect" href="https://unpkg.com">
  <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
 
-<meta name="description" content="Convert images between JPG, PNG, and WebP formats in your browser. Batch convert multiple files with real MIME-typed output.">
+<meta name="description" content="Convert images between JPG, PNG, and WebP formats online. Batch convert multiple files with real MIME-typed output.">
 <meta name="author" content="OnlinePDFPro">
  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
  <link rel="canonical" href="https://onlinepdfpro.com/tools/image-format-converter">
@@ -26,7 +26,7 @@
  <meta property="og:type" content="website">
  <meta property="og:url" content="https://onlinepdfpro.com/tools/image-format-converter">
  <meta property="og:title" content="Image Format Converter Online | OnlinePDFPro">
- <meta property="og:description" content="Convert images between JPG, PNG, and WebP formats in your browser with genuine output files.">
+ <meta property="og:description" content="Convert images between JPG, PNG, and WebP formats online with genuine output files.">
  <meta property="og:image" content="https://onlinepdfpro.com/og-image.jpg">
  <meta property="og:site_name" content="OnlinePDFPro">
  <meta property="og:locale" content="en_US">
@@ -35,7 +35,7 @@
  <meta name="twitter:card" content="summary_large_image">
  <meta name="twitter:url" content="https://onlinepdfpro.com/tools/image-format-converter">
  <meta name="twitter:title" content="Image Format Converter Online | OnlinePDFPro">
- <meta name="twitter:description" content="Convert images between JPG, PNG, and WebP formats in your browser with genuine output files.">
+ <meta name="twitter:description" content="Convert images between JPG, PNG, and WebP formats online with genuine output files.">
  <meta name="twitter:image" content="https://onlinepdfpro.com/og-image.jpg">
 
  <!-- Favicons -->
@@ -109,7 +109,7 @@
  "Adjustable output quality",
  "Auto-detect input format",
  "ZIP download for multiple files",
- "100% fast processing",
+ "Batch image conversion",
  "external processing may be used; review the details before uploading"
  ]
  }
@@ -282,7 +282,7 @@
  <div class="download-section" data-nosnippet>
  <button class="btn btn-primary btn-lg" id="downloadAllBtn" style="width: 100%;">Download All
  (.ZIP)</button>
- <button onclick="window.location.reload()" style="display:block; margin:20px auto 0; padding:14px 32px; font-size:16px; font-weight:600; border-radius:12px; background:transparent; color:var(--accent, #2563eb); border:2px solid var(--accent, #2563eb); cursor:pointer; transition:all 0.3s;" onmouseenter="this.style.background='var(--accent, #2563eb)';this.style.color='#fff'" onmouseleave="this.style.background='transparent';this.style.color='var(--accent, #2563eb)'">Convert More Images</button>
+ <button type="button" id="convertMoreBtn" class="btn btn-secondary" style="display:block; margin:20px auto 0; padding:12px 28px; font-size:0.95rem; font-weight:600; border-radius:12px;">Convert More Images</button>
  </div>
  <div class="auto-clear" id="autoClear" style="margin-top: 24px;" data-nosnippet>Privacy sweep in 5:00</div>
  </div>
@@ -302,7 +302,7 @@
  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
  <div style="padding: 20px; background: var(--surface-2); border-radius: 12px; border: 1px solid var(--border);">
  <h3 style="font-size: 16px; color: var(--accent); margin: 0 0 8px;">&#8635; Universal Converter</h3>
- <p style="font-size: 14px; color: var(--text-secondary); margin: 0; line-height: 1.6;">Convert between the browser's reliable output formats — JPG, PNG, and WebP — with genuine MIME signatures and no server upload.</p>
+ <p style="font-size: 14px; color: var(--text-secondary); margin: 0; line-height: 1.6;">Convert between standard web image formats — JPG, PNG, and WebP — with genuine MIME signatures.</p>
  </div>
  <div style="padding: 20px; background: var(--surface-2); border-radius: 12px; border: 1px solid var(--border);">
  <h3 style="font-size: 16px; color: var(--accent); margin: 0 0 8px;"> Batch Processing</h3>
@@ -453,19 +453,19 @@
   async function handleFilesSelected(newFiles) {
   const candidates = Array.from(newFiles);
   if (files.length + candidates.length > MAX_FILES) {
-  alert(`Maximum ${MAX_FILES} images allowed per batch.`);
+  OnlinePDFPro.Toast.error(`Maximum ${MAX_FILES} images allowed per batch.`);
   return;
   }
   const imageFiles = candidates.filter(file => {
   if (!file || !file.size || file.size > MAX_FILE_SIZE) {
-  alert(`${file?.name || 'This file'} is empty or exceeds the 100 MB limit.`);
+  OnlinePDFPro.Toast.error(`${file?.name || 'This file'} is empty or exceeds the 100 MB limit.`);
   return false;
   }
   return file.type.startsWith('image/') || /\.(jpg|jpeg|png|webp|bmp|gif|ico|tiff|tif|heic|heif|avif|svg)$/i.test(file.name);
   });
 
  if (imageFiles.length === 0) {
- alert('Please select image files.');
+ OnlinePDFPro.Toast.error('Please select image files.');
  return;
  }
 
@@ -752,6 +752,8 @@
  processingSection.style.display = 'none'; resultsSection.style.display = 'none';
  OnlinePDFPro.AutoClear.clearAll();
  }
+ const convertMoreBtn = document.getElementById('convertMoreBtn');
+ if (convertMoreBtn) convertMoreBtn.addEventListener('click', resetTool);
  })();
  </script>
 

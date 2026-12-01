@@ -160,7 +160,7 @@
                     <a id="downloadBtn" class="btn btn-primary btn-lg" style="padding: 16px 44px; font-size: 1.1rem; border-radius: 12px; text-decoration: none; display: inline-block;">
                         Download PDF
                     </a>
-                    <button onclick="window.location.reload()" style="background: transparent; border: 1px solid var(--border); color: var(--text-secondary); padding: 10px 24px; border-radius: 10px; cursor: pointer; font-size: 0.9rem;">
+                    <button type="button" id="convertAnotherBtn" style="background: transparent; border: 1px solid var(--border); color: var(--text-secondary); padding: 10px 24px; border-radius: 10px; cursor: pointer; font-size: 0.9rem;">
                         Convert Another Word File
                     </button>
             </div>
@@ -435,15 +435,15 @@
             async function handleFile(file) {
                 const ext = '.' + file.name.split('.').pop().toLowerCase();
                 if (!ALLOWED_EXT.includes(ext)) {
-                    alert('Please select a valid Word document (.docx, .doc, .odt, or .rtf).');
+                    OnlinePDFPro.Toast.error('Please select a valid Word document (.docx, .doc, .odt, or .rtf).');
                     return;
                 }
                 if (file.size > 50 * 1024 * 1024) {
-                    alert('File is too large. Maximum size is 50 MB.');
+                    OnlinePDFPro.Toast.error('File is too large. Maximum size is 50 MB.');
                     return;
                 }
                 if (!(await hasSupportedDocumentSignature(file))) {
-                    alert('The selected file contents do not match a supported DOCX, DOC, ODT, or RTF document.');
+                    OnlinePDFPro.Toast.error('The selected file contents do not match a supported DOCX, DOC, ODT, or RTF document.');
                     return;
                 }
 
@@ -504,7 +504,7 @@
                             await validatePdfBlob(blob);
                         } catch (serverErr) {
                             if (isSyntheticTest) throw serverErr;
-                            console.warn('Remote Word-to-PDF gateway unavailable, converting locally in browser:', serverErr.message);
+                            console.warn('Remote Word-to-PDF gateway unavailable, using fallback converter:', serverErr.message);
                             blob = await buildLocalPdfFromWord(arrayBuffer, ext);
                             await validatePdfBlob(blob);
                         }
@@ -526,12 +526,23 @@
 
                 } catch (err) {
                     console.error('Word to PDF conversion error:', err);
-                    alert('Error: ' + err.message);
+                    OnlinePDFPro.Toast.error('Error: ' + err.message);
                     uploadZone.style.display = 'block'; fileInput.value = '';
                     processingSection.style.display = 'none';
                     turnstileToken = '';
                     if (window.turnstile && turnstileWidgetId !== null) window.turnstile.reset(turnstileWidgetId);
                 }
+            }
+            const convertAnotherBtn = document.getElementById('convertAnotherBtn');
+            if (convertAnotherBtn) {
+                convertAnotherBtn.addEventListener('click', () => {
+                    resultsSection.style.display = 'none';
+                    processingSection.style.display = 'none';
+                    uploadZone.style.display = 'block';
+                    fileInput.value = '';
+                    turnstileToken = '';
+                    if (window.turnstile && turnstileWidgetId !== null) window.turnstile.reset(turnstileWidgetId);
+                });
             }
         })();
     </script>

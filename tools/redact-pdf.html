@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- Fix: Force scroll to top on page load (prevents blank-page bug) -->
    
- <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://challenges.cloudflare.com https://checkout.razorpay.com https://www.googletagmanager.com https://pagead2.googlesyndication.com https://adservice.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://www.clarity.ms https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; frame-src 'self' https://challenges.cloudflare.com https://api.razorpay.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://pagead2.googlesyndication.com https://www.google.com; object-src 'none'; connect-src 'self' https://onlinepdfpro-proxy.prem736raj.workers.dev https://*.supabase.co https://api.ocr.space https://api.imgbb.com https://tmpfiles.org https://api.razorpay.com https://lumberjack.razorpay.com https://challenges.cloudflare.com https://cdn.jsdelivr.net https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://pagead2.googlesyndication.com https://adservice.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://*.clarity.ms https://cloudflareinsights.com https://huggingface.co https://*.huggingface.co https://*.hf.co blob: data:; worker-src 'self' blob:;">
+ <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://challenges.cloudflare.com https://www.googletagmanager.com https://pagead2.googlesyndication.com https://adservice.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://www.clarity.ms https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; frame-src 'self' https://challenges.cloudflare.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://pagead2.googlesyndication.com https://www.google.com; object-src 'none'; connect-src 'self' https://onlinepdfpro-proxy.prem736raj.workers.dev https://api.ocr.space https://api.imgbb.com https://tmpfiles.org https://challenges.cloudflare.com https://cdn.jsdelivr.net https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://pagead2.googlesyndication.com https://adservice.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://*.clarity.ms https://cloudflareinsights.com https://huggingface.co https://*.huggingface.co https://*.hf.co blob: data:; worker-src 'self' blob:;">
 <!-- ===== MUST HAVE SEO META TAGS ===== -->
 <!-- Primary Meta Tags -->
 <title>Redact PDF Online Free | OnlinePDFPro</title>
@@ -46,41 +46,60 @@
 <link rel="stylesheet" href="../css/mobile-fix-v2.css">
 <link rel="stylesheet" href="../css/tools-v2.css">
 
-<!-- PDF.js for client-side text extraction -->
+<!-- PDF.js library -->
 <script src="/js/vendor/pdfjs/pdf.min.js"></script>
 <!-- Tesseract.js for OCR on images/scanned PDFs -->
 <script src="/js/vendor/tesseract/tesseract.min.js"></script>
 <!-- pdf-lib for exporting rasterized redacted PDFs -->
 <script src="/js/vendor/pdflib/pdf-lib.min.js"></script>
 
+<!-- Pure logic helpers -->
+<script src="/js/security-tools-core.js"></script>
+
 <style>
  .tool-card-main { max-width: 980px; margin: 0 auto; padding: 36px; }
  .shield-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
  .shield-panel { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 16px; }
- .shield-panel h4 { margin: 0 0 10px; font-size: 0.95rem; color: var(--text-primary); }
- .shield-panel p { margin: 0; color: var(--text-secondary); font-size: 0.85rem; line-height: 1.4; }
- .shield-input { width: 100%; min-height: 160px; padding: 14px; border-radius: var(--radius-lg); border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); font-family: inherit; font-size: 0.95rem; resize: vertical; }
+ .shield-panel h4 { margin: 0 0 10px; font-size: 0.95rem; color: var(--text-primary); display: flex; align-items: center; gap: 8px; }
+ .shield-panel p { margin: 0; color: var(--text-secondary); font-size: 0.85rem; line-height: 1.45; }
+ .shield-input { width: 100%; padding: 12px 14px; border-radius: var(--radius-lg); border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); font-family: inherit; font-size: 0.92rem; box-sizing: border-box; }
+ .shield-input:focus { outline: none; border-color: #8b6914; }
  .shield-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0; }
- .shield-actions.btn { border-radius: 12px; font-weight: 600; }
+ .shield-actions .btn { border-radius: 12px; font-weight: 600; }
  .file-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
- .file-row input[type="file"] { flex: 1; }
- .status-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; background: rgba(14, 165, 233, 0.12); color: #38bdf8; font-weight: 600; }
+ .file-row input[type="file"] { flex: 1; cursor: pointer; }
+ .status-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; font-size: 0.82rem; background: rgba(139, 105, 20, 0.14); color: #b88b1e; font-weight: 600; white-space: nowrap; }
+ .custom-redact-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 12px; }
+ .custom-redact-row input[type="text"] { flex: 1; min-width: 220px; }
+ .ocr-toggle-label { display: inline-flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--text-secondary); cursor: pointer; white-space: nowrap; }
+ .ocr-toggle-label input[type="checkbox"] { accent-color: #8b6914; width: 16px; height: 16px; cursor: pointer; }
  .results-list { display: grid; gap: 10px; margin-top: 10px; }
  .result-item { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; }
  .result-item span { color: var(--text-secondary); font-size: 0.85rem; }
  .result-count { font-weight: 700; color: var(--text-primary); }
- .note { font-size: 0.82rem; color: var(--text-muted); margin-top: 8px; }
+ .note { font-size: 0.84rem; color: var(--text-muted); margin-top: 8px; line-height: 1.45; }
+ .review-confirm-label { display: flex; align-items: flex-start; gap: 10px; margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: var(--surface-1); border: 1px solid var(--border); color: var(--text-primary); font-size: 0.86rem; line-height: 1.45; cursor: pointer; }
+ .review-confirm-label input[type="checkbox"] { accent-color: #8b6914; width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; cursor: pointer; }
  .preview-wrap { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 16px; display: grid; gap: 12px; }
- .preview-canvas { width: 100%; max-height: 520px; border-radius: 12px; background: var(--surface-1); display: block; }
+ .preview-canvas-stage { display: flex; justify-content: center; align-items: center; background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 12px; min-height: 180px; }
+ .preview-canvas { max-width: 100%; max-height: 640px; border-radius: 8px; background: #ffffff; display: block; cursor: crosshair; touch-action: none; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.14); }
  .preview-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
- .page-controls { display: flex; gap: 8px; align-items: center; }
- .page-pill { font-size: 0.8rem; color: var(--text-secondary); background: var(--surface-1); border: 1px solid var(--border); padding: 6px 10px; border-radius: 999px; }
+ .manual-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+ .manual-tools .btn { padding: 7px 12px; font-size: 0.82rem; border-radius: 8px; }
+ .manual-badge { font-size: 0.8rem; color: var(--text-secondary); font-weight: 600; }
+ .page-controls { display: inline-flex; gap: 8px; align-items: center; background: #8b6914; padding: 5px 8px; border-radius: 10px; }
+ .page-nav-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 34px; padding: 0 8px; border-radius: 7px; border: 1px solid rgba(255, 255, 255, 0.24); background: rgba(255, 255, 255, 0.14); color: #ffffff; cursor: pointer; font-weight: 600; transition: background-color 0.15s ease, opacity 0.15s ease; }
+ .page-nav-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.26); }
+ .page-nav-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+ .page-pill { font-size: 0.85rem; color: #ffffff; font-weight: 700; padding: 0 8px; font-variant-numeric: tabular-nums; white-space: nowrap; }
  .action-row { display: flex; flex-wrap: wrap; gap: 12px; }
+ .action-row .btn-primary { background: #8b6914; border-color: #8b6914; color: #ffffff; }
+ .action-row .btn-primary:hover:not(:disabled) { background: #a47d1b; border-color: #a47d1b; }
  .progress-bar { width: 100%; height: 8px; background: var(--surface-3); border-radius: 999px; overflow: hidden; }
- .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #4ade80); transition: width 0.2s; }
+ .progress-fill { height: 100%; width: 0%; background: #8b6914; transition: width 0.2s ease; }
 
  @media (max-width: 700px) {
- .tool-card-main { padding: 22px; }
+ .tool-card-main { padding: 20px; }
  }
 </style>
 
@@ -146,7 +165,7 @@
  </div>
  <div class="shield-panel">
  <h4> How it works</h4>
- <p>Processing stays in your browser for this tool; no server copy is retained. Review the details above before selecting a document.</p>
+ <p>Select a PDF or image to detect and cover sensitive regions.</p>
  </div>
  <div class="shield-panel">
  <h4> PDF notes</h4>
@@ -156,38 +175,56 @@
 
  <div class="shield-panel" style="margin-bottom:16px;">
  <div class="file-row">
- <input id="fileInput" class="shield-input" style="min-height:unset;" type="file" accept=".pdf,image/*">
+ <input id="fileInput" class="shield-input" type="file" accept=".pdf,image/*">
  <span id="statusPill" class="status-pill">Ready to scan</span>
  </div>
- <p class="note">Upload a PDF or image. OCR runs automatically for scanned pages.</p>
+ <div class="custom-redact-row">
+ <input id="customKeywordsInput" class="shield-input" type="text" placeholder="Optional: custom words or phrases to redact (comma-separated, e.g. Project Phoenix, Jane Doe)" aria-label="Custom words or phrases to redact">
+ <label class="ocr-toggle-label">
+ <input type="checkbox" id="forceOcrToggle">
+ Force OCR on images/scans
+ </label>
+ </div>
+ <p class="note">Upload a PDF or image. Text layers scan instantly; OCR runs automatically on scanned pages or when enabled above.</p>
  </div>
 
  <div class="shield-panel" style="margin-bottom:16px;">
  <div class="action-row">
- <button id="scanBtn" class="btn btn-primary">Scan &amp; Redact Sensitive Data</button>
- <button id="clearBtn" class="btn btn-secondary">Clear</button>
- <button id="downloadPdfBtn" class="btn btn-outline" disabled>Download Redacted PDF</button>
- <button id="downloadImageBtn" class="btn btn-outline" disabled>Download Redacted Image</button>
+ <button id="scanBtn" type="button" class="btn btn-primary">Scan &amp; Redact Sensitive Data</button>
+ <button id="clearBtn" type="button" class="btn btn-secondary">Clear</button>
+ <button id="downloadPdfBtn" type="button" class="btn btn-outline" disabled>Download Redacted PDF</button>
+ <button id="downloadImageBtn" type="button" class="btn btn-outline" disabled>Download Redacted Image</button>
  </div>
  <div id="progressWrap" style="display:none; margin-top: 12px;" data-nosnippet>
  <div class="progress-bar" data-nosnippet><div id="progressFill" class="progress-fill" data-nosnippet></div></div>
  <p id="progressText" class="note" data-nosnippet>Preparing scan...</p>
  </div>
- <p class="note">Detected regions are covered with opaque boxes and exported as a new rasterized file. Review every page before sharing.</p>
- <label class="note"><input type="checkbox" id="reviewConfirmed" disabled> I reviewed every page for missed sensitive data. Automatic detection can miss text; the exported PDF will contain images rather than searchable text.</label>
+ <p class="note">Detected and manually drawn regions are permanently burned as opaque black boxes onto a rasterized export with no hidden text layer.</p>
+ <label class="review-confirm-label"><input type="checkbox" id="reviewConfirmed" disabled> <span>I reviewed every page for missed sensitive data. Automatic detection can miss text; the exported PDF contains rasterized images rather than searchable text.</span></label>
  </div>
 
  <div class="shield-panel preview-wrap" style="margin-bottom:16px;">
  <div class="preview-bar">
- <strong style="color:var(--text-primary);">Preview</strong>
- <div class="page-controls">
- <button id="prevPageBtn" class="btn btn-secondary" disabled>Prev</button>
+ <div class="manual-tools">
+ <strong style="color:var(--text-primary); margin-right:6px;">Preview &amp; Manual Redact</strong>
+ <button id="undoManualBtn" type="button" class="btn btn-secondary" disabled>Undo Box</button>
+ <button id="clearManualBtn" type="button" class="btn btn-secondary" disabled>Clear Page Boxes</button>
+ <span id="manualCountBadge" class="manual-badge">Drag on page to draw black redaction boxes</span>
+ </div>
+ <div class="page-controls" role="navigation" aria-label="Redaction preview pages">
+ <button id="prevPageBtn" type="button" class="page-nav-btn" aria-label="Previous page" disabled>
+ <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+ </button>
  <span id="pageIndicator" class="page-pill">Page 0 / 0</span>
- <button id="nextPageBtn" class="btn btn-secondary" disabled>Next</button>
+ <button id="nextPageBtn" type="button" class="page-nav-btn" aria-label="Next page" disabled>
+ <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+ </button>
  </div>
  </div>
+ <div class="preview-canvas-stage">
  <canvas id="previewCanvas" class="preview-canvas"></canvas>
- <p class="note">Preview shows opaque redaction boxes. Export does not preserve the original text layer.</p>
+ </div>
+ <p class="note">Click and drag anywhere on the preview to draw manual redaction boxes. Export permanently flattens all boxes with no selectable text underneath.</p>
  </div>
 
  <div class="shield-grid">
@@ -198,7 +235,7 @@
  </div>
  <div class="shield-panel" style="grid-column: span 2;">
  <h4>Export notes</h4>
- <p class="note">PDFs export as rasterized PDFs with detected regions covered by opaque boxes. Images export as redacted PNGs. All processing stays on-device; detection can miss text, so inspect the result manually.</p>
+ <p class="note">PDFs export as rasterized PDFs with detected and manual regions permanently covered by opaque black boxes. Images export as redacted PNGs. Inspect every page before sharing.</p>
  </div>
  </div>
  </div>
@@ -210,18 +247,19 @@
 <script defer src="../js/app.js?v=96"></script>
 
 <script>
+const securityCore = window.SecurityToolsCore;
 const statusPill = document.getElementById('statusPill');
 const fileInput = document.getElementById('fileInput');
+const customKeywordsInput = document.getElementById('customKeywordsInput');
+const forceOcrToggle = document.getElementById('forceOcrToggle');
 const scanBtn = document.getElementById('scanBtn');
 const clearBtn = document.getElementById('clearBtn');
 const downloadPdfBtn = document.getElementById('downloadPdfBtn');
 const downloadImageBtn = document.getElementById('downloadImageBtn');
 const reviewConfirmed = document.getElementById('reviewConfirmed');
-let scanComplete = false;
-reviewConfirmed.addEventListener('change', () => {
- downloadPdfBtn.disabled = !(scanComplete && reviewConfirmed.checked && state.fileType === 'pdf');
- downloadImageBtn.disabled = !(scanComplete && reviewConfirmed.checked && state.fileType === 'image');
-});
+const undoManualBtn = document.getElementById('undoManualBtn');
+const clearManualBtn = document.getElementById('clearManualBtn');
+const manualCountBadge = document.getElementById('manualCountBadge');
 const previewCanvas = document.getElementById('previewCanvas');
 const prevPageBtn = document.getElementById('prevPageBtn');
 const nextPageBtn = document.getElementById('nextPageBtn');
@@ -233,30 +271,62 @@ const resultsList = document.getElementById('resultsList');
 const emptyResults = document.getElementById('emptyResults');
 
 const REDACTION_COLOR = '#111111';
+let scanComplete = false;
 
 const state = {
  file: null,
  fileType: null,
  pdfDoc: null,
  pages: [],
+ manualBoxes: {},
  currentPage: 0,
- worker: null
+ worker: null,
+ dragStart: null,
+ dragCurrent: null
 };
+
+function getTotalManualBoxes() {
+ return Object.values(state.manualBoxes).reduce((sum, list) => sum + (list ? list.length : 0), 0);
+}
+
+function updateExportAvailability() {
+ const canReview = Boolean(state.file && (scanComplete || getTotalManualBoxes() > 0));
+ reviewConfirmed.disabled = !canReview;
+ if (!canReview) {
+ reviewConfirmed.checked = false;
+ }
+ const readyToExport = canReview && reviewConfirmed.checked;
+ downloadPdfBtn.disabled = !(readyToExport && state.fileType === 'pdf');
+ downloadImageBtn.disabled = !(readyToExport && state.fileType === 'image');
+}
+
+function updateManualToolbar() {
+ const pageBoxes = state.manualBoxes[state.currentPage] || [];
+ undoManualBtn.disabled = pageBoxes.length === 0;
+ clearManualBtn.disabled = pageBoxes.length === 0;
+ const total = getTotalManualBoxes();
+ manualCountBadge.textContent = total > 0
+ ? `${pageBoxes.length} manual box${pageBoxes.length === 1 ? '' : 'es'} on this page (${total} total)`
+ : 'Drag on page to draw black redaction boxes';
+ updateExportAvailability();
+}
+
+reviewConfirmed.addEventListener('change', updateExportAvailability);
 
 function setStatus(text, tone) {
  statusPill.textContent = text;
  if (tone === 'busy') {
- statusPill.style.background = 'rgba(14, 165, 233, 0.15)';
- statusPill.style.color = '#38bdf8';
+ statusPill.style.background = 'rgba(139, 105, 20, 0.16)';
+ statusPill.style.color = '#d4a942';
  } else if (tone === 'success') {
  statusPill.style.background = 'rgba(34, 197, 94, 0.15)';
- statusPill.style.color = '#4ade80';
+ statusPill.style.color = '#22c55e';
  } else if (tone === 'warn') {
- statusPill.style.background = 'rgba(245, 158, 11, 0.15)';
- statusPill.style.color = '#f59e0b';
+ statusPill.style.background = 'rgba(239, 68, 68, 0.15)';
+ statusPill.style.color = '#ef4444';
  } else {
- statusPill.style.background = 'rgba(14, 165, 233, 0.15)';
- statusPill.style.color = '#38bdf8';
+ statusPill.style.background = 'rgba(139, 105, 20, 0.14)';
+ statusPill.style.color = '#b88b1e';
  }
 }
 
@@ -270,8 +340,12 @@ const detectors = [
 const addressRegex = /\b\d{1,6}[A-Za-z]?(?:[-\/][A-Za-z0-9]+)?\s+(?:[A-Za-z0-9]+[ ,.-]?){0,6}(?:street|st\.|road|rd\.|avenue|ave\.|lane|ln\.|sector|block|district|pincode|postal|zip|po box|p\.o\.)\b(?:,\s*(?!signed\b)[A-Za-z.-]{2,20}(?:\s+(?!signed\b)[A-Za-z.-]{2,20})?)?/gi;
 const signatureRegex = /\b(signature|signed by|signatory|\/s\/)\b/gi;
 
+function createEmptyCounts() {
+ return { phone: 0, email: 0, aadhaar: 0, pan: 0, address: 0, signature: 0, custom: 0 };
+}
+
 function countMatches(text) {
- const counts = { phone: 0, email: 0, aadhaar: 0, pan: 0, address: 0, signature: 0 };
+ const counts = createEmptyCounts();
  detectors.forEach(detector => {
  const regex = new RegExp(detector.regex.source, detector.regex.flags);
  const matches = text.match(regex);
@@ -293,12 +367,16 @@ function renderResults(counts) {
  { key: 'aadhaar', label: 'Aadhaar IDs' },
  { key: 'pan', label: 'PAN IDs' },
  { key: 'address', label: 'Addresses' },
- { key: 'signature', label: 'Signatures' }
+ { key: 'signature', label: 'Signatures' },
+ { key: 'custom', label: 'Custom keywords' }
  ];
 
  let total = 0;
  items.forEach(item => {
  const count = counts[item.key] || 0;
+ if (item.key === 'custom' && count === 0 && !customKeywordsInput.value.trim()) {
+ return;
+ }
  total += count;
  const row = document.createElement('div');
  row.className = 'result-item';
@@ -313,12 +391,17 @@ function renderResults(counts) {
 }
 
 function resetState() {
- scanComplete = false; reviewConfirmed.checked = false; reviewConfirmed.disabled = true;
+ scanComplete = false;
+ reviewConfirmed.checked = false;
+ reviewConfirmed.disabled = true;
  state.file = null;
  state.fileType = null;
  state.pdfDoc = null;
  state.pages = [];
+ state.manualBoxes = {};
  state.currentPage = 0;
+ state.dragStart = null;
+ state.dragCurrent = null;
  progressWrap.style.display = 'none';
  progressFill.style.width = '0%';
  progressText.textContent = 'Preparing scan...';
@@ -328,6 +411,7 @@ function resetState() {
  downloadPdfBtn.disabled = true;
  downloadImageBtn.disabled = true;
  updatePageControls();
+ updateManualToolbar();
  clearPreview();
 }
 
@@ -353,54 +437,67 @@ function showProgress(step, total, label) {
  progressText.textContent = label;
 }
 
-function renderResults(counts) {
- resultsList.innerHTML = '';
- const items = [
- { key: 'phone', label: 'Phone numbers' },
- { key: 'email', label: 'Email IDs' },
- { key: 'aadhaar', label: 'Aadhaar IDs' },
- { key: 'pan', label: 'PAN IDs' },
- { key: 'address', label: 'Addresses' },
- { key: 'signature', label: 'Signatures' }
- ];
-
- let total = 0;
- items.forEach(item => {
- const count = counts[item.key] || 0;
- total += count;
- const row = document.createElement('div');
- row.className = 'result-item';
- row.innerHTML = `<strong>${item.label}</strong><span class="result-count">${count}</span>`;
- resultsList.appendChild(row);
- });
-
- emptyResults.style.display = total === 0 ? 'block' : 'none';
- if (total === 0) {
- emptyResults.textContent = 'No sensitive data found.';
- }
-}
-
 function drawPreviewFromCanvas(sourceCanvas) {
- const maxWidth = previewCanvas.parentElement ? previewCanvas.parentElement.clientWidth : 900;
- const maxHeight = 520;
+ if (!sourceCanvas) return;
+ const stageEl = previewCanvas.parentElement;
+ const maxWidth = stageEl ? Math.max(260, stageEl.clientWidth - 28) : 840;
+ const maxHeight = 640;
  const scale = Math.min(maxWidth / sourceCanvas.width, maxHeight / sourceCanvas.height, 1);
  previewCanvas.width = Math.max(1, Math.floor(sourceCanvas.width * scale));
  previewCanvas.height = Math.max(1, Math.floor(sourceCanvas.height * scale));
  const ctx = previewCanvas.getContext('2d');
  ctx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
  ctx.drawImage(sourceCanvas, 0, 0, previewCanvas.width, previewCanvas.height);
+
+ // Draw committed manual redaction boxes for current page
+ const manualList = state.manualBoxes[state.currentPage] || [];
+ if (manualList.length > 0) {
+ ctx.save();
+ ctx.fillStyle = REDACTION_COLOR;
+ manualList.forEach(box => {
+ ctx.fillRect(
+ box.x * previewCanvas.width,
+ box.y * previewCanvas.height,
+ box.w * previewCanvas.width,
+ box.h * previewCanvas.height
+ );
+ });
+ ctx.restore();
+ }
+
+ // Draw active drag preview rectangle
+ if (state.dragStart && state.dragCurrent) {
+ const x = Math.min(state.dragStart.x, state.dragCurrent.x);
+ const y = Math.min(state.dragStart.y, state.dragCurrent.y);
+ const w = Math.abs(state.dragCurrent.x - state.dragStart.x);
+ const h = Math.abs(state.dragCurrent.y - state.dragStart.y);
+ ctx.save();
+ ctx.fillStyle = 'rgba(17, 17, 17, 0.78)';
+ ctx.fillRect(x, y, w, h);
+ ctx.strokeStyle = '#d4a942';
+ ctx.lineWidth = 2;
+ ctx.strokeRect(x, y, w, h);
+ ctx.restore();
+ }
 }
 
+async function ensurePageRendered(index) {
+ if (!state.pages[index] && state.fileType === 'pdf' && state.pdfDoc) {
+ const rendered = await renderPdfPage(index + 1, 2);
+ rendered.canvas.pdfSize = [rendered.canvas.width / 2, rendered.canvas.height / 2];
+ state.pages[index] = rendered.canvas;
+ }
+ return state.pages[index];
+}
+
+// Tesseract.js v5.1.1: createWorker('eng', 1, opts) already loads & initializes the worker
 async function getOcrWorker() {
  if (!state.worker) {
  state.worker = await Tesseract.createWorker('eng', 1, {
-   workerPath: '/js/vendor/tesseract/worker.min.js',
-   corePath: '/js/vendor/tesseract/tesseract-core.wasm.js',
-   langPath: '/js/vendor/tesseract/'
+ workerPath: '/js/vendor/tesseract/worker.min.js',
+ corePath: '/js/vendor/tesseract/tesseract-core.wasm.js',
+ langPath: '/js/vendor/tesseract/'
  });
- await state.worker.load();
- await state.worker.loadLanguage('eng');
- await state.worker.initialize('eng');
  }
  return state.worker;
 }
@@ -414,9 +511,7 @@ function normalizeRect(rect, width, height) {
 }
 
 function redactRegions(canvas, regions) {
- if (!regions.length) {
- return;
- }
+ if (!regions.length) return;
  const ctx = canvas.getContext('2d');
  ctx.save();
  ctx.fillStyle = REDACTION_COLOR;
@@ -428,7 +523,7 @@ function redactRegions(canvas, regions) {
 }
 
 function combineCounts(base, add) {
- const next = {...base };
+ const next = { ...base };
  Object.keys(add).forEach(key => {
  if (typeof add[key] === 'number') {
  next[key] = (next[key] || 0) + add[key];
@@ -440,17 +535,13 @@ function combineCounts(base, add) {
 function getLineGroups(items, viewport, styles = {}) {
  const lines = [];
  items.forEach(item => {
- if (!item.str || !item.str.trim()) {
- return;
- }
+ if (!item.str || !item.str.trim()) return;
  const transform = pdfjsLib.Util.transform(viewport.transform, item.transform);
  const x = transform[4];
  const y = transform[5];
  const height = Math.max(1, Math.hypot(transform[2], transform[3]));
  const width = Math.max(1, item.width * viewport.scale);
  const line = lines.find(existing => Math.abs(existing.y - y) < height * 0.6);
- // Include ascenders, descenders and rotation. Baseline minus font height
- // alone leaves the bottom of letters such as g/p/y visible.
  const style = styles[item.fontName] || {};
  const ascent = Number.isFinite(style.ascent) ? style.ascent : 1;
  const descent = Number.isFinite(style.descent) ? style.descent : -0.3;
@@ -464,9 +555,12 @@ function getLineGroups(items, viewport, styles = {}) {
  const padding = Math.max(2, height * 0.1);
  const left = Math.min(...corners.map(point => point[0])) - padding;
  const top = Math.min(...corners.map(point => point[1])) - padding;
- const bounds = { x: left, y: top,
+ const bounds = {
+ x: left,
+ y: top,
  width: Math.max(...corners.map(point => point[0])) + padding - left,
- height: Math.max(...corners.map(point => point[1])) + padding - top };
+ height: Math.max(...corners.map(point => point[1])) + padding - top
+ };
  const entry = { x, y, width, height, text: item.str, bounds };
  if (line) {
  line.items.push(entry);
@@ -477,42 +571,62 @@ function getLineGroups(items, viewport, styles = {}) {
  return lines;
 }
 
-function getLineBoxesFromText(items, viewport, styles) {
+function getLineBoxesFromText(items, viewport, styles, customKeywords) {
  const lines = getLineGroups(items, viewport, styles);
  const regions = [];
- let counts = { phone: 0, email: 0, aadhaar: 0, pan: 0, address: 0, signature: 0 };
+ let counts = createEmptyCounts();
+ const lineModels = [];
 
  lines.forEach(line => {
  line.items.sort((a, b) => a.x - b.x);
  const text = line.items.map(entry => entry.text).join(' ');
+ const minX = Math.min(...line.items.map(e => e.bounds.x));
+ const minY = Math.min(...line.items.map(e => e.bounds.y));
+ const maxX = Math.max(...line.items.map(e => e.bounds.x + e.bounds.width));
+ const maxY = Math.max(...line.items.map(e => e.bounds.y + e.bounds.height));
+ lineModels.push({ text, bounds: { x: minX, y: minY, width: maxX - minX, height: maxY - minY }, items: line.items });
+
  const lineCounts = countMatches(text);
  if (lineCounts.total > 0) {
  counts = combineCounts(counts, lineCounts);
- line.items.forEach(entry => {
- regions.push(entry.bounds);
- });
+ line.items.forEach(entry => regions.push(entry.bounds));
  }
  });
 
- return { regions, counts };
+ if (customKeywords.length > 0 && securityCore) {
+ const customHits = securityCore.findCustomRedactRegions(lineModels, customKeywords);
+ counts.custom += customHits.matchCount;
+ customHits.regions.forEach(r => regions.push(r));
+ }
+
+ return { regions, counts, extractedText: lineModels.map(l => l.text).join(' ') };
 }
 
-async function getOcrBoxes(canvas) {
+async function getOcrBoxes(canvas, customKeywords) {
  const worker = await getOcrWorker();
  const { data } = await worker.recognize(canvas);
  const regions = [];
- let counts = { phone: 0, email: 0, aadhaar: 0, pan: 0, address: 0, signature: 0 };
+ let counts = createEmptyCounts();
+ const lineModels = [];
 
  if (data && data.lines) {
  data.lines.forEach(line => {
  const text = line.text || '';
+ const { x0, y0, x1, y1 } = line.bbox;
+ const bounds = { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
+ lineModels.push({ text, bounds });
  const lineCounts = countMatches(text);
  if (lineCounts.total > 0) {
  counts = combineCounts(counts, lineCounts);
- const { x0, y0, x1, y1 } = line.bbox;
- regions.push({ x: x0, y: y0, width: x1 - x0, height: y1 - y0 });
+ regions.push(bounds);
  }
  });
+ }
+
+ if (customKeywords.length > 0 && securityCore) {
+ const customHits = securityCore.findCustomRedactRegions(lineModels, customKeywords);
+ counts.custom += customHits.matchCount;
+ customHits.regions.forEach(r => regions.push(r));
  }
 
  return { regions, counts };
@@ -525,55 +639,67 @@ async function renderPdfPage(pageNumber, scale) {
  canvas.width = Math.ceil(viewport.width);
  canvas.height = Math.ceil(viewport.height);
  const ctx = canvas.getContext('2d');
+ ctx.fillStyle = '#ffffff';
+ ctx.fillRect(0, 0, canvas.width, canvas.height);
  await page.render({ canvasContext: ctx, viewport }).promise;
  return { page, canvas, viewport };
 }
 
-async function processPdfPage(pageNumber) {
- const { page, canvas, viewport } = await renderPdfPage(pageNumber, 2);
- const textContent = await page.getTextContent();
- let regions = [];
- let counts = { phone: 0, email: 0, aadhaar: 0, pan: 0, address: 0, signature: 0 };
-
- if (textContent.items && textContent.items.length > 0) {
- const result = getLineBoxesFromText(textContent.items, viewport, textContent.styles);
- regions = result.regions;
- counts = result.counts;
- if (result.regions.length === 0) {
- const ocrResult = await getOcrBoxes(canvas);
- regions = ocrResult.regions;
- counts = combineCounts(counts, ocrResult.counts);
- }
- } else {
- const ocrResult = await getOcrBoxes(canvas);
- regions = ocrResult.regions;
- counts = ocrResult.counts;
- }
-
- redactRegions(canvas, regions);
- return { canvas, counts };
-}
-
-async function processImageFile(file) {
+async function loadImageToCanvas(file) {
  const image = new Image();
  const url = URL.createObjectURL(file);
- const loaded = new Promise((resolve, reject) => {
+ try {
+ await new Promise((resolve, reject) => {
  image.onload = () => resolve();
  image.onerror = reject;
- });
  image.src = url;
- await loaded;
-
+ });
  const maxDim = 2400;
  const scale = Math.min(maxDim / image.width, maxDim / image.height, 1);
  const canvas = document.createElement('canvas');
  canvas.width = Math.ceil(image.width * scale);
  canvas.height = Math.ceil(image.height * scale);
  const ctx = canvas.getContext('2d');
+ ctx.fillStyle = '#ffffff';
+ ctx.fillRect(0, 0, canvas.width, canvas.height);
  ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+ return canvas;
+ } finally {
  URL.revokeObjectURL(url);
+ }
+}
 
- const ocrResult = await getOcrBoxes(canvas);
+async function processPdfPage(pageNumber, customKeywords, forceOcr) {
+ const { page, canvas, viewport } = await renderPdfPage(pageNumber, 2);
+ const textContent = await page.getTextContent();
+ let regions = [];
+ let counts = createEmptyCounts();
+ let extractedText = '';
+
+ if (textContent.items && textContent.items.length > 0) {
+ const result = getLineBoxesFromText(textContent.items, viewport, textContent.styles, customKeywords);
+ regions = result.regions;
+ counts = result.counts;
+ extractedText = result.extractedText;
+ }
+
+ const needsOcr = securityCore
+ ? securityCore.shouldRunOcrFallback(extractedText, forceOcr)
+ : (forceOcr || extractedText.replace(/\s+/g, '').length < 20);
+
+ if (needsOcr) {
+ const ocrResult = await getOcrBoxes(canvas, customKeywords);
+ regions = regions.concat(ocrResult.regions);
+ counts = combineCounts(counts, ocrResult.counts);
+ }
+
+ redactRegions(canvas, regions);
+ return { canvas, counts };
+}
+
+async function processImageFile(file, customKeywords) {
+ const canvas = await loadImageToCanvas(file);
+ const ocrResult = await getOcrBoxes(canvas, customKeywords);
  redactRegions(canvas, ocrResult.regions);
  return { canvas, counts: ocrResult.counts };
 }
@@ -584,34 +710,38 @@ async function scanAndRedact() {
  return;
  }
  if (scanBtn.disabled) return;
- scanBtn.disabled = true; clearBtn.disabled = true; fileInput.disabled = true;
- reviewConfirmed.checked = false; reviewConfirmed.disabled = true; scanComplete = false;
- downloadPdfBtn.disabled = true; downloadImageBtn.disabled = true;
+ scanBtn.disabled = true;
+ clearBtn.disabled = true;
+ fileInput.disabled = true;
+ reviewConfirmed.checked = false;
+ reviewConfirmed.disabled = true;
+ scanComplete = false;
+ downloadPdfBtn.disabled = true;
+ downloadImageBtn.disabled = true;
+
+ const customKeywords = securityCore ? securityCore.parseCustomKeywords(customKeywordsInput.value) : [];
+ const forceOcr = Boolean(forceOcrToggle.checked);
+
  try {
  setStatus('Scanning...', 'busy');
  showProgress(0, state.pages.length || 1, 'Starting scan...');
-
- let totals = { phone: 0, email: 0, aadhaar: 0, pan: 0, address: 0, signature: 0 };
+ let totals = createEmptyCounts();
 
  if (state.fileType === 'pdf') {
  const totalPages = state.pdfDoc.numPages;
  state.pages = new Array(totalPages).fill(null);
  for (let i = 0; i < totalPages; i += 1) {
  showProgress(i + 1, totalPages, `Scanning page ${i + 1} of ${totalPages}...`);
- const result = await processPdfPage(i + 1);
+ const result = await processPdfPage(i + 1, customKeywords, forceOcr);
  state.pages[i] = result.canvas;
  state.pages[i].pdfSize = [result.canvas.width / 2, result.canvas.height / 2];
  totals = combineCounts(totals, result.counts);
  }
- downloadPdfBtn.disabled = true;
- downloadImageBtn.disabled = true;
  } else {
  showProgress(1, 1, 'Scanning image...');
- const result = await processImageFile(state.file);
+ const result = await processImageFile(state.file, customKeywords);
  state.pages = [result.canvas];
  totals = combineCounts(totals, result.counts);
- downloadImageBtn.disabled = true;
- downloadPdfBtn.disabled = true;
  }
 
  state.currentPage = 0;
@@ -622,21 +752,108 @@ async function scanAndRedact() {
  renderResults(totals);
  setStatus('Scan complete', 'success');
  showProgress(1, 1, 'Done');
- scanComplete = true; reviewConfirmed.disabled = false;
+ scanComplete = true;
+ updateManualToolbar();
  } catch (error) {
- state.pages = []; clearPreview(); updatePageControls();
+ console.error('Redact scan failed:', error);
  setStatus('Scan failed. Try again with a valid file or a smaller document.', 'warn');
  progressWrap.style.display = 'none';
  } finally {
- scanBtn.disabled = false; clearBtn.disabled = false; fileInput.disabled = false;
+ scanBtn.disabled = false;
+ clearBtn.disabled = false;
+ fileInput.disabled = false;
  }
 }
 
-fileInput.addEventListener('change', async event => {
- const file = event.target.files && event.target.files[0];
- if (!file) {
+// Manual click-and-drag redaction on preview canvas
+function getCanvasPoint(clientX, clientY) {
+ const rect = previewCanvas.getBoundingClientRect();
+ const scaleX = previewCanvas.width / (rect.width || 1);
+ const scaleY = previewCanvas.height / (rect.height || 1);
+ return {
+ x: Math.max(0, Math.min(previewCanvas.width, (clientX - rect.left) * scaleX)),
+ y: Math.max(0, Math.min(previewCanvas.height, (clientY - rect.top) * scaleY))
+ };
+}
+
+function beginManualDrag(clientX, clientY) {
+ if (!state.pages[state.currentPage]) return;
+ const pt = getCanvasPoint(clientX, clientY);
+ state.dragStart = pt;
+ state.dragCurrent = pt;
+}
+
+function moveManualDrag(clientX, clientY) {
+ if (!state.dragStart || !state.pages[state.currentPage]) return;
+ state.dragCurrent = getCanvasPoint(clientX, clientY);
+ drawPreviewFromCanvas(state.pages[state.currentPage]);
+}
+
+function endManualDrag() {
+ if (!state.dragStart || !state.dragCurrent || !state.pages[state.currentPage]) {
+ state.dragStart = null;
+ state.dragCurrent = null;
  return;
  }
+ const x = Math.min(state.dragStart.x, state.dragCurrent.x);
+ const y = Math.min(state.dragStart.y, state.dragCurrent.y);
+ const w = Math.abs(state.dragCurrent.x - state.dragStart.x);
+ const h = Math.abs(state.dragCurrent.y - state.dragStart.y);
+ state.dragStart = null;
+ state.dragCurrent = null;
+
+ if (w >= 6 && h >= 6 && previewCanvas.width > 1 && previewCanvas.height > 1) {
+ if (!state.manualBoxes[state.currentPage]) {
+ state.manualBoxes[state.currentPage] = [];
+ }
+ state.manualBoxes[state.currentPage].push({
+ x: x / previewCanvas.width,
+ y: y / previewCanvas.height,
+ w: w / previewCanvas.width,
+ h: h / previewCanvas.height
+ });
+ updateManualToolbar();
+ }
+ drawPreviewFromCanvas(state.pages[state.currentPage]);
+}
+
+previewCanvas.addEventListener('mousedown', e => {
+ if (e.button !== 0) return;
+ e.preventDefault();
+ beginManualDrag(e.clientX, e.clientY);
+});
+window.addEventListener('mousemove', e => moveManualDrag(e.clientX, e.clientY));
+window.addEventListener('mouseup', () => endManualDrag());
+
+previewCanvas.addEventListener('touchstart', e => {
+ if (!e.touches.length) return;
+ e.preventDefault();
+ beginManualDrag(e.touches[0].clientX, e.touches[0].clientY);
+}, { passive: false });
+window.addEventListener('touchmove', e => {
+ if (!state.dragStart || !e.touches.length) return;
+ e.preventDefault();
+ moveManualDrag(e.touches[0].clientX, e.touches[0].clientY);
+}, { passive: false });
+window.addEventListener('touchend', () => endManualDrag());
+
+undoManualBtn.addEventListener('click', () => {
+ const list = state.manualBoxes[state.currentPage];
+ if (!list || !list.length) return;
+ list.pop();
+ updateManualToolbar();
+ drawPreviewFromCanvas(state.pages[state.currentPage]);
+});
+
+clearManualBtn.addEventListener('click', () => {
+ state.manualBoxes[state.currentPage] = [];
+ updateManualToolbar();
+ drawPreviewFromCanvas(state.pages[state.currentPage]);
+});
+
+fileInput.addEventListener('change', async event => {
+ const file = event.target.files && event.target.files[0];
+ if (!file) return;
  resetState();
  state.file = file;
  const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
@@ -649,13 +866,24 @@ fileInput.addEventListener('change', async event => {
  const buffer = await file.arrayBuffer();
  state.pdfDoc = await pdfjsLib.getDocument({ isEvalSupported: false, data: buffer }).promise;
  state.pages = new Array(state.pdfDoc.numPages).fill(null);
+ state.currentPage = 0;
  updatePageControls();
+ const firstCanvas = await ensurePageRendered(0);
+ drawPreviewFromCanvas(firstCanvas);
  setStatus('PDF loaded', 'success');
  } else {
+ setStatus('Loading image...', 'busy');
+ const imgCanvas = await loadImageToCanvas(file);
+ state.pages = [imgCanvas];
+ state.currentPage = 0;
+ updatePageControls();
+ drawPreviewFromCanvas(imgCanvas);
  setStatus('Image loaded', 'success');
  }
+ updateManualToolbar();
  } catch (error) {
- resetState(); fileInput.value = '';
+ resetState();
+ fileInput.value = '';
  setStatus('Could not load file', 'warn');
  }
 });
@@ -665,42 +893,61 @@ scanBtn.addEventListener('click', scanAndRedact);
 clearBtn.addEventListener('click', () => {
  resetState();
  fileInput.value = '';
+ customKeywordsInput.value = '';
  setStatus('Ready to scan', '');
 });
 
-prevPageBtn.addEventListener('click', () => {
+prevPageBtn.addEventListener('click', async () => {
  if (state.currentPage > 0) {
  state.currentPage -= 1;
  updatePageControls();
- if (state.pages[state.currentPage]) {
- drawPreviewFromCanvas(state.pages[state.currentPage]);
- }
+ const canvas = await ensurePageRendered(state.currentPage);
+ if (canvas) drawPreviewFromCanvas(canvas);
+ updateManualToolbar();
  }
 });
 
-nextPageBtn.addEventListener('click', () => {
+nextPageBtn.addEventListener('click', async () => {
  if (state.currentPage < state.pages.length - 1) {
  state.currentPage += 1;
  updatePageControls();
- if (state.pages[state.currentPage]) {
- drawPreviewFromCanvas(state.pages[state.currentPage]);
- }
+ const canvas = await ensurePageRendered(state.currentPage);
+ if (canvas) drawPreviewFromCanvas(canvas);
+ updateManualToolbar();
  }
 });
 
+function buildCompositedPageCanvas(sourceCanvas, pageIndex) {
+ const out = document.createElement('canvas');
+ out.width = sourceCanvas.width;
+ out.height = sourceCanvas.height;
+ const ctx = out.getContext('2d');
+ ctx.drawImage(sourceCanvas, 0, 0);
+ const manualList = state.manualBoxes[pageIndex] || [];
+ if (manualList.length > 0) {
+ ctx.fillStyle = REDACTION_COLOR;
+ manualList.forEach(box => {
+ ctx.fillRect(
+ box.x * out.width,
+ box.y * out.height,
+ box.w * out.width,
+ box.h * out.height
+ );
+ });
+ }
+ return out;
+}
+
 downloadImageBtn.addEventListener('click', () => {
- if (!scanComplete || !reviewConfirmed.checked || !state.pages.length) {
- return;
- }
- const canvas = state.pages[state.currentPage];
- canvas.toBlob(blob => {
- if (!blob) {
- return;
- }
+ if ((!scanComplete && getTotalManualBoxes() === 0) || !reviewConfirmed.checked || !state.pages.length) return;
+ const composited = buildCompositedPageCanvas(state.pages[state.currentPage], state.currentPage);
+ composited.toBlob(blob => {
+ if (!blob) return;
  const url = URL.createObjectURL(blob);
  const link = document.createElement('a');
  link.href = url;
- link.download = 'privacy-shield-redacted.png';
+ const base = state.file ? state.file.name.replace(/\.[^.]+$/, '') : 'privacy-shield';
+ link.download = base + '-redacted.png';
  document.body.appendChild(link);
  link.click();
  link.remove();
@@ -709,15 +956,15 @@ downloadImageBtn.addEventListener('click', () => {
 });
 
 downloadPdfBtn.addEventListener('click', async () => {
- if (!scanComplete || !reviewConfirmed.checked || !state.pages.length) {
- return;
- }
+ if ((!scanComplete && getTotalManualBoxes() === 0) || !reviewConfirmed.checked || !state.pages.length) return;
  const pdfDoc = await PDFLib.PDFDocument.create();
- for (const canvas of state.pages) {
- const dataUrl = canvas.toDataURL('image/png');
+ for (let i = 0; i < state.pages.length; i += 1) {
+ const source = await ensurePageRendered(i);
+ const composited = buildCompositedPageCanvas(source, i);
+ const dataUrl = composited.toDataURL('image/png');
  const imgBytes = await fetch(dataUrl).then(res => res.arrayBuffer());
  const img = await pdfDoc.embedPng(imgBytes);
- const [width, height] = canvas.pdfSize || [img.width, img.height];
+ const [width, height] = source.pdfSize || [img.width, img.height];
  const page = pdfDoc.addPage([width, height]);
  page.drawImage(img, { x: 0, y: 0, width, height });
  }
@@ -726,7 +973,9 @@ downloadPdfBtn.addEventListener('click', async () => {
  const url = URL.createObjectURL(blob);
  const link = document.createElement('a');
  link.href = url;
- link.download = 'privacy-shield-redacted.pdf';
+ link.download = securityCore && state.file
+ ? securityCore.buildSuffixedPdfName(state.file.name, 'redacted')
+ : 'privacy-shield-redacted.pdf';
  document.body.appendChild(link);
  link.click();
  link.remove();
@@ -741,5 +990,5 @@ if ('serviceWorker' in navigator) {
  });
 }
 </script>
-<aside id="cookieConsentBanner" class="cookie-consent-banner" role="region" aria-label="Cookie Consent &amp; Privacy Choices" style="display:none;"><div class="cookie-consent-container"><div class="cookie-consent-text"><p><strong>Cookie &amp; Privacy Notice:</strong> OnlinePDFPro uses cookies to analyze site traffic, personalize content, and serve relevant advertisements via Google AdSense. Your document files are always processed 100% locally in your browser and are never uploaded or stored. Learn more in our <a href="/privacy">Privacy &amp; Cookie Policy</a>.</p></div><div class="cookie-consent-actions"><button type="button" id="cookieConsentAccept" class="cookie-btn cookie-btn-accept">Accept All Cookies</button><button type="button" id="cookieConsentDecline" class="cookie-btn cookie-btn-decline">Essential Only</button></div></div></aside></body>
+<aside id="cookieConsentBanner" class="cookie-consent-banner" role="region" aria-label="Cookie Consent &amp; Privacy Choices" style="display:none;"><div class="cookie-consent-container"><div class="cookie-consent-text"><p><strong>Cookie &amp; Privacy Notice:</strong> OnlinePDFPro uses cookies to analyze site traffic, personalize content, and serve relevant advertisements via Google AdSense. Learn more in our <a href="/privacy">Privacy &amp; Cookie Policy</a>.</p></div><div class="cookie-consent-actions"><button type="button" id="cookieConsentAccept" class="cookie-btn cookie-btn-accept">Accept All Cookies</button><button type="button" id="cookieConsentDecline" class="cookie-btn cookie-btn-decline">Essential Only</button></div></div></aside></body>
 </html>

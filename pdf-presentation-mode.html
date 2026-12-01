@@ -4,7 +4,7 @@
 <head>
     <!-- Fix: Force scroll to top on page load (prevents blank-page bug) -->
    
- <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://challenges.cloudflare.com https://checkout.razorpay.com https://www.googletagmanager.com https://pagead2.googlesyndication.com https://adservice.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://www.clarity.ms https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; frame-src 'self' https://challenges.cloudflare.com https://api.razorpay.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://pagead2.googlesyndication.com https://www.google.com; object-src 'none'; connect-src 'self' https://onlinepdfpro-proxy.prem736raj.workers.dev https://*.supabase.co https://api.ocr.space https://api.imgbb.com https://tmpfiles.org https://api.razorpay.com https://lumberjack.razorpay.com https://challenges.cloudflare.com https://cdn.jsdelivr.net https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://pagead2.googlesyndication.com https://adservice.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://*.clarity.ms https://cloudflareinsights.com https://huggingface.co https://*.huggingface.co https://*.hf.co blob: data:; worker-src 'self' blob:;">
+ <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://challenges.cloudflare.com https://www.googletagmanager.com https://pagead2.googlesyndication.com https://adservice.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://www.clarity.ms https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; frame-src 'self' https://challenges.cloudflare.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://pagead2.googlesyndication.com https://www.google.com; object-src 'none'; connect-src 'self' https://onlinepdfpro-proxy.prem736raj.workers.dev https://api.ocr.space https://api.imgbb.com https://tmpfiles.org https://challenges.cloudflare.com https://cdn.jsdelivr.net https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://pagead2.googlesyndication.com https://adservice.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://*.clarity.ms https://cloudflareinsights.com https://huggingface.co https://*.huggingface.co https://*.hf.co blob: data:; worker-src 'self' blob:;">
  <!-- Primary Meta Tags -->
  <meta charset="UTF-8">
  <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -53,20 +53,6 @@
  max-width: 1220px;
  margin: 0 auto;
  padding: 0 20px;
- }
-
- body {
- color: var(--text-primary) !important;
- }
-
- header {
-
- }
-
- header h1,
- header h1 a {
- color: white !important;
- text-decoration: none;
  }
 
  .status-box {
@@ -192,17 +178,21 @@
  background: var(--surface-2);
  padding: 12px;
  text-align: center;
+ min-width: 0;
  }
 
- .stat-card.num {
+ .stat-card .num {
  display: block;
  color: var(--accent);
  font-weight: 800;
- font-size: 24px;
- line-height: 1.1;
+ font-size: 22px;
+ line-height: 1.2;
+ overflow: hidden;
+ text-overflow: ellipsis;
+ white-space: nowrap;
  }
 
- .stat-card.lbl {
+ .stat-card .lbl {
  display: block;
  margin-top: 5px;
  font-size: 12px;
@@ -264,8 +254,8 @@
  }
 
  .btn-reset {
- background: linear-gradient(135deg, #64748b, #475569);
- box-shadow: 0 10px 22px rgba(71, 85, 105, 0.25);
+ background: #8b6914;
+ box-shadow: 0 6px 16px rgba(139, 105, 20, 0.22);
  }
 
  .progress-section {
@@ -303,7 +293,7 @@
  .progress-fill {
  width: 0;
  height: 100%;
- background: linear-gradient(90deg, #2563eb, #0ea5e9);
+ background: #8b6914;
  transition: width 0.2s ease;
  }
 
@@ -315,20 +305,19 @@
  overflow: hidden;
  }
 
- .presentation-stage.is-fullscreen-clean.topbar,
- .presentation-stage.is-fullscreen-clean.bottom-nav,
- .presentation-stage.is-fullscreen-clean.exit-btn,
- .presentation-stage.is-fullscreen-clean.overview-panel,
- .presentation-stage.is-fullscreen-clean.shortcuts-modal {
- display: none !important;
+ .presentation-stage.is-fullscreen-clean:not(.controls-visible) .topbar,
+ .presentation-stage.is-fullscreen-clean:not(.controls-visible) .bottom-nav,
+ .presentation-stage.is-fullscreen-clean:not(.controls-visible) .exit-btn {
+ opacity: 0;
+ pointer-events: none;
  }
 
- .presentation-stage.is-fullscreen-clean.viewer-wrap {
+ .presentation-stage.is-fullscreen-clean .viewer-wrap {
  inset: 0;
  touch-action: pan-y;
  }
 
- .presentation-stage.is-fullscreen-clean.slide-canvas-wrap {
+ .presentation-stage.is-fullscreen-clean .slide-canvas-wrap {
  box-shadow: none;
  border-radius: 0;
  }
@@ -356,14 +345,15 @@
  align-items: center;
  justify-content: space-between;
  gap: 8px;
+ transition: opacity 0.22s ease;
  }
 
- .presentation-stage.theme-dark.topbar {
- background: rgba(15, 23, 42, 0.74);
+ .presentation-stage.theme-dark .topbar {
+ background: rgba(139, 105, 20, 0.92);
  }
 
- .presentation-stage.theme-light.topbar {
- background: rgba(255, 255, 255, 0.88);
+ .presentation-stage.theme-light .topbar {
+ background: rgba(255, 255, 255, 0.94);
  }
 
  .toolbar-left,
@@ -384,47 +374,63 @@
  transition: all 0.2s ease;
  }
 
- .presentation-stage.theme-dark.toolbar-btn {
- background: #1e293b;
- color: #f8fafc;
- border-color: #334155;
+ .presentation-stage.theme-dark .toolbar-btn {
+ background: rgba(255, 255, 255, 0.16);
+ color: #ffffff;
+ border-color: rgba(255, 255, 255, 0.26);
  }
 
- .presentation-stage.theme-light.toolbar-btn {
- background: #e2e8f0;
- color: #0f172a;
- border-color: #cbd5e1;
+ .presentation-stage.theme-dark .toolbar-btn:hover {
+ background: rgba(255, 255, 255, 0.28);
+ }
+
+ .presentation-stage.theme-light .toolbar-btn {
+ background: #efe9de;
+ color: #2c2418;
+ border-color: #d9d0c3;
+ }
+
+ .presentation-stage.theme-light .toolbar-btn:hover {
+ background: #e3d9c8;
  }
 
  .toolbar-btn.active {
- background: #2563eb !important;
- color: white !important;
- border-color: #1d4ed8 !important;
+ background: #1e293b !important;
+ color: #ffffff !important;
+ border-color: #ffffff !important;
+ }
+
+ .presentation-stage.theme-light .toolbar-btn.active {
+ background: #8b6914 !important;
+ color: #ffffff !important;
+ border-color: #6e520e !important;
  }
 
  .slide-indicator {
- min-width: 90px;
+ min-width: 72px;
  text-align: center;
  font-weight: 800;
  font-size: 14px;
  letter-spacing: 0.2px;
+ font-variant-numeric: tabular-nums;
  }
 
- .presentation-stage.theme-dark.slide-indicator,
- .presentation-stage.theme-dark.timer-display {
- color: #e2e8f0;
+ .presentation-stage.theme-dark .slide-indicator,
+ .presentation-stage.theme-dark .timer-display {
+ color: #ffffff;
  }
 
- .presentation-stage.theme-light.slide-indicator,
- .presentation-stage.theme-light.timer-display {
+ .presentation-stage.theme-light .slide-indicator,
+ .presentation-stage.theme-light .timer-display {
  color: #0f172a;
  }
 
  .timer-display {
- min-width: 72px;
+ min-width: 64px;
  text-align: center;
  font-weight: 700;
  font-size: 14px;
+ font-variant-numeric: tabular-nums;
  }
 
  .timer-display.hidden {
@@ -490,14 +496,15 @@
  border-radius: 12px;
  backdrop-filter: blur(8px);
  border: 1px solid rgba(148, 163, 184, 0.35);
+ transition: opacity 0.22s ease;
  }
 
- .presentation-stage.theme-dark.bottom-nav {
- background: rgba(15, 23, 42, 0.8);
+ .presentation-stage.theme-dark .bottom-nav {
+ background: rgba(139, 105, 20, 0.92);
  }
 
- .presentation-stage.theme-light.bottom-nav {
- background: rgba(255, 255, 255, 0.86);
+ .presentation-stage.theme-light .bottom-nav {
+ background: rgba(255, 255, 255, 0.92);
  }
 
  .nav-btn {
@@ -509,14 +516,14 @@
  cursor: pointer;
  }
 
- .presentation-stage.theme-dark.nav-btn {
- background: #2563eb;
- color: white;
+ .presentation-stage.theme-dark .nav-btn {
+ background: rgba(255, 255, 255, 0.18);
+ color: #ffffff;
  }
 
- .presentation-stage.theme-light.nav-btn {
- background: #1d4ed8;
- color: white;
+ .presentation-stage.theme-light .nav-btn {
+ background: #8b6914;
+ color: #ffffff;
  }
 
  .overview-panel {
@@ -529,17 +536,17 @@
  z-index: 28;
  overflow-y: auto;
  padding: 8px;
- border: 1px solid rgba(148, 163, 184, 0.35);
+ border: 1px solid rgba(212, 169, 66, 0.35);
  display: none;
  backdrop-filter: blur(7px);
  }
 
- .presentation-stage.theme-dark.overview-panel {
- background: rgba(15, 23, 42, 0.85);
+ .presentation-stage.theme-dark .overview-panel {
+ background: rgba(26, 23, 20, 0.92);
  }
 
- .presentation-stage.theme-light.overview-panel {
- background: rgba(255, 255, 255, 0.9);
+ .presentation-stage.theme-light .overview-panel {
+ background: rgba(255, 255, 255, 0.94);
  }
 
  .overview-panel.show {
@@ -573,11 +580,11 @@
  padding: 5px 4px;
  }
 
- .presentation-stage.theme-dark.thumb-label {
- color: #cbd5e1;
+ .presentation-stage.theme-dark .thumb-label {
+ color: #e2e8f0;
  }
 
- .presentation-stage.theme-light.thumb-label {
+ .presentation-stage.theme-light .thumb-label {
  color: #334155;
  }
 
@@ -595,16 +602,17 @@
  color: white;
  box-shadow: 0 10px 24px rgba(220, 38, 38, 0.35);
  cursor: pointer;
+ transition: opacity 0.22s ease;
  }
 
  .shortcuts-modal {
- position: absolute;
+ position: fixed;
  inset: 0;
  display: none;
  align-items: center;
  justify-content: center;
- z-index: 60;
- background: rgba(15, 23, 42, 0.6);
+ z-index: 6000;
+ background: rgba(26, 23, 20, 0.65);
  padding: 20px;
  }
 
@@ -615,10 +623,10 @@
  .shortcuts-card {
  width: min(520px, 100%);
  border-radius: 16px;
- background: white;
- color: #0f172a;
- border: 1px solid #cbd5e1;
- box-shadow: 0 20px 48px rgba(2, 6, 23, 0.35);
+ background: #f6f5f0;
+ color: #2c2418;
+ border: 1px solid #d9d0c3;
+ box-shadow: 0 20px 48px rgba(26, 23, 20, 0.35);
  padding: 16px;
  }
 
@@ -635,17 +643,17 @@
  }
 
  .shortcut-row {
- border: 1px solid #e2e8f0;
+ border: 1px solid #d9d0c3;
  border-radius: 10px;
  padding: 8px;
- background: #f8fafc;
+ background: #efe9de;
  }
 
  .shortcut-key {
  display: inline-block;
  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
- background: #1e293b;
- color: #f8fafc;
+ background: #8b6914;
+ color: #ffffff;
  padding: 2px 6px;
  border-radius: 6px;
  font-size: 12px;
@@ -810,10 +818,10 @@
  </div>
 
  <div class="actions-row">
- <button class="action-btn btn-primary" id="startPresentationBtn">Start Fullscreen Presentation</button>
- <button class="action-btn btn-secondary" id="startSlideshowBtn">Start Auto Slideshow</button>
- <button class="action-btn btn-success" id="showShortcutsBtn">Show Keyboard Shortcuts</button>
- <button class="action-btn btn-reset" id="resetBtn">Reset</button>
+ <button type="button" class="action-btn btn-primary" id="startPresentationBtn">Start Fullscreen Presentation</button>
+ <button type="button" class="action-btn btn-secondary" id="startSlideshowBtn">Start Auto Slideshow</button>
+ <button type="button" class="action-btn btn-success" id="showShortcutsBtn">Show Keyboard Shortcuts</button>
+ <button type="button" class="action-btn btn-reset" id="resetBtn">Reset</button>
  </div>
  </section>
  </div>
@@ -823,23 +831,23 @@
  <section class="presentation-stage theme-dark" id="presentationStage" aria-hidden="true">
  <div class="topbar">
  <div class="toolbar-left">
- <button class="toolbar-btn" id="prevBtn">◀ Prev</button>
- <button class="toolbar-btn" id="nextBtn">Next ▶</button>
- <button class="toolbar-btn" id="zoomOutBtn">−</button>
+ <button type="button" class="toolbar-btn" id="prevBtn">◀ Prev</button>
+ <button type="button" class="toolbar-btn" id="nextBtn">Next ▶</button>
+ <button type="button" class="toolbar-btn" id="zoomOutBtn" aria-label="Zoom out">−</button>
  <span class="slide-indicator" id="slideIndicator">1 / 1</span>
- <button class="toolbar-btn" id="zoomInBtn">+</button>
+ <button type="button" class="toolbar-btn" id="zoomInBtn" aria-label="Zoom in">+</button>
  <span class="timer-display hidden" id="timerDisplay">00:00</span>
  </div>
  <div class="toolbar-right">
- <button class="toolbar-btn" id="overviewToggleBtn">Overview</button>
- <button class="toolbar-btn" id="pointerToggleBtn">Laser</button>
- <button class="toolbar-btn" id="drawToggleBtn">Draw</button>
- <button class="toolbar-btn" id="clearDrawBtn">Clear Ink</button>
- <button class="toolbar-btn" id="timerToggleBtn">Timer</button>
- <button class="toolbar-btn" id="themeToggleBtn">Light BG</button>
- <button class="toolbar-btn" id="slideshowToggleBtn">Auto</button>
- <button class="toolbar-btn" id="fullscreenToggleBtn">Fullscreen</button>
- <button class="toolbar-btn" id="shortcutHelpBtn">?</button>
+ <button type="button" class="toolbar-btn" id="overviewToggleBtn">Overview</button>
+ <button type="button" class="toolbar-btn" id="pointerToggleBtn">Laser</button>
+ <button type="button" class="toolbar-btn" id="drawToggleBtn">Draw</button>
+ <button type="button" class="toolbar-btn" id="clearDrawBtn">Clear Ink</button>
+ <button type="button" class="toolbar-btn" id="timerToggleBtn">Timer</button>
+ <button type="button" class="toolbar-btn" id="themeToggleBtn">Light BG</button>
+ <button type="button" class="toolbar-btn" id="slideshowToggleBtn">Auto</button>
+ <button type="button" class="toolbar-btn" id="fullscreenToggleBtn">Fullscreen</button>
+ <button type="button" class="toolbar-btn" id="shortcutHelpBtn" aria-label="Keyboard shortcuts">?</button>
  </div>
  </div>
 
@@ -854,11 +862,12 @@
  </div>
 
  <div class="bottom-nav">
- <button class="nav-btn" id="mobilePrevBtn">Previous</button>
- <button class="nav-btn" id="mobileNextBtn">Next</button>
+ <button type="button" class="nav-btn" id="mobilePrevBtn">Previous</button>
+ <button type="button" class="nav-btn" id="mobileNextBtn">Next</button>
  </div>
 
- <button class="exit-btn" id="exitPresentationBtn">Exit Presentation</button>
+ <button type="button" class="exit-btn" id="exitPresentationBtn">Exit Presentation</button>
+ </section>
 
  <div class="shortcuts-modal" id="shortcutsModal" role="dialog" aria-modal="true" aria-labelledby="shortcutsTitle">
  <div class="shortcuts-card">
@@ -875,18 +884,17 @@
  <div class="shortcut-row"><span class="shortcut-key">A</span><br>Toggle auto slideshow</div>
  <div class="shortcut-row"><span class="shortcut-key">F</span><br>Toggle fullscreen</div>
  <div class="shortcut-row"><span class="shortcut-key">?</span><br>Open this help</div>
- <div class="shortcut-row"><span class="shortcut-key">Esc</span><br>Close help / exit fullscreen</div>
+ <div class="shortcut-row"><span class="shortcut-key">Esc</span><br>Close help / exit presentation</div>
  </div>
  <div class="actions-row" style="margin-top:12px;">
- <button class="action-btn btn-primary" id="closeShortcutsBtn">Close</button>
+ <button type="button" class="action-btn btn-primary" id="closeShortcutsBtn">Close</button>
  </div>
  </div>
  </div>
- </section>
 
- <script src="js/vendor/pdfjs/pdf.min.js"></script>
+ <script src="/js/vendor/pdfjs/pdf.min.js"></script>
  <script>
- pdfjsLib.GlobalWorkerOptions.workerSrc = 'js/vendor/pdfjs/pdf.worker.min.js';
+ pdfjsLib.GlobalWorkerOptions.workerSrc = '/js/vendor/pdfjs/pdf.worker.min.js';
 
  const state = {
  pdfDoc: null,
@@ -1014,6 +1022,7 @@
 
  function updateStats() {
  el.fileNameStat.textContent = state.fileName || '-';
+ el.fileNameStat.title = state.fileName || '';
  el.totalSlidesStat.textContent = String(state.totalPages || 0);
  el.currentSlideStat.textContent = state.totalPages ? (state.currentPage + ' / ' + state.totalPages) : '0 / 0';
  }
@@ -1037,14 +1046,24 @@
  el.themeToggleBtn.textContent = safeTheme === 'dark' ? 'Light BG' : 'Dark BG';
  }
 
+ let controlsIdleTimer = null;
+ function revealFullscreenControls() {
+ if (!el.presentationStage.classList.contains('is-fullscreen-clean')) return;
+ el.presentationStage.classList.add('controls-visible');
+ clearTimeout(controlsIdleTimer);
+ controlsIdleTimer = setTimeout(function () {
+ el.presentationStage.classList.remove('controls-visible');
+ }, 2500);
+ }
+
  function syncFullscreenUiState() {
  const isStageFullscreen = document.fullscreenElement === el.presentationStage;
  el.presentationStage.classList.toggle('is-fullscreen-clean', isStageFullscreen);
- if (isStageFullscreen) {
- hideShortcuts();
- state.overviewOpen = false;
- el.overviewPanel.classList.remove('show');
- el.overviewToggleBtn.classList.remove('active');
+ if (!isStageFullscreen) {
+ clearTimeout(controlsIdleTimer);
+ el.presentationStage.classList.remove('controls-visible');
+ } else {
+ revealFullscreenControls();
  }
  }
 
@@ -1165,16 +1184,16 @@
  async function renderPage(pageNum) {
  if (!state.pdfDoc) return;
 
- const renderToken = Date.now();
- state.lastRenderToken = renderToken;
+ const renderToken = ++state.lastRenderToken;
 
  const page = await state.pdfDoc.getPage(pageNum);
  const baseViewport = page.getViewport({ scale: 1 });
 
  const isStageFullscreen = document.fullscreenElement === el.presentationStage;
- const framePadding = isStageFullscreen ? 8 : 24;
- const availW = Math.max(200, el.viewerWrap.clientWidth - framePadding);
- const availH = Math.max(200, el.viewerWrap.clientHeight - framePadding);
+ const padX = isStageFullscreen ? 16 : 40;
+ const padY = isStageFullscreen ? 16 : 156;
+ const availW = Math.max(200, el.viewerWrap.clientWidth - padX);
+ const availH = Math.max(200, el.viewerWrap.clientHeight - padY);
  const fitScale = Math.min(availW / baseViewport.width, availH / baseViewport.height);
  const scale = Math.max(0.1, fitScale * state.zoom);
  const viewport = page.getViewport({ scale: scale });
@@ -1310,7 +1329,8 @@
  setDrawMode(false);
  stopTimer();
  state.isPresenting = false;
- el.presentationStage.classList.remove('is-fullscreen-clean');
+ clearTimeout(controlsIdleTimer);
+ el.presentationStage.classList.remove('is-fullscreen-clean', 'controls-visible');
  el.overviewPanel.classList.remove('show');
  el.overviewToggleBtn.classList.remove('active');
  state.overviewOpen = false;
@@ -1405,7 +1425,11 @@
  }
  };
 
- state.pdfDoc = await task.promise;
+ const nextDoc = await task.promise;
+ if (state.pdfDoc && typeof state.pdfDoc.destroy === 'function') {
+ state.pdfDoc.destroy().catch(function () { });
+ }
+ state.pdfDoc = nextDoc;
  state.totalPages = state.pdfDoc.numPages;
 
  setProgress(20, 'Building slide overview...');
@@ -1415,7 +1439,6 @@
  updateStats();
  hideProgress();
  setTheme(el.themeSelect.value || 'dark');
- await renderPage(1);
  setStatus('PDF loaded. Click Start Fullscreen Presentation.', 'success');
  } catch (err) {
  hideProgress();
@@ -1425,7 +1448,12 @@
  }
 
  function resetAll() {
+ if (state.isPresenting) {
  exitPresentation();
+ }
+ if (state.pdfDoc && typeof state.pdfDoc.destroy === 'function') {
+ state.pdfDoc.destroy().catch(function () { });
+ }
  state.pdfDoc = null;
  state.pdfBytes = null;
  state.fileName = '';
@@ -1492,6 +1520,12 @@
  }
 
  function onKeyDown(evt) {
+ if (evt.key === 'Escape' && el.shortcutsModal.classList.contains('show')) {
+ hideShortcuts();
+ evt.preventDefault();
+ return;
+ }
+
  if (!state.isPresenting) return;
 
  const target = evt.target;
@@ -1520,10 +1554,8 @@
  return;
  }
  if (evt.key === '?') {
- if (!el.presentationStage.classList.contains('is-fullscreen-clean')) {
  evt.preventDefault();
  showShortcuts();
- }
  return;
  }
  if (evt.key === 'o' || evt.key === 'O') {
@@ -1557,13 +1589,8 @@
  return;
  }
  if (evt.key === 'Escape') {
- if (el.shortcutsModal.classList.contains('show')) {
- hideShortcuts();
  evt.preventDefault();
- } else if (document.fullscreenElement === el.presentationStage && document.exitFullscreen) {
- evt.preventDefault();
- document.exitFullscreen().catch(function () { });
- }
+ exitPresentation();
  }
  }
 
@@ -1671,6 +1698,10 @@
  goToPage(page);
  });
 
+ el.presentationStage.addEventListener('mousemove', function () {
+ revealFullscreenControls();
+ });
+
  el.viewerWrap.addEventListener('mousemove', function (event) {
  handleLaserMove(event.clientX, event.clientY);
  });
@@ -1680,13 +1711,13 @@
  });
 
  el.viewerWrap.addEventListener('touchstart', function (event) {
- if (event.touches.length !== 1) return;
+ if (state.drawOn || event.touches.length !== 1) return;
  state.swipeStartX = event.touches[0].clientX;
  state.swipeStartY = event.touches[0].clientY;
  }, { passive: true });
 
  el.viewerWrap.addEventListener('touchend', function (event) {
- if (!event.changedTouches || !event.changedTouches.length) return;
+ if (state.drawOn || !event.changedTouches || !event.changedTouches.length) return;
  const endX = event.changedTouches[0].clientX;
  const endY = event.changedTouches[0].clientY;
  const dx = endX - state.swipeStartX;
@@ -1733,7 +1764,7 @@
  }
  </script>
  <script defer src="/js/app.js?v=96"></script>
-<aside id="cookieConsentBanner" class="cookie-consent-banner" role="region" aria-label="Cookie Consent &amp; Privacy Choices" style="display:none;"><div class="cookie-consent-container"><div class="cookie-consent-text"><p><strong>Cookie &amp; Privacy Notice:</strong> OnlinePDFPro uses cookies to analyze site traffic, personalize content, and serve relevant advertisements via Google AdSense. Your document files are always processed 100% locally in your browser and are never uploaded or stored. Learn more in our <a href="/privacy">Privacy &amp; Cookie Policy</a>.</p></div><div class="cookie-consent-actions"><button type="button" id="cookieConsentAccept" class="cookie-btn cookie-btn-accept">Accept All Cookies</button><button type="button" id="cookieConsentDecline" class="cookie-btn cookie-btn-decline">Essential Only</button></div></div></aside></body>
+<aside id="cookieConsentBanner" class="cookie-consent-banner" role="region" aria-label="Cookie Consent &amp; Privacy Choices" style="display:none;"><div class="cookie-consent-container"><div class="cookie-consent-text"><p><strong>Cookie &amp; Privacy Notice:</strong> OnlinePDFPro uses cookies to analyze site traffic, personalize content, and serve relevant advertisements via Google AdSense. Learn more in our <a href="/privacy">Privacy &amp; Cookie Policy</a>.</p></div><div class="cookie-consent-actions"><button type="button" id="cookieConsentAccept" class="cookie-btn cookie-btn-accept">Accept All Cookies</button><button type="button" id="cookieConsentDecline" class="cookie-btn cookie-btn-decline">Essential Only</button></div></div></aside></body>
 
 </html>
 

@@ -39,7 +39,7 @@
  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
  <link rel="manifest" href="/site.webmanifest">
  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
- <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)">
+ <meta name="theme-color" content="#1a1714" media="(prefers-color-scheme: dark)">
 
  <!-- Hreflang (if you plan multilingual) -->
  <link rel="alternate" hreflang="en" href="https://onlinepdfpro.com/tools/rotate-pdf">
@@ -49,12 +49,12 @@
  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
- <!-- Core CSS (Using absolute path for nested tools compatibility) -->
- <link rel="stylesheet" href="../css/style.css">
- <link rel="stylesheet" href="../css/mobile-fix-v2.css">
- <link rel="stylesheet" href="../css/tools-v2.css">
+ <!-- Core CSS (root-relative for trailing-slash compatibility) -->
+ <link rel="stylesheet" href="/css/style.css">
+ <link rel="stylesheet" href="/css/mobile-fix-v2.css">
+ <link rel="stylesheet" href="/css/tools-v2.css">
 
- <!-- PDF.js for client-side rendering -->
+ <!-- PDF.js library -->
  <script src="/js/vendor/pdfjs/pdf.min.js"></script>
 
  <style>
@@ -62,19 +62,20 @@
  position: relative;
  width: 180px;
  background: var(--surface-1);
- border-radius: 16px;
+ border-radius: 14px;
  overflow: hidden;
- box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
- transition: all 0.3s;
+ box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+ transition: all 0.2s;
  cursor: move;
  flex-shrink: 0;
  user-select: none;
- border: 2px solid transparent;
+ border: 2px solid var(--border);
  }
 
  .page-card:hover {
- transform: translateY(-5px);
- box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+ transform: translateY(-4px);
+ border-color: var(--accent);
+ box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
  }
 
  .page-card.dragging {
@@ -84,41 +85,56 @@
 
  .page-card.drag-over {
  border: 2px dashed var(--accent);
- transform: scale(1.05);
+ transform: scale(1.03);
  }
 
- .page-card canvas {
+ .page-thumb-frame {
  width: 180px;
- height: 240px;
+ height: 220px;
+ background: var(--surface-2);
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ overflow: hidden;
+ padding: 8px;
+ box-sizing: border-box;
+ }
+
+ .page-thumb-frame img {
+ max-width: 100%;
+ max-height: 100%;
  object-fit: contain;
  display: block;
- background: #f9f9f9;
+ background: #ffffff;
+ box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+ transition: transform 0.25s ease;
  }
 
  .page-info {
  padding: 12px;
  text-align: center;
  background: var(--surface-2);
- border-top: 1px solid #eee;
+ border-top: 1px solid var(--border);
  }
 
  .page-number {
  position: absolute;
- top: 10px;
- left: 10px;
- background: rgba(0, 0, 0, 0.8);
- color: white;
- padding: 6px 14px;
- border-radius: 10px;
- font-weight: bold;
- font-size: 13px;
+ top: 8px;
+ left: 8px;
+ background: rgba(26, 23, 20, 0.85);
+ color: #ffffff;
+ padding: 4px 10px;
+ border-radius: 8px;
+ font-weight: 600;
+ font-size: 12px;
  z-index: 10;
  }
 
  .rotation-label {
  font-size: 12px;
  color: var(--text-secondary);
- margin-top: 4px;
+ margin-top: 2px;
+ font-weight: 500;
  }
 
  .page-buttons {
@@ -129,12 +145,12 @@
  }
 
  .page-btn {
- width: 36px;
- height: 36px;
+ width: 34px;
+ height: 34px;
  border-radius: 50%;
- border: none;
+ border: 1px solid var(--border);
  cursor: pointer;
- font-size: 16px;
+ font-size: 15px;
  display: flex;
  align-items: center;
  justify-content: center;
@@ -142,22 +158,46 @@
  }
 
  .page-btn:hover {
- transform: scale(1.15);
+ transform: scale(1.1);
  }
 
- .rotate-left {
- background: #dbeafe;
- color: var(--accent);
- }
-
+ .rotate-left,
  .rotate-right {
- background: #dbeafe;
+ background: rgba(139, 105, 20, 0.14);
  color: var(--accent);
+ border-color: rgba(139, 105, 20, 0.28);
  }
 
  .delete-page {
- background: #fee2e2;
- color: #ef4444;
+ background: rgba(239, 68, 68, 0.14);
+ color: #dc2626;
+ border-color: rgba(239, 68, 68, 0.28);
+ }
+
+ html[data-theme="dark"] .delete-page {
+ color: #f87171;
+ }
+
+ .status-banner {
+ display: none;
+ max-width: 680px;
+ margin: 16px auto;
+ padding: 12px 18px;
+ border-radius: 12px;
+ font-size: 14px;
+ font-weight: 600;
+ text-align: center;
+ }
+
+ .status-banner.error {
+ display: block;
+ background: rgba(220, 38, 38, 0.12);
+ border: 1px solid rgba(220, 38, 38, 0.35);
+ color: #dc2626;
+ }
+
+ html[data-theme="dark"] .status-banner.error {
+ color: #fca5a5;
  }
  </style>
 
@@ -178,13 +218,13 @@
  "@type": "ListItem",
  "position": 2,
  "name": "Tools",
- "item": "https://onlinepdfpro.com/tools.html"
+ "item": "https://onlinepdfpro.com/tools"
  },
  {
  "@type": "ListItem",
  "position": 3,
  "name": "Rotate PDF",
- "item": "https://onlinepdfpro.com/tools/rotate-pdf.html"
+ "item": "https://onlinepdfpro.com/tools/rotate-pdf"
  }
  ]
 }
@@ -207,8 +247,8 @@
 
  <header class="header">
 <div class="header-content">
- <a href="../index.html" class="logo">
- <img src="../logo.png" alt="" aria-hidden="true" class="logo-icon"
+ <a href="/" class="logo">
+ <img src="/logo.png" alt="" aria-hidden="true" class="logo-icon"
  style="width:28px; height:28px; border-radius:6px;">
  <span class="logo-text">OnlinePDFPro</span>
  </a>
@@ -244,46 +284,35 @@
 
  <div class="upload-zone glass-card fade-in" id="uploadZone" style="animation-delay: 0.2s;">
  <p class="upload-text">Select PDF to rotate</p>
- <p class="upload-hint" style="display: flex; gap: 12px; justify-content: center; align-items: center;">
- <span style="display: flex; align-items: center; gap: 4px;"><svg width="14" height="14"
- viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
- <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
- </svg> Fast</span> <span>•</span> <span>Max: 100MB</span> <span>•</span> <span
- style="display: flex; align-items: center; gap: 4px;"><svg width="14" height="14"
- viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
- <circle cx="12" cy="12" r="10"></circle>
- <polyline points="12 6 12 12 16 14"></polyline>
- </svg> Instant</span></p>
- <button class="btn btn-primary upload-btn">Choose Document</button>
+ <p class="upload-hint">Rotate individual pages or all pages by 90°, 180°, or 270° • Max: 100MB</p>
+ <button type="button" class="btn btn-primary upload-btn">Choose Document</button>
  </div>
 
+ <div class="status-banner" id="statusBanner" role="alert" aria-live="polite"></div>
+
  <div id="pageSection" style="display: none;">
- <div class="options-panel glass-card" style="padding: 32px; margin-bottom: 32px; text-align: center;">
- <h3 class="options-title"
- style="font-family: 'Outfit', sans-serif; font-size: 1.25rem; margin-bottom: 20px;">Global
- Actions</h3>
- <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
- <button class="btn btn-secondary" id="rotateAllLeft" style="padding: 10px 20px;">↺ Rotate All
- Left</button>
- <button class="btn btn-secondary" id="rotateAllRight" style="padding: 10px 20px;">↻ Rotate All
- Right</button>
- <button class="btn btn-secondary" id="resetAll" style="padding: 10px 20px; color: #ef4444;">
- Reset All</button>
+ <div class="options-panel glass-card" style="padding: 28px; margin-bottom: 24px; text-align: center;">
+ <h3 class="options-title" style="font-size: 1.2rem; margin-bottom: 18px;">Global Actions</h3>
+ <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+ <button type="button" class="btn btn-secondary" id="rotateAllLeft" style="padding: 10px 18px;">↺ Rotate All Left</button>
+ <button type="button" class="btn btn-secondary" id="rotateAllRight" style="padding: 10px 18px;">↻ Rotate All Right</button>
+ <button type="button" class="btn btn-secondary" id="resetAll" style="padding: 10px 18px;">Reset Rotations</button>
+ <button type="button" class="btn btn-secondary" id="changeFileBtn" style="padding: 10px 18px;">Choose Another PDF</button>
  </div>
  </div>
 
  <p id="pageCount"
- style="text-align: center; color: var(--text-secondary); margin-bottom: 24px; font-size: 18px; font-weight: 500;">
+ style="text-align: center; color: var(--text-secondary); margin-bottom: 20px; font-size: 16px; font-weight: 500;">
  Drag to reorder, click arrows to rotate</p>
 
  <div class="pages-grid" id="thumbnailsGrid"
- style="display: flex; flex-wrap: wrap; gap: 25px; justify-content: center; padding: 20px; margin-bottom: 40px;">
+ style="display: flex; flex-wrap: wrap; gap: 22px; justify-content: center; padding: 16px; margin-bottom: 32px;">
  </div>
 
  <div class="action-buttons">
- <button class="btn btn-primary btn-lg" id="saveBtn"
- style="width: 100%; padding: 18px; font-size: 1.1rem; background: linear-gradient(135deg, #2563eb, #7c3aed); box-shadow: 0 10px 30px rgba(37,99,235,0.3); border: none; color: white;">
- Apply & Export PDF</button>
+ <button type="button" class="btn btn-primary btn-lg" id="saveBtn"
+ style="width: 100%; padding: 18px; font-size: 1.05rem; background: #8b6914; box-shadow: 0 8px 24px rgba(139,105,20,0.28); border: none; color: #ffffff;">
+ Apply &amp; Export PDF</button>
  </div>
  </div>
 
@@ -292,41 +321,38 @@
  </div>
 
  <div id="resultsSection" style="display: none;" data-nosnippet>
- <div class="results-section glass-card" style="padding: 48px; text-align: center;" data-nosnippet>
+ <div class="results-section glass-card" style="padding: 44px; text-align: center;" data-nosnippet>
  <div class="success-message"
- style="background: none; border: none; font-size: 1.75rem; font-weight: 700; color: var(--success); padding: 0; margin-bottom: 32px;" data-nosnippet>
+ style="background: none; border: none; font-size: 1.6rem; font-weight: 700; color: var(--accent); padding: 0; margin-bottom: 24px;" data-nosnippet>
  Rotation Applied
  </div>
- <div class="download-section" data-nosnippet>
- <button class="btn btn-primary btn-lg" id="downloadBtn"
- style="width: 100%; max-width: 400px; margin: 0 auto;">Download Result</button>
- <button onclick="window.location.reload()" style="display:block; margin:20px auto 0; padding:14px 32px; font-size:16px; font-weight:600; border-radius:12px; background:transparent; color:var(--accent, #2563eb); border:2px solid var(--accent, #2563eb); cursor:pointer; transition:all 0.3s;" onmouseenter="this.style.background='var(--accent, #2563eb)';this.style.color='#fff'" onmouseleave="this.style.background='transparent';this.style.color='var(--accent, #2563eb)'">&#8635; Process Another File</button>
+ <div class="download-section" style="display:flex; flex-direction:column; align-items:center; gap:14px;" data-nosnippet>
+ <button type="button" class="btn btn-primary btn-lg" id="downloadBtn"
+ style="width: 100%; max-width: 380px;">Download Rotated PDF</button>
+ <button type="button" class="btn btn-secondary" id="rotateAnother"
+ style="padding: 12px 28px;">Rotate Another PDF</button>
  </div>
- <div class="auto-clear" id="autoClear" style="margin-top: 24px;" data-nosnippet>Privacy sweep in 5:00</div>
- </div>
- <div class="action-buttons mt-lg" style="text-align: center;">
- <button class="btn btn-secondary" id="rotateAnother">Start New Task</button>
  </div>
  </div>
 
  <div class="privacy-reminder fade-in" style="animation-delay: 0.3s; margin-top: 20px;">
  <span class="privacy-reminder-icon"></span>
- <span>Pro-grade layout control. Absolute browser isolation.</span>
+ <span>Rotate individual pages or all pages at once by 90°, 180°, or 270°.</span>
  </div>
  </div>
 
 </main>
 
  <script src="/js/vendor/pdflib/pdf-lib.min.js"></script>
-
- <script src="../js/app.js?v=96"></script>
+ <script src="/js/app.js?v=96"></script>
+ <script src="/js/organize-tools-core.js"></script>
  <script>
  (function () {
  pdfjsLib.GlobalWorkerOptions.workerSrc = '/js/vendor/pdfjs/pdf.worker.min.js';
 
  let originalPdfBytes = null;
  let _originalFileName = '';
- let pages = []; // [{index, originalIndex, rotation, imageData}]
+ let pages = []; // [{originalIndex, rotation, imageData}]
  let dragIndex = null;
 
  const uploadZone = document.getElementById('uploadZone');
@@ -334,6 +360,17 @@
  const thumbnailsGrid = document.getElementById('thumbnailsGrid');
  const progressSection = document.getElementById('progressSection');
  const resultsSection = document.getElementById('resultsSection');
+ const statusBanner = document.getElementById('statusBanner');
+
+ function showError(msg) {
+ statusBanner.textContent = msg;
+ statusBanner.className = 'status-banner error';
+ }
+
+ function clearError() {
+ statusBanner.textContent = '';
+ statusBanner.className = 'status-banner';
+ }
 
  OnlinePDFPro.FileUploader.init('uploadZone', {
  accept: '.pdf,application/pdf',
@@ -342,35 +379,37 @@
  });
 
  async function handleFileSelected(files) {
- const file = files[0];
+ const file = files && files[0];
+ if (!file) return;
+ clearError();
  _originalFileName = file.name;
+ let pdf = null;
  try {
  const arrayBuffer = await readFile(file);
  originalPdfBytes = arrayBuffer;
 
  const progress = OnlinePDFPro.ProgressHandler.create('uploadZone');
- progress.update(50, 'Loading document...');
+ progress.update(30, 'Loading document...');
 
- const pdf = await pdfjsLib.getDocument({ isEvalSupported: false, data: arrayBuffer.slice(0) }).promise;
+ pdf = await pdfjsLib.getDocument({ isEvalSupported: false, data: arrayBuffer.slice(0) }).promise;
 
  pages = [];
  for (let i = 1; i <= pdf.numPages; i++) {
- progress.update(50 + (i / pdf.numPages) * 50, `Rendering page ${i} of ${pdf.numPages}...`);
+ progress.update(30 + (i / pdf.numPages) * 70, `Rendering page ${i} of ${pdf.numPages}...`);
  const page = await pdf.getPage(i);
- const viewport = page.getViewport({ scale: 1.0 });
- const dpr = Math.max(window.devicePixelRatio || 1, 2);
- const hiResViewport = page.getViewport({ scale: 1.0 * dpr });
+ const viewport = page.getViewport({ scale: 0.65 });
  const canvas = document.createElement('canvas');
- canvas.width = hiResViewport.width;
- canvas.height = hiResViewport.height;
- canvas.style.width = viewport.width + 'px';
- canvas.style.height = viewport.height + 'px';
- await page.render({ canvasContext: canvas.getContext('2d'), viewport: hiResViewport }).promise;
+ canvas.width = Math.max(1, Math.round(viewport.width));
+ canvas.height = Math.max(1, Math.round(viewport.height));
+ const ctx = canvas.getContext('2d');
+ ctx.fillStyle = '#ffffff';
+ ctx.fillRect(0, 0, canvas.width, canvas.height);
+ await page.render({ canvasContext: ctx, viewport: viewport }).promise;
 
  pages.push({
  originalIndex: i - 1,
  rotation: 0,
- imageData: canvas.toDataURL('image/jpeg', 1.0)
+ imageData: canvas.toDataURL('image/jpeg', 0.78)
  });
  }
 
@@ -379,36 +418,79 @@
  uploadZone.style.display = 'none';
  pageSection.style.display = 'block';
  renderPages();
- }, 500);
+ }, 250);
 
  } catch (error) {
- alert('Error loading PDF: ' + error.message);
+ resetTool();
+ showError('Could not load this PDF. Make sure it is a valid, unencrypted PDF.');
+ } finally {
+ if (pdf) {
+ try { await pdf.destroy(); } catch (_) {}
+ }
  }
  }
 
  function renderPages() {
- thumbnailsGrid.innerHTML = '';
+ thumbnailsGrid.replaceChildren();
 
  pages.forEach((pageData, index) => {
  const card = document.createElement('div');
  card.className = 'page-card';
  card.draggable = true;
 
- card.innerHTML = `
- <div class="page-number">Page ${index + 1}</div>
- <img loading="lazy" src="${pageData.imageData}" style="width:180px; height:240px; object-fit:contain; display:block; background:#f9f9f9; transform:rotate(${pageData.rotation}deg); transition: transform 0.3s;">
- <div class="page-info">
- <div class="rotation-label">${pageData.rotation === 0 ? 'Original' : pageData.rotation + '° rotated'}</div>
- <div class="page-buttons">
- <button class="page-btn rotate-left" data-action="rleft" data-idx="${index}" title="Rotate Left">↺</button>
- <button class="page-btn rotate-right" data-action="rright" data-idx="${index}" title="Rotate Right">↻</button>
- <button class="page-btn delete-page" data-action="del" data-idx="${index}" title="Remove Page">×</button>
- </div>
- </div>
- `;
+ const numEl = document.createElement('div');
+ numEl.className = 'page-number';
+ numEl.textContent = 'Page ' + (index + 1);
+
+ const frame = document.createElement('div');
+ frame.className = 'page-thumb-frame';
+ const img = document.createElement('img');
+ img.loading = 'lazy';
+ img.src = pageData.imageData;
+ img.alt = 'Page ' + (index + 1);
+ img.style.transform = 'rotate(' + pageData.rotation + 'deg)';
+ frame.appendChild(img);
+
+ const info = document.createElement('div');
+ info.className = 'page-info';
+
+ const rotLabel = document.createElement('div');
+ rotLabel.className = 'rotation-label';
+ rotLabel.textContent = pageData.rotation === 0 ? 'Original' : pageData.rotation + '° rotated';
+
+ const btns = document.createElement('div');
+ btns.className = 'page-buttons';
+
+ const leftBtn = document.createElement('button');
+ leftBtn.type = 'button';
+ leftBtn.className = 'page-btn rotate-left';
+ leftBtn.title = 'Rotate Left';
+ leftBtn.setAttribute('aria-label', 'Rotate page ' + (index + 1) + ' left');
+ leftBtn.textContent = '↺';
+ leftBtn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); rotatePage(index, -90); });
+
+ const rightBtn = document.createElement('button');
+ rightBtn.type = 'button';
+ rightBtn.className = 'page-btn rotate-right';
+ rightBtn.title = 'Rotate Right';
+ rightBtn.setAttribute('aria-label', 'Rotate page ' + (index + 1) + ' right');
+ rightBtn.textContent = '↻';
+ rightBtn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); rotatePage(index, 90); });
+
+ const delBtn = document.createElement('button');
+ delBtn.type = 'button';
+ delBtn.className = 'page-btn delete-page';
+ delBtn.title = 'Remove Page';
+ delBtn.setAttribute('aria-label', 'Remove page ' + (index + 1));
+ delBtn.textContent = '×';
+ delBtn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); deletePage(index); });
+
+ btns.append(leftBtn, rightBtn, delBtn);
+ info.append(rotLabel, btns);
+ card.append(numEl, frame, info);
 
  // Drag to reorder
- card.ondragstart = e => {
+ card.ondragstart = () => {
  dragIndex = index;
  setTimeout(() => card.classList.add('dragging'), 0);
  };
@@ -426,10 +508,11 @@
  e.preventDefault();
  card.classList.remove('drag-over');
  if (dragIndex !== null && dragIndex !== index) {
- const temp = pages[dragIndex];
- pages.splice(dragIndex, 1);
- pages.splice(index, 0, temp);
+ const result = OnlinePDFProOrganize.reorderPagesByDrop(pages, dragIndex, index);
+ if (result.changed) {
+ pages = result.pages;
  renderPages();
+ }
  }
  dragIndex = null;
  };
@@ -437,111 +520,115 @@
  thumbnailsGrid.appendChild(card);
  });
 
- document.querySelectorAll('.page-btn').forEach(btn => {
- btn.onclick = (e) => {
- e.preventDefault();
- e.stopPropagation();
- const idx = parseInt(btn.dataset.idx);
- if (btn.dataset.action === 'rleft') rotatePage(idx, -90);
- else if (btn.dataset.action === 'rright') rotatePage(idx, 90);
- else if (btn.dataset.action === 'del') deletePage(idx);
- };
- });
-
- document.getElementById('pageCount').textContent = `${pages.length} page${pages.length > 1 ? 's' : ''} — Drag to reorder, click arrows to rotate`;
+ document.getElementById('pageCount').textContent = `${pages.length} page${pages.length === 1 ? '' : 's'} — Drag to reorder, click arrows to rotate`;
  }
 
  function rotatePage(index, degrees) {
+ clearError();
  pages[index].rotation = (pages[index].rotation + degrees + 360) % 360;
  renderPages();
  }
 
  function deletePage(index) {
- if (pages.length <= 1) return alert("Cannot delete the only page!");
+ if (pages.length <= 1) {
+ showError('Cannot remove the only remaining page.');
+ return;
+ }
+ clearError();
  pages.splice(index, 1);
  renderPages();
  }
 
  document.getElementById('rotateAllLeft').onclick = () => {
+ clearError();
  pages.forEach(p => p.rotation = (p.rotation - 90 + 360) % 360);
  renderPages();
  };
  document.getElementById('rotateAllRight').onclick = () => {
+ clearError();
  pages.forEach(p => p.rotation = (p.rotation + 90 + 360) % 360);
  renderPages();
  };
  document.getElementById('resetAll').onclick = () => {
+ clearError();
  pages.forEach(p => p.rotation = 0);
  renderPages();
  };
-
+ document.getElementById('changeFileBtn').onclick = resetTool;
  document.getElementById('saveBtn').onclick = savePDF;
 
  async function savePDF() {
  if (!originalPdfBytes) return;
+ clearError();
 
  pageSection.style.display = 'none';
  progressSection.style.display = 'block';
  const progress = OnlinePDFPro.ProgressHandler.create('progressContainer');
- progress.update(30, 'Re-ordering and Rotating...');
+ progress.update(30, 'Applying rotations...');
 
  try {
  const srcDoc = await PDFLib.PDFDocument.load(originalPdfBytes);
  const newDoc = await PDFLib.PDFDocument.create();
 
  for (let i = 0; i < pages.length; i++) {
- progress.update(30 + (i / pages.length) * 50, `Processing page ${i + 1}...`);
+ progress.update(30 + (i / pages.length) * 55, `Processing page ${i + 1}...`);
  const pageData = pages[i];
  const [copiedPage] = await newDoc.copyPages(srcDoc, [pageData.originalIndex]);
 
- // Apply rotation
  const currentRotation = copiedPage.getRotation().angle;
- copiedPage.setRotation(PDFLib.degrees(currentRotation + pageData.rotation));
+ copiedPage.setRotation(PDFLib.degrees((currentRotation + pageData.rotation) % 360));
 
  newDoc.addPage(copiedPage);
  }
 
  progress.update(90, 'Finalizing document...');
- const pdfBytes = await newDoc.save();
+ const pdfBytes = await newDoc.save({ useObjectStreams: true });
  window.rotatedPdfBytes = pdfBytes;
 
  progress.complete('Finished!');
  setTimeout(() => {
  progressSection.style.display = 'none';
- incrementCounter('rotatePDF');
- incrementTodayCount();
+ if (typeof incrementCounter === 'function') incrementCounter('rotatePDF');
+ if (typeof incrementTodayCount === 'function') incrementTodayCount();
  resultsSection.style.display = 'block';
- OnlinePDFPro.AutoClear.start(300, resetTool, document.getElementById('autoClear'));
- OnlinePDFPro.RecentlyUsed.add('rotate-pdf', 'Rotate PDF');
- }, 500);
+ if (window.OnlinePDFPro?.RecentlyUsed) OnlinePDFPro.RecentlyUsed.add('rotate-pdf', 'Rotate PDF');
+ }, 250);
 
  } catch (error) {
- alert('Error: ' + error.message);
  resetTool();
+ showError('Error saving rotated PDF: ' + (error.message || 'Unexpected error'));
  }
  }
 
  document.getElementById('downloadBtn').onclick = () => {
  if (!window.rotatedPdfBytes) return;
- OnlinePDFPro.Downloader.saveBlob(new Blob([window.rotatedPdfBytes]), _originalFileName || 'rotated.pdf');
+ OnlinePDFProOrganize.saveBlobSafe(
+ new Blob([window.rotatedPdfBytes], { type: 'application/pdf' }),
+ _originalFileName || 'rotated.pdf'
+ );
  };
 
  document.getElementById('rotateAnother').onclick = resetTool;
 
  function resetTool() {
- originalPdfBytes = null; pages = []; window.rotatedPdfBytes = null;
- thumbnailsGrid.innerHTML = ''; uploadZone.style.display = 'block';
- pageSection.style.display = 'none'; progressSection.style.display = 'none';
- resultsSection.style.display = 'none'; OnlinePDFPro.AutoClear.clearAll();
+ originalPdfBytes = null;
+ pages = [];
+ window.rotatedPdfBytes = null;
+ thumbnailsGrid.replaceChildren();
+ uploadZone.style.display = 'block';
+ pageSection.style.display = 'none';
+ progressSection.style.display = 'none';
+ resultsSection.style.display = 'none';
+ if (window.OnlinePDFPro?.AutoClear) OnlinePDFPro.AutoClear.clearAll();
 
- // Remove progress bar from upload zone if any
  const existingProgress = uploadZone.querySelector('.progress-container');
  if (existingProgress) existingProgress.remove();
 
- // Show upload icon/text again in zone
  uploadZone.querySelectorAll('span, p, button').forEach(el => {
  if (!el.classList.contains('progress-container')) el.style.display = '';
  });
+ const input = uploadZone.querySelector('input[type="file"]');
+ if (input) input.value = '';
  }
 
  function readFile(file) {
@@ -555,15 +642,15 @@
  })();
  </script>
 
- <script defer src="../counter.js"></script>
+ <script defer src="/counter.js"></script>
  <!-- Schema.org Structured Data -->
  <script type="application/ld+json">
 {
  "@context": "https://schema.org",
  "@type": "WebApplication",
  "name": "Rotate PDF",
- "description": "Rotate PDF pages online free — Fast, instant browser processing. Fix document orientation in seconds. No registration needed.",
- "url": "https://onlinepdfpro.com/tools/rotate-pdf.html",
+ "description": "Rotate PDF pages online and fix document orientation by 90°, 180°, or 270°.",
+ "url": "https://onlinepdfpro.com/tools/rotate-pdf",
  "applicationCategory": "UtilitiesApplication",
  "operatingSystem": "Any",
  "browserRequirements": "Requires HTML5 support",

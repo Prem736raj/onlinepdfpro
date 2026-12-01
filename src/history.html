@@ -514,10 +514,7 @@
  <span class="logo-text">OnlinePDFPro</span>
  </a>
  <nav class="nav" id="nav">
- <a href="/tools" class="nav-link">All Tools</a>
- <a href="/about" class="nav-link">About</a>
- 
- <a class="nav-link mobile-only-nav" href="/history">History</a> <a href="#" id="pwaNavInstall" class="nav-link pwa-install-link" onclick="triggerPwaInstall(event)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg> Install App</a>
+ <a href="/tools" class="nav-link">PDF Tools</a>
  </nav>
  <div class="header-actions">
 
@@ -758,7 +755,7 @@
  try {
  const entry = await OnlinePDFPro.HistoryDB.getFile(id);
  if (!entry || !entry.blob) {
- alert('File not found in storage. It may have been cleared by your browser.');
+ OnlinePDFPro.Toast.error('File not found in storage. It may have been cleared by your browser.');
  return;
  }
  const url = URL.createObjectURL(entry.blob);
@@ -770,12 +767,19 @@
  document.body.removeChild(a);
  URL.revokeObjectURL(url);
  } catch (err) {
- alert('Download failed: ' + err.message);
+ OnlinePDFPro.Toast.error('Download failed: ' + err.message);
  }
  }
 
+ const _pendingDeletes = new Map();
  async function deleteEntry(id) {
- if (!confirm('Remove this item from history?')) return;
+ if (!_pendingDeletes.get(id)) {
+ _pendingDeletes.set(id, true);
+ OnlinePDFPro.Toast.info('Click delete again within 4 seconds to confirm removal.', 4000);
+ setTimeout(() => _pendingDeletes.delete(id), 4000);
+ return;
+ }
+ _pendingDeletes.delete(id);
  try {
  await OnlinePDFPro.HistoryDB.deleteEntry(id);
  const card = document.getElementById('card-' + id);
@@ -786,17 +790,25 @@
  setTimeout(() => loadHistory(), 300);
  }
  } catch (err) {
- alert('Delete failed: ' + err.message);
+ OnlinePDFPro.Toast.error('Delete failed: ' + err.message);
  }
  }
 
+ let _pendingClearAll = false;
  async function clearAllHistory() {
- if (!confirm('Permanently delete all history items? This cannot be undone.')) return;
+ if (!_pendingClearAll) {
+ _pendingClearAll = true;
+ OnlinePDFPro.Toast.info('Click Clear All again within 4 seconds to permanently remove all history.', 4000);
+ setTimeout(() => { _pendingClearAll = false; }, 4000);
+ return;
+ }
+ _pendingClearAll = false;
  try {
  await OnlinePDFPro.HistoryDB.clearAll();
  loadHistory();
+ OnlinePDFPro.Toast.show('History cleared.');
  } catch (err) {
- alert('Clear failed: ' + err.message);
+ OnlinePDFPro.Toast.error('Clear failed: ' + err.message);
  }
  }
 

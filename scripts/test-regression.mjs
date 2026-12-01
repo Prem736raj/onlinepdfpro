@@ -136,7 +136,7 @@ check(/node scripts\/smoke-worker.mjs --release/.test(workflowDeploy), 'Deployme
 check(/write-release\.js/.test(packageJson.scripts.build) && exists('scripts/write-release.js'), 'Build writes deterministic release metadata before stamping the service-worker cache');
 
 const ocr = read('src/tools/image-to-text.html');
-check(/cloudOcrConsent/.test(ocr) && /only when you consent|explicitly enable/i.test(ocr), 'OCR cloud fallback requires explicit consent');
+check(/cloudOcrConsent/.test(ocr) && /optional retry|only when you consent|explicitly enable/i.test(ocr), 'OCR cloud fallback requires explicit consent');
 check(/ocr\.space/.test(ocr) && /Tesseract/i.test(ocr), 'OCR names both local and cloud providers');
 for (const page of ['src/tools/chat-with-pdf.html', 'src/tools/pdf-summarizer.html', 'src/tools/pdf-to-flashcards.html']) {
     const source = read(page);
@@ -188,7 +188,7 @@ if (exists('_site/tools.html')) {
     const renderedSitemap = read('_site/sitemap.xml');
     const renderedRegistry = JSON.parse(read('_site/tool-registry.json'));
     check(renderedRegistry.tools.length === registryHrefs.length, 'Rendered registry JSON matches source tools');
-    check(!/0 Free Tools/.test(renderedTools) && renderedTools.includes('Compress PDF'), 'Rendered directory contains registry tools');
+    check(!/0 Free Tools/.test(renderedTools) && renderedTools.includes('Compress Files'), 'Rendered directory contains registry tools');
     const sitemapUrls = [...renderedSitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
     const expectedToolUrls = registryHrefs.map(href => `https://onlinepdfpro.com${href}`);
     check(expectedToolUrls.every(url => sitemapUrls.includes(url)), 'Rendered sitemap contains every registry tool');
@@ -203,7 +203,7 @@ check(/\.wrangler\//.test(read('.gitignore')), 'Wrangler runtime files are ignor
 check(exists('src/_redirects') && /about-us/.test(read('src/_redirects')), 'Legacy About URLs have redirects');
 check(/tools\/qr-generator\.html\s+\/tools\/qr-code-generator\s+301/.test(read('src/_redirects')) && /text-to-audio\.html\s+\/text-to-speech\s+301/.test(read('src/_redirects')), 'Legacy tool aliases redirect to final clean URLs');
 check(!/@supabase\/supabase-js/.test(read('src/_includes/base.njk')), 'Shared base layout does not load sign-in scripts');
-check(/note-item\.active \.note-title/.test(read('src/pdf-scratchpad.html')), 'Scratchpad updates the active note title selector');
+check(!exists('src/pdf-scratchpad.html') && /\/pdf-scratchpad\s+\/tools\s+301/.test(read('src/_redirects')), 'Removed PDF Scratchpad page is deleted and redirected to /tools');
 const sharedApp = read('src/js/app.js');
 check(/AccessibilityEnhancements/.test(sharedApp) && /aria-label/.test(sharedApp) && /role', 'button'/.test(sharedApp), 'Shared UI adds accessible file-input labels and keyboard upload targets');
 

@@ -39,7 +39,7 @@
  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
  <link rel="manifest" href="/site.webmanifest">
  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
- <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)">
+ <meta name="theme-color" content="#1a1714" media="(prefers-color-scheme: dark)">
 
  <!-- Hreflang (if you plan multilingual) -->
  <link rel="alternate" hreflang="en" href="https://onlinepdfpro.com/tools/delete-pdf-pages">
@@ -49,18 +49,18 @@
  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
- <!-- Core CSS (Using absolute path for nested tools compatibility) -->
- <link rel="stylesheet" href="../css/style.css">
- <link rel="stylesheet" href="../css/mobile-fix-v2.css">
- <link rel="stylesheet" href="../css/tools-v2.css">
+ <!-- Core CSS (root-relative for trailing-slash compatibility) -->
+ <link rel="stylesheet" href="/css/style.css">
+ <link rel="stylesheet" href="/css/mobile-fix-v2.css">
+ <link rel="stylesheet" href="/css/tools-v2.css">
 
  <script type="application/ld+json">
  {
  "@context": "https://schema.org",
  "@type": "WebApplication",
  "name": "Delete PDF Pages",
- "url": "https://onlinepdfpro.com/delete-pdf-pages.html",
- "description": "Free online tool to delete pages from PDF.",
+ "url": "https://onlinepdfpro.com/tools/delete-pdf-pages",
+ "description": "Delete unwanted pages from a PDF document.",
  "applicationCategory": "UtilitiesApplication",
  "operatingSystem": "Any",
  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
@@ -69,74 +69,148 @@
  <style>
  .top-controls {
  position: sticky;
- top: 60px;
+ top: 68px;
  background: var(--surface-1);
+ border: 1px solid var(--border);
  padding: 20px;
  border-radius: 16px;
- box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+ box-shadow: 0 8px 30px rgba(0, 0, 0, 0.14);
  text-align: center;
- z-index: 999;
+ z-index: 99;
  margin: 20px 0;
  display: none;
  }
 
- .top-controls button {
- padding: 14px 30px;
- margin: 5px 10px;
- border-radius: 12px;
- font-size: 16px;
- font-weight: bold;
- border: none;
- cursor: pointer;
- transition: all 0.3s;
+ .top-controls-actions {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 10px;
+ justify-content: center;
+ align-items: center;
  }
 
- .top-controls button:hover {
- transform: translateY(-2px);
+ .top-controls button {
+ padding: 11px 22px;
+ border-radius: 10px;
+ font-size: 14px;
+ font-weight: 600;
+ border: 1px solid var(--border);
+ cursor: pointer;
+ transition: all 0.2s;
+ }
+
+ .top-controls button:hover:not(:disabled) {
+ transform: translateY(-1px);
+ }
+
+ .top-controls button:disabled {
+ opacity: 0.6;
+ cursor: not-allowed;
+ }
+
+ .btn-select-all {
+ background: rgba(239, 68, 68, 0.12);
+ color: #dc2626;
+ border-color: rgba(239, 68, 68, 0.28) !important;
+ }
+
+ html[data-theme="dark"] .btn-select-all {
+ color: #f87171;
+ }
+
+ .btn-deselect-all,
+ .btn-choose-another {
+ background: var(--surface-2);
+ color: var(--text-primary);
+ }
+
+ .btn-delete-download {
+ background: #b91c1c;
+ color: #ffffff;
+ border-color: transparent !important;
+ padding: 12px 28px !important;
+ font-size: 15px !important;
+ box-shadow: 0 8px 22px rgba(185, 28, 28, 0.28);
+ }
+
+ .btn-delete-download:hover:not(:disabled) {
+ background: #dc2626;
+ }
+
+ .status-banner {
+ display: none;
+ max-width: 680px;
+ margin: 16px auto;
+ padding: 12px 18px;
+ border-radius: 12px;
+ font-size: 14px;
+ font-weight: 600;
+ text-align: center;
+ }
+
+ .status-banner.error {
+ display: block;
+ background: rgba(220, 38, 38, 0.12);
+ border: 1px solid rgba(220, 38, 38, 0.35);
+ color: #dc2626;
+ }
+
+ html[data-theme="dark"] .status-banner.error {
+ color: #fca5a5;
+ }
+
+ .status-banner.success {
+ display: block;
+ background: rgba(139, 105, 20, 0.14);
+ border: 1px solid rgba(139, 105, 20, 0.35);
+ color: var(--accent);
  }
 
  .pages-grid {
  display: flex;
  flex-wrap: wrap;
- gap: 25px;
+ gap: 22px;
  justify-content: center;
- padding: 20px;
- margin: 30px 0;
+ padding: 16px 8px;
+ margin: 24px 0;
  }
 
  .page-card {
  position: relative;
  width: 180px;
  background: var(--surface-1);
- border-radius: 16px;
+ border: 2px solid var(--border);
+ border-radius: 14px;
  overflow: hidden;
- box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
- transition: all 0.3s;
+ box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+ transition: all 0.2s;
  cursor: pointer;
  }
 
  .page-card:hover {
- transform: translateY(-5px);
- box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+ transform: translateY(-4px);
+ border-color: var(--accent);
+ box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
  }
 
  .page-card.selected {
- border: 4px solid #ef4444;
- opacity: 0.5;
+ border: 3px solid #ef4444;
+ opacity: 0.65;
  }
 
  .page-card.selected::after {
- content: ' REMOVE';
+ content: 'REMOVE';
  position: absolute;
  top: 50%;
  left: 50%;
  transform: translate(-50%, -50%);
- background: rgba(239, 68, 68, 0.9);
- color: white;
- padding: 10px 20px;
- border-radius: 12px;
- font-weight: bold;
- font-size: 14px;
+ background: rgba(220, 38, 38, 0.94);
+ color: #ffffff;
+ padding: 8px 18px;
+ border-radius: 10px;
+ font-weight: 700;
+ font-size: 13px;
+ letter-spacing: 0.04em;
  }
 
  .page-card canvas {
@@ -145,48 +219,50 @@
  max-height: 240px;
  object-fit: contain;
  display: block;
- background: #f9f9f9;
+ background: #ffffff;
  }
 
  .page-label {
  position: absolute;
- top: 10px;
- left: 10px;
- background: rgba(0, 0, 0, 0.8);
- color: white;
- padding: 6px 14px;
- border-radius: 10px;
- font-weight: bold;
- font-size: 13px;
+ top: 8px;
+ left: 8px;
+ background: rgba(26, 23, 20, 0.85);
+ color: #ffffff;
+ padding: 4px 10px;
+ border-radius: 8px;
+ font-weight: 600;
+ font-size: 12px;
  z-index: 5;
  }
 
  .page-footer {
- padding: 12px;
+ padding: 10px;
  text-align: center;
- font-weight: bold;
- font-size: 14px;
+ font-weight: 600;
+ font-size: 13px;
  color: var(--text-primary);
  background: var(--surface-2);
+ border-top: 1px solid var(--border);
  }
 
  .selected-count {
- font-size: 18px;
+ font-size: 16px;
  color: var(--text-secondary);
- margin: 10px 0;
+ margin: 0 0 14px;
+ font-weight: 500;
  }
 
  .file-info {
  display: none;
- max-width: 500px;
- margin: 20px auto;
- padding: 15px 20px;
+ max-width: 540px;
+ margin: 16px auto;
+ padding: 14px 20px;
  background: var(--surface-2);
- border-radius: 14px;
- border: 2px solid #2563eb;
+ border-radius: 12px;
+ border: 1px solid var(--accent);
  text-align: center;
- color: var(--accent);
- font-weight: bold;
+ color: var(--text-primary);
+ font-weight: 600;
  }
 
  .progress-section {
@@ -198,19 +274,19 @@
  .progress-bar {
  width: 100%;
  max-width: 500px;
- height: 20px;
- background: #e2e8f0;
+ height: 14px;
+ background: var(--surface-3, rgba(139, 105, 20, 0.14));
  border-radius: 50px;
- margin: 20px auto;
+ margin: 16px auto;
  overflow: hidden;
  }
 
  .progress-fill {
  width: 0%;
  height: 100%;
- background: linear-gradient(90deg, #ef4444, #f59e0b);
+ background: linear-gradient(90deg, #8b6914, #d4a942);
  border-radius: 50px;
- transition: width 0.4s;
+ transition: width 0.25s;
  }
  </style>
 
@@ -231,13 +307,13 @@
  "@type": "ListItem",
  "position": 2,
  "name": "Tools",
- "item": "https://onlinepdfpro.com/tools.html"
+ "item": "https://onlinepdfpro.com/tools"
  },
  {
  "@type": "ListItem",
  "position": 3,
  "name": "Delete PDF Pages",
- "item": "https://onlinepdfpro.com/tools/delete-pdf-pages.html"
+ "item": "https://onlinepdfpro.com/tools/delete-pdf-pages"
  }
  ]
 }
@@ -260,8 +336,8 @@
 
  <header class="header">
 <div class="header-content">
- <a href="../index.html" class="logo">
- <img src="../logo.png" alt="" aria-hidden="true" class="logo-icon"
+ <a href="/" class="logo">
+ <img src="/logo.png" alt="" aria-hidden="true" class="logo-icon"
  style="width:28px; height:28px; border-radius:6px;">
  <span class="logo-text">OnlinePDFPro</span>
  </a>
@@ -298,29 +374,31 @@
  <div style="margin-top:20px; width:100%;">
 
  <div class="upload-zone glass-card fade-in" id="dropArea"
- style="animation-delay: 0.2s; margin-bottom: 40px; text-align: center; padding: 60px 20px;">
+ style="animation-delay: 0.2s; margin-bottom: 40px; text-align: center; padding: 60px 20px; cursor: pointer;">
  <p class="upload-text"
  style="font-size: 1.4rem; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">
  Drop your PDF here</p>
- <p style="color: var(--text-secondary); margin-bottom: 24px; font-size: 1.1rem;">Select pages you
- want to visually DELETE</p>
- <button class="btn btn-primary upload-btn" type="button">Choose PDF File</button>
+ <p style="color: var(--text-secondary); margin-bottom: 24px; font-size: 1.05rem;">Select pages you
+ want to remove from your document</p>
+ <button class="btn btn-primary upload-btn" type="button" id="choosePdfBtn">Choose PDF File</button>
  <div style="margin-top: 24px; font-size: 0.85rem; color: var(--text-muted); font-weight: 500;">
  Max file size: 100MB. Processing time varies with file size and complexity.
  </div>
- <input type="file" id="fileInput" accept=".pdf" hidden />
+ <input type="file" id="fileInput" accept=".pdf,application/pdf" hidden />
  </div>
 
+ <div class="status-banner" id="statusBanner" role="alert" aria-live="polite"></div>
  <div class="file-info" id="fileInfo"></div>
 
  <div class="top-controls" id="topControls">
  <p class="selected-count" id="selectedCount">Click on pages to select for deletion</p>
- <button onclick="selectAll()" style="background:#fee2e2; color:#ef4444;">Select All</button>
- <button onclick="deselectAll()" style="background:var(--surface-2); color:var(--accent);">Deselect
- All</button>
- <button onclick="deleteAndDownload()"
- style="background:linear-gradient(135deg,#ef4444,#dc2626); color:white; padding:16px 40px !important; font-size:18px !important; box-shadow:0 10px 30px rgba(239,68,68,0.3);">
- Delete Selected & Download</button>
+ <div class="top-controls-actions">
+ <button type="button" class="btn-select-all" onclick="selectAll()">Select All</button>
+ <button type="button" class="btn-deselect-all" onclick="deselectAll()">Deselect All</button>
+ <button type="button" class="btn-choose-another" onclick="resetTool()">Choose Another PDF</button>
+ <button type="button" id="deleteDownloadBtn" class="btn-delete-download" onclick="deleteAndDownload()">
+ Delete Selected &amp; Download</button>
+ </div>
  </div>
 
  <div class="progress-section" id="progressSection" data-nosnippet>
@@ -337,8 +415,8 @@
 
 </main>
 
- <script src="../js/app.js?v=96"></script>
-
+ <script src="/js/app.js?v=96"></script>
+ <script src="/js/organize-tools-core.js"></script>
  <script src="/js/vendor/pdfjs/pdf.min.js"></script>
  <script src="/js/vendor/pdflib/pdf-lib.min.js"></script>
  <script>pdfjsLib.GlobalWorkerOptions.workerSrc = '/js/vendor/pdfjs/pdf.worker.min.js';
@@ -348,48 +426,106 @@
  let selectedPages = new Set();
  let _originalFileName = '';
 
- document.getElementById('dropArea').onclick = () => document.getElementById('fileInput').click();
- document.getElementById('fileInput').onchange = e => loadPDF(e.target.files[0]);
+ const dropArea = document.getElementById('dropArea');
+ const fileInput = document.getElementById('fileInput');
+ const choosePdfBtn = document.getElementById('choosePdfBtn');
+ const statusBanner = document.getElementById('statusBanner');
 
- document.getElementById('dropArea').ondragover = e => { e.preventDefault(); };
- document.getElementById('dropArea').ondrop = e => {
+ function showStatus(message, type) {
+ statusBanner.textContent = message;
+ statusBanner.className = 'status-banner ' + (type || 'error');
+ }
+
+ function clearStatus() {
+ statusBanner.textContent = '';
+ statusBanner.className = 'status-banner';
+ }
+
+ choosePdfBtn.addEventListener('click', function (e) {
+ e.stopPropagation();
+ fileInput.click();
+ });
+
+ dropArea.addEventListener('click', function (e) {
+ if (e.target.id !== 'fileInput' && !e.target.closest('.upload-btn')) {
+ fileInput.click();
+ }
+ });
+
+ fileInput.addEventListener('change', function (e) {
+ const file = e.target.files[0];
+ e.target.value = '';
+ loadPDF(file);
+ });
+
+ dropArea.addEventListener('dragover', function (e) {
  e.preventDefault();
+ dropArea.classList.add('drag-over');
+ });
+ dropArea.addEventListener('dragleave', function () {
+ dropArea.classList.remove('drag-over');
+ });
+ dropArea.addEventListener('drop', function (e) {
+ e.preventDefault();
+ dropArea.classList.remove('drag-over');
  loadPDF(e.dataTransfer.files[0]);
- };
+ });
+
+ function resetTool() {
+ pdfBytes = null;
+ totalPages = 0;
+ selectedPages.clear();
+ _originalFileName = '';
+ fileInput.value = '';
+ clearStatus();
+ document.getElementById('fileInfo').style.display = 'none';
+ document.getElementById('topControls').style.display = 'none';
+ document.getElementById('progressSection').style.display = 'none';
+ document.getElementById('progressFill').style.width = '0%';
+ document.getElementById('pagesGrid').replaceChildren();
+ dropArea.style.display = '';
+ }
 
  async function loadPDF(file) {
  if (!file) return;
+ clearStatus();
+ let pdfJsDoc = null;
  try {
  _originalFileName = file.name;
  pdfBytes = await file.arrayBuffer();
+ document.getElementById('progressFill').style.width = '0%';
  document.getElementById('progressSection').style.display = 'block';
 
  // Pass a COPY to pdfjsLib — it detaches the ArrayBuffer, making it unusable for PDFLib later
- const pdfJsDoc = await pdfjsLib.getDocument({ isEvalSupported: false, data: pdfBytes.slice(0) }).promise;
+ pdfJsDoc = await pdfjsLib.getDocument({ isEvalSupported: false, data: pdfBytes.slice(0) }).promise;
  totalPages = pdfJsDoc.numPages;
 
  document.getElementById('fileInfo').style.display = 'block';
- document.getElementById('fileInfo').textContent = ' ' + file.name + ' — ' + totalPages + ' pages';
+ document.getElementById('fileInfo').textContent = file.name + ' — ' + totalPages + ' page' + (totalPages === 1 ? '' : 's');
 
  const grid = document.getElementById('pagesGrid');
- grid.innerHTML = '';
+ grid.replaceChildren();
  selectedPages.clear();
 
  for (let i = 1; i <= totalPages; i++) {
  const page = await pdfJsDoc.getPage(i);
- // Render at a small scale for thumbnails
- const scale = 1.5;
- const viewport = page.getViewport({ scale: scale });
+ const viewport = page.getViewport({ scale: 0.6 });
  const canvas = document.createElement('canvas');
- canvas.width = viewport.width;
- canvas.height = viewport.height;
- await page.render({ canvasContext: canvas.getContext('2d'), viewport: viewport }).promise;
+ canvas.width = Math.max(1, Math.round(viewport.width));
+ canvas.height = Math.max(1, Math.round(viewport.height));
+ const ctx = canvas.getContext('2d');
+ ctx.fillStyle = '#ffffff';
+ ctx.fillRect(0, 0, canvas.width, canvas.height);
+ await page.render({ canvasContext: ctx, viewport: viewport }).promise;
 
  const card = document.createElement('div');
  card.className = 'page-card';
  card.dataset.page = i;
+ card.setAttribute('role', 'button');
+ card.setAttribute('tabindex', '0');
+ card.setAttribute('aria-pressed', 'false');
+ card.setAttribute('aria-label', 'Toggle deletion for page ' + i);
 
- // Use DOM methods instead of innerHTML to preserve the canvas pixel data
  const label = document.createElement('div');
  label.className = 'page-label';
  label.textContent = 'Page ' + i;
@@ -402,42 +538,54 @@
  footer.textContent = 'Page ' + i;
  card.appendChild(footer);
 
- card.onclick = () => togglePage(card, i);
+ card.addEventListener('click', function () { togglePage(card, i); });
+ card.addEventListener('keydown', function (ev) {
+ if (ev.key === 'Enter' || ev.key === ' ') {
+ ev.preventDefault();
+ togglePage(card, i);
+ }
+ });
  grid.appendChild(card);
 
  document.getElementById('progressFill').style.width = Math.round((i / totalPages) * 100) + '%';
  }
 
- // Hide upload area and show controls
- document.getElementById('dropArea').style.display = 'none';
+ dropArea.style.display = 'none';
  document.getElementById('progressSection').style.display = 'none';
  document.getElementById('topControls').style.display = 'block';
-
- // Auto-scroll to page grid
+ updateCount();
  document.getElementById('topControls').scrollIntoView({ behavior: 'smooth', block: 'start' });
- await pdfJsDoc.destroy();
  } catch (error) {
- pdfBytes = null; selectedPages.clear();
- document.getElementById('fileInput').value = '';
+ pdfBytes = null;
+ selectedPages.clear();
+ fileInput.value = '';
  document.getElementById('pagesGrid').replaceChildren();
+ document.getElementById('fileInfo').style.display = 'none';
  document.getElementById('progressSection').style.display = 'none';
  document.getElementById('topControls').style.display = 'none';
- document.getElementById('dropArea').style.display = '';
- alert('Could not open this PDF. Use a valid, unencrypted PDF and try again.');
+ dropArea.style.display = '';
+ showStatus('Could not open this PDF. Use a valid, unencrypted PDF and try again.', 'error');
+ } finally {
+ if (pdfJsDoc) {
+ try { await pdfJsDoc.destroy(); } catch (_) {}
+ }
  }
  }
 
  function togglePage(card, pageNum) {
+ clearStatus();
  if (selectedPages.has(pageNum)) {
  selectedPages.delete(pageNum);
  card.classList.remove('selected');
+ card.setAttribute('aria-pressed', 'false');
  } else {
  if (selectedPages.size >= totalPages - 1) {
- alert('You must keep at least 1 page!');
+ showStatus('You must keep at least 1 page in the PDF.', 'error');
  return;
  }
  selectedPages.add(pageNum);
  card.classList.add('selected');
+ card.setAttribute('aria-pressed', 'true');
  }
  updateCount();
  }
@@ -450,26 +598,48 @@
  }
 
  function selectAll() {
+ clearStatus();
+ if (totalPages <= 1) {
+ showStatus('This PDF only has 1 page. At least 1 page must remain.', 'error');
+ return;
+ }
  const cards = document.querySelectorAll('.page-card');
  selectedPages.clear();
  cards.forEach((card, index) => {
  card.classList.remove('selected');
+ card.setAttribute('aria-pressed', 'false');
  if (index < cards.length - 1) {
  selectedPages.add(index + 1);
  card.classList.add('selected');
+ card.setAttribute('aria-pressed', 'true');
  }
  });
  updateCount();
  }
 
  function deselectAll() {
+ clearStatus();
  selectedPages.clear();
- document.querySelectorAll('.page-card').forEach(card => card.classList.remove('selected'));
+ document.querySelectorAll('.page-card').forEach(card => {
+ card.classList.remove('selected');
+ card.setAttribute('aria-pressed', 'false');
+ });
  updateCount();
  }
 
  async function deleteAndDownload() {
- if (selectedPages.size === 0) return alert('Select at least 1 page to delete!');
+ if (!pdfBytes) return;
+ if (selectedPages.size === 0) {
+ showStatus('Select at least 1 page to delete first.', 'error');
+ return;
+ }
+ clearStatus();
+ const btn = document.getElementById('deleteDownloadBtn');
+ const originalLabel = btn ? btn.textContent : '';
+ if (btn) {
+ btn.disabled = true;
+ btn.textContent = 'Building PDF...';
+ }
 
  try {
  const pdfDoc = await PDFLib.PDFDocument.load(pdfBytes);
@@ -485,17 +655,23 @@
  const copiedPages = await newDoc.copyPages(pdfDoc, pagesToKeep);
  copiedPages.forEach(page => newDoc.addPage(page));
 
- const newPdfBytes = await newDoc.save();
+ const newPdfBytes = await newDoc.save({ useObjectStreams: true });
  const blob = new Blob([newPdfBytes], { type: 'application/pdf' });
- OnlinePDFPro.Downloader.saveBlob(blob, _originalFileName || 'edited.pdf');
+ OnlinePDFProOrganize.saveBlobSafe(blob, _originalFileName || 'edited.pdf');
+ showStatus('Updated PDF downloaded (' + pagesToKeep.length + ' page' + (pagesToKeep.length === 1 ? '' : 's') + ' kept).', 'success');
  } catch (err) {
  console.error('Delete PDF error:', err);
- alert('Error: ' + err.message);
+ showStatus('Could not remove pages from this PDF: ' + (err.message || 'Unexpected error'), 'error');
+ } finally {
+ if (btn) {
+ btn.disabled = false;
+ btn.textContent = originalLabel;
+ }
  }
  }
  </script>
 
- <script defer src="../counter.js"></script>
+ <script defer src="/counter.js"></script>
 
  <script>
  if ('serviceWorker' in navigator) {
