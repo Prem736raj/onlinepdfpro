@@ -229,7 +229,9 @@ const FileUploader = {
         const input = document.createElement('input');
         input.type = 'file';
         input.className = 'file-input';
-        input.accept = config.accept;
+        if (config.accept && config.accept !== '*/*') {
+            input.accept = config.accept;
+        }
         input.multiple = config.multiple;
         input.setAttribute('aria-label', options.ariaLabel || 'Choose files to upload');
         input.style.cssText = 'position:absolute;width:0;height:0;opacity:0;pointer-events:none;';
@@ -330,20 +332,20 @@ const FileUploader = {
             return !file.type && type ? new File([file],file.name,{type,lastModified:file.lastModified}) : file;
         });
         if (files.length > config.maxFiles) {
-            alert(`Maximum ${config.maxFiles} files allowed`);
+            Toast.error(`Maximum ${config.maxFiles} files allowed.`);
             return;
         }
         const validFiles = files.filter(file => {
-            if (!file.size) { alert(`${file.name} is empty. Choose a file with content.`); return false; }
-            const accepted = String(config.accept || '*/*').toLowerCase().split(',').map(value => value.trim());
+            if (!file.size) { Toast.error(`${file.name} is empty. Choose a file with content.`); return false; }
+            const accepted = String(config.accept || '*/*').toLowerCase().split(',').map(value => value.trim()).filter(Boolean);
             const type = String(file.type || '').toLowerCase();
             const name = file.name.toLowerCase();
-            if (!accepted.some(value => value === '*/*' || (value.startsWith('.') ? name.endsWith(value) : value.endsWith('/*') ? type.startsWith(value.slice(0, -1)) : type === value))) {
-                alert(`${file.name} is not a supported file type. Choose ${config.accept}.`);
+            if (accepted.length > 0 && !accepted.some(value => value === '*/*' || value === '*' || (value.startsWith('.') ? name.endsWith(value) : value.endsWith('/*') ? type.startsWith(value.slice(0, -1)) : type === value))) {
+                Toast.error(`${file.name} is not a supported file type. Choose ${config.accept}.`);
                 return false;
             }
             if (file.size > config.maxSize) {
-                alert(`${file.name} is too large. Maximum size is ${this.formatSize(config.maxSize)}`);
+                Toast.error(`${file.name} is too large. Maximum size is ${this.formatSize(config.maxSize)}.`);
                 return false;
             }
             return true;
@@ -793,11 +795,26 @@ const LoadingSpinner = {
 };
 
 const Toast = {
-    show(m, d = 3000) {
-        let t = document.querySelector('.toast') || document.createElement('div');
-        t.className = 'toast'; t.textContent = m; document.body.appendChild(t);
+    _timer: null,
+    show(m, d = 3200, type = 'success') {
+        let t = document.querySelector('.toast');
+        if (!t) {
+            t = document.createElement('div');
+            document.body.appendChild(t);
+        }
+        t.className = 'toast' + (type === 'error' ? ' toast-error' : type === 'info' ? ' toast-info' : '');
+        t.setAttribute('role', type === 'error' ? 'alert' : 'status');
+        t.setAttribute('aria-live', type === 'error' ? 'assertive' : 'polite');
+        t.textContent = m;
+        if (this._timer) clearTimeout(this._timer);
         requestAnimationFrame(() => t.classList.add('show'));
-        setTimeout(() => t.classList.remove('show'), d);
+        this._timer = setTimeout(() => t.classList.remove('show'), d);
+    },
+    error(m, d = 4500) {
+        this.show(m, d, 'error');
+    },
+    info(m, d = 3200) {
+        this.show(m, d, 'info');
     }
 };
 

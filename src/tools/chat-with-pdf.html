@@ -12,7 +12,7 @@
  <link rel="preconnect" href="https://unpkg.com">
  <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
 
-<meta name="description" content="Upload a PDF and chat with AI to ask questions, get summaries, and extract information. 100% free, no signup.">
+<meta name="description" content="Upload a PDF and chat with AI to ask questions, get summaries, and extract information.">
 <meta name="author" content="OnlinePDFPro">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://onlinepdfpro.com/tools/chat-with-pdf">
@@ -169,10 +169,10 @@
   fileInput.addEventListener('change', e => { if(e.target.files.length) handleFile(e.target.files[0]); });
 
   async function handleFile(file) {
-    if(file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name)) { alert("Please upload a PDF file."); return; }
-    if(!file.size || file.size > 50 * 1024 * 1024) { alert("Please choose a non-empty PDF up to 50 MB."); return; }
+    if(file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name)) { OnlinePDFPro.Toast.error("Please upload a PDF file."); return; }
+    if(!file.size || file.size > 50 * 1024 * 1024) { OnlinePDFPro.Toast.error("Please choose a non-empty PDF up to 50 MB."); return; }
     const signature = new TextDecoder().decode(new Uint8Array(await file.slice(0, 5).arrayBuffer()));
-    if(signature !== '%PDF-') { alert("This file does not contain a valid PDF header."); return; }
+    if(signature !== '%PDF-') { OnlinePDFPro.Toast.error("This file does not contain a valid PDF header."); return; }
     uploadZone.style.display = 'none';
     loadingState.style.display = 'block';
     chatTitle.textContent = file.name.replace('.pdf','');

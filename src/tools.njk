@@ -1,6 +1,6 @@
 ---
 title: "Free Online PDF Tools"
-description: "46 Free Tools for PDF, image, conversion, OCR and productivity workflows. Processing details are shown on each tool; no registration is required for local tools."
+description: "44 Online Tools for PDF, image, conversion, OCR, and document workflows."
 permalink: /tools.html
 bodyClass: tp-body
 ---
@@ -63,7 +63,7 @@ body.tp-body .header .nav-link:hover { color: var(--tp-text) !important; }
 <!-- ═══════ HERO ═══════ -->
 <section class="tp-hero">
     <h1 class="tp-hero-heading">All Your PDF Tools <em>in One Place</em></h1>
-    <p class="tp-hero-subtitle">Merge, compress, convert, sign, and edit documents in your browser. Standard tools run 100% locally; conversion gateways and AI features clearly disclose their processing boundaries.</p>
+    <p class="tp-hero-subtitle">Merge, compress, convert, sign, and edit your documents.</p>
     <div class="tp-search-wrap">
         <div class="tp-search-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
         <input type="text" id="toolSearch" placeholder="Search tools..." autocomplete="off"/>
@@ -187,10 +187,11 @@ body.tp-body .header .nav-link:hover { color: var(--tp-text) !important; }
         var isPDF = file.type === 'application/pdf' || name.endsWith('.pdf');
         var isImage = file.type.indexOf('image/') === 0;
         var isWord = /\.(?:docx?|odt|rtf)$/.test(name);
-        if (isWord) return registryTools.filter(function(t) { return t.name === 'Word to PDF' || t.name === 'PDF to Word'; }).slice(0, 4);
-        if (isImage) return registryTools.filter(function(t) { return t.category === 'Image and PDF'; }).slice(0, 6);
-        if (isPDF) return registryTools.filter(function(t) { return /PDF|Document Converters/.test(t.category) || /PDF/.test(t.name); }).slice(0, 6);
-        return registryTools.filter(function(t) { return /PDF/.test(t.category) || /PDF/.test(t.name); }).slice(0, 6);
+        var isCompress = function(t) { return t.href === '/tools/compress-pdf'; };
+        if (isWord) return registryTools.filter(function(t) { return isCompress(t) || t.name === 'Word to PDF' || t.name === 'PDF to Word'; }).slice(0, 4);
+        if (isImage) return registryTools.filter(function(t) { return isCompress(t) || t.category === 'Image and PDF'; }).slice(0, 6);
+        if (isPDF) return registryTools.filter(function(t) { return /PDF|Document Converters/.test(t.category) || /PDF/.test(t.name) || isCompress(t); }).slice(0, 6);
+        return registryTools.filter(function(t) { return isCompress(t) || /PDF/.test(t.category) || /PDF/.test(t.name); }).slice(0, 6);
     }
     document.addEventListener('dragenter', function(e) { e.preventDefault(); dragCounter++; overlay.style.opacity='1'; overlay.style.visibility='visible'; overlay.style.pointerEvents='auto'; });
     document.addEventListener('dragleave', function(e) { e.preventDefault(); dragCounter--; if(dragCounter<=0){dragCounter=0; overlay.style.opacity='0'; overlay.style.visibility='hidden'; overlay.style.pointerEvents='none';} });

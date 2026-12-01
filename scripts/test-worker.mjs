@@ -50,10 +50,7 @@ const env = {
     CONVERSION_SIGNING_SECRET: 'test-only-ticket-signing-secret',
     MODAL_API_TOKEN: 'test-only-modal-token',
     PDF_TO_WORD_URL: 'https://conversion.example/pdf-to-word',
-    WORD_TO_PDF_URL: 'https://conversion.example/word-to-pdf',
-    RAZORPAY_KEY_ID: 'test-only-key-id', RAZORPAY_KEY_SECRET: 'test-only-key-secret',
-    SUPABASE_URL: 'https://database.example', SUPABASE_SERVICE_ROLE_KEY: 'test-only-service-key',
-    PRODUCTS_BUCKET: { async get() { throw new Error('Unexpected object download'); } }
+    WORD_TO_PDF_URL: 'https://conversion.example/word-to-pdf'
 };
 const request = (route, options = {}, bindings = env) => worker.fetch(new Request(`https://worker.example${route}`, {
     ...options, headers: { Origin: 'https://onlinepdfpro.com', 'cf-connecting-ip': '192.0.2.1', ...options.headers }

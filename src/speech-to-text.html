@@ -9,7 +9,7 @@
 <!-- ===== MUST HAVE SEO META TAGS ===== -->
 <!-- Primary Meta Tags -->
 <title>Speech to Text (Voice to PDF) - Free Online Converter</title>
-<meta name="description" content="Convert English or Hindi speech to text and download a Unicode PDF, Word, or TXT transcript in your browser.">
+<meta name="description" content="Convert English or Hindi speech to text and download a Unicode PDF, Word, or TXT transcript.">
 <meta name="author" content="OnlinePDFPro">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
 <link rel="canonical" href="https://onlinepdfpro.com/speech-to-text">
@@ -18,7 +18,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://onlinepdfpro.com/speech-to-text">
 <meta property="og:title" content="Voice to PDF Free — English and Hindi Speech Transcripts | OnlinePDFPro">
-<meta property="og:description" content="Convert English or Hindi speech to a Unicode PDF transcript in your browser.">
+<meta property="og:description" content="Convert English or Hindi speech to a Unicode PDF transcript.">
 <meta property="og:image" content="https://onlinepdfpro.com/og-image.jpg">
 <meta property="og:site_name" content="OnlinePDFPro">
 <meta property="og:locale" content="en_US">
@@ -27,7 +27,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:url" content="https://onlinepdfpro.com/speech-to-text">
 <meta name="twitter:title" content="Voice to PDF Free — English and Hindi Speech Transcripts | OnlinePDFPro">
-<meta name="twitter:description" content="Convert English or Hindi speech to a Unicode PDF transcript in your browser.">
+<meta name="twitter:description" content="Convert English or Hindi speech to a Unicode PDF transcript.">
 <meta name="twitter:image" content="https://onlinepdfpro.com/og-image.jpg">
 
 <!-- Favicons -->
@@ -234,12 +234,12 @@
  /* LIVE TEXT */
  .live-text {
  margin: 20px 0;
- padding: 5px 15px;
- background: #fef3c7;
+ padding: 10px 15px;
+ background: rgba(245, 158, 11, 0.14);
  border-radius: 12px;
- border: 2px solid #fde68a;
+ border: 1px solid rgba(245, 158, 11, 0.4);
  font-size: 16px;
- color: #92400e;
+ color: var(--text-primary);
  display: none;
  min-height: 40px;
  line-height: 1.6;
@@ -247,6 +247,53 @@
 
  .live-text.active {
  display: block;
+ }
+
+ .stt-status {
+ display: none;
+ margin: 16px 0;
+ padding: 12px 16px;
+ border-radius: 12px;
+ font-size: 14px;
+ font-weight: 600;
+ text-align: center;
+ border: 1px solid var(--border);
+ background: var(--surface-2);
+ color: var(--text-primary);
+ }
+
+ .stt-status.show {
+ display: block;
+ }
+
+ .stt-status.success {
+ background: rgba(16, 185, 129, 0.14);
+ border-color: rgba(16, 185, 129, 0.4);
+ color: #10b981;
+ }
+
+ .stt-status.error {
+ background: rgba(239, 68, 68, 0.14);
+ border-color: rgba(239, 68, 68, 0.4);
+ color: #ef4444;
+ }
+
+ .punctuation-toggle {
+ display: inline-flex;
+ align-items: center;
+ gap: 8px;
+ margin-top: 12px;
+ font-size: 14px;
+ font-weight: 500;
+ color: var(--text-secondary);
+ cursor: pointer;
+ }
+
+ .punctuation-toggle input {
+ width: 16px;
+ height: 16px;
+ accent-color: var(--accent);
+ cursor: pointer;
  }
 
  /* TEXT AREA */
@@ -398,19 +445,20 @@
  }
 
  .btn-clear {
- background: linear-gradient(135deg, #64748b, #475569);
- color: white;
+ background: #6e520e;
+ color: #ffffff;
  }
 
 /* NOT SUPPORTED */
  .not-supported {
  display: none;
  text-align: center;
- padding: 40px;
- background: #fef2f2;
+ padding: 28px;
+ background: rgba(239, 68, 68, 0.1);
  border-radius: 16px;
- border: 2px solid #ef4444;
- margin: 30px 0;
+ border: 1px solid rgba(239, 68, 68, 0.45);
+ color: var(--text-primary);
+ margin: 24px 0;
  }
 
  .not-supported h2 {
@@ -443,10 +491,6 @@
  }
  }
  </style>
-
- <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
- <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
- <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 
  <link rel="stylesheet" href="css/tools-v2.css">
 
@@ -511,19 +555,32 @@
 
  <!-- Language Selection -->
  <div class="lang-section">
- <label for="langSelect"> Language:</label>
+ <label for="langSelect">Language:</label>
  <select id="langSelect">
  <option value="en-US">English (US)</option>
  <option value="en-GB">English (UK)</option>
  <option value="en-IN">English (India)</option>
  <option value="hi-IN">Hindi (हिन्दी)</option>
  </select>
+ <div>
+ <label class="punctuation-toggle" for="autoPunctuation">
+ <input type="checkbox" id="autoPunctuation">
+ <span>Auto-convert spoken punctuation ("period", "comma", "new line")</span>
+ </label>
+ </div>
  <p style="font-size:.82rem; color:var(--text-secondary); margin:8px 0 0;">PDF export embeds a Unicode Noto Sans font for English and Devanagari (Hindi). Other scripts are not advertised until a matching font is bundled.</p>
  </div>
 
  <!-- Mic Button -->
  <div class="mic-section">
- <button class="mic-btn" id="micBtn" onclick="toggleRecording()"></button>
+ <button type="button" class="mic-btn" id="micBtn" aria-label="Start voice recording" title="Start voice recording" onclick="toggleRecording()">
+ <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+ <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+ <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+ <line x1="12" y1="19" x2="12" y2="23"></line>
+ <line x1="8" y1="23" x2="16" y2="23"></line>
+ </svg>
+ </button>
  <div class="mic-status" id="micStatus">Click the mic to start speaking</div>
  <div class="wave-container" id="waveContainer">
  <div class="wave-bar"></div>
@@ -607,13 +664,15 @@
  </div>
  </div>
 
+ <div id="sttStatus" class="stt-status" role="status" aria-live="polite"></div>
+
  <!-- Action Buttons -->
  <div class="action-buttons">
- <button onclick="downloadPDF()" class="action-btn btn-pdf"> Download PDF</button>
- <button onclick="downloadWord()" class="action-btn btn-word"> Download Word</button>
- <button onclick="downloadTxt()" class="action-btn btn-txt"> Download TXT</button>
- <button onclick="copyText()" class="action-btn btn-copy"> Copy Text</button>
- <button onclick="clearText()" class="action-btn btn-clear"> Clear All</button>
+ <button type="button" onclick="downloadPDF()" class="action-btn btn-pdf">Download PDF</button>
+ <button type="button" onclick="downloadWord()" class="action-btn btn-word">Download DOCX</button>
+ <button type="button" onclick="downloadTxt()" class="action-btn btn-txt">Download TXT</button>
+ <button type="button" onclick="copyText()" class="action-btn btn-copy">Copy Text</button>
+ <button type="button" id="clearBtn" onclick="clearText()" class="action-btn btn-clear">Clear All</button>
  </div>
 
  <!-- Tips -->
@@ -633,7 +692,7 @@
  <script src="/js/vendor/pdflib/pdf-lib.min.js"></script>
  <script src="/js/vendor/fontkit/regenerator-runtime.js"></script>
  <script src="/js/vendor/fontkit/fontkit.umd.min.js"></script>
- <script defer src="/js/vendor/download/download.min.js"></script>
+ <script src="/js/vendor/jszip/jszip.min.js"></script>
 
  <script>
  let recognition = null;
@@ -641,8 +700,40 @@
  let fullTranscript = '';
  let startTime = null;
  let timerInterval = null;
+ let statusTimeout = null;
+ let clearConfirmPending = false;
+ let clearConfirmTimer = null;
  const UNICODE_FONT_URL = '/fonts/NotoSansDevanagari-Regular.ttf';
  let unicodeFontBytesPromise = null;
+
+ const MIC_ICON_SVG = '<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>';
+ const STOP_ICON_SVG = '<svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"></rect></svg>';
+
+ function showStatus(message, type) {
+ const el = document.getElementById('sttStatus');
+ if (!el) return;
+ clearTimeout(statusTimeout);
+ el.textContent = message;
+ el.className = 'stt-status show' + (type ? ' ' + type : '');
+ statusTimeout = setTimeout(() => {
+ el.className = 'stt-status';
+ }, 4500);
+ }
+
+ function saveGeneratedBlob(blob, filename, originalFiles) {
+ if (window.OnlinePDFPro && OnlinePDFPro.Downloader && typeof OnlinePDFPro.Downloader.saveBlob === 'function') {
+ OnlinePDFPro.Downloader.saveBlob(blob, filename, originalFiles);
+ return;
+ }
+ const url = URL.createObjectURL(blob);
+ const a = document.createElement('a');
+ a.href = url;
+ a.download = filename;
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
+ setTimeout(() => URL.revokeObjectURL(url), 1000);
+ }
 
  async function loadUnicodeFontBytes() {
  if (!unicodeFontBytesPromise) {
@@ -680,13 +771,16 @@
  }
 
  if (finalTranscript) {
- // Process commands
  let processed = finalTranscript;
- processed = processed.replace(/\b(?:new line|next line|enter)\b/gi, '\n');
- processed = processed.replace(/\b(?:period|full stop)\b/gi, '.');
- processed = processed.replace(/\bcomma\b/gi, ',');
- processed = processed.replace(/\bquestion mark\b/gi, '?');
- processed = processed.replace(/\b(?:exclamation mark|exclamation point)\b/gi, '!');
+ const autoPunct = document.getElementById('autoPunctuation');
+ if (autoPunct && autoPunct.checked) {
+ processed = processed
+ .replace(/\s*\b(?:new line|next line)\b\s*/gi, '\n')
+ .replace(/\s*\b(?:period|full stop)\b/gi, '.')
+ .replace(/\s*\bcomma\b/gi, ',')
+ .replace(/\s*\bquestion mark\b/gi, '?')
+ .replace(/\s*\b(?:exclamation mark|exclamation point)\b/gi, '!');
+ }
 
  fullTranscript += processed;
  document.getElementById('textArea').value = fullTranscript;
@@ -694,7 +788,7 @@
 
  // Show live text
  if (interimTranscript) {
- document.getElementById('liveText').textContent = ' ' + interimTranscript;
+ document.getElementById('liveText').textContent = interimTranscript;
  document.getElementById('liveText').classList.add('active');
  } else {
  document.getElementById('liveText').classList.remove('active');
@@ -705,13 +799,13 @@
 
  recognition.onerror = function (event) {
  if (event.error === 'no-speech') {
- // Restart silently
  if (isRecording) {
  try { recognition.start(); } catch (e) { }
  }
  } else if (event.error === 'not-allowed') {
- alert('Microphone access denied. Please allow microphone access in your browser settings.');
  stopRecording();
+ document.getElementById('micStatus').textContent = 'Microphone access denied. Allow microphone access in browser settings.';
+ showStatus('Microphone access denied. Please allow microphone permission in your browser settings.', 'error');
  } else if (event.error !== 'aborted') {
  stopRecording();
  document.getElementById('micStatus').textContent = 'Speech recognition failed (' + event.error + '). Check your browser and connection, then try again.';
@@ -719,7 +813,6 @@
  };
 
  recognition.onend = function () {
- // Auto restart if still recording
  if (isRecording) {
  try { recognition.start(); } catch (e) { }
  }
@@ -728,7 +821,7 @@
 
  function toggleRecording() {
  if (!SpeechRecognition) {
- alert('Speech recognition is not supported in this browser. Please use Chrome or Edge.');
+ showStatus('Speech recognition is not supported in this browser. Use Chrome or Edge, or type/paste text below.', 'error');
  return;
  }
 
@@ -745,16 +838,23 @@
 
  try {
  recognition.start();
- } catch (e) { isRecording = false; document.getElementById('micStatus').textContent = 'Could not start speech recognition. Try again.'; return; }
+ } catch (e) {
+ isRecording = false;
+ document.getElementById('micStatus').textContent = 'Could not start speech recognition. Try again.';
+ return;
+ }
 
- document.getElementById('micBtn').classList.add('recording');
- document.getElementById('micBtn').textContent = '⏹️';
+ const micBtn = document.getElementById('micBtn');
+ micBtn.classList.add('recording');
+ micBtn.innerHTML = STOP_ICON_SVG;
+ micBtn.setAttribute('aria-label', 'Stop voice recording');
+ micBtn.setAttribute('title', 'Stop voice recording');
  document.getElementById('micStatus').textContent = 'Listening... Speak now!';
  document.getElementById('micStatus').classList.add('active');
  document.getElementById('waveContainer').classList.add('active');
 
- // Start timer
  startTime = Date.now();
+ clearInterval(timerInterval);
  timerInterval = setInterval(updateTimer, 1000);
  }
 
@@ -762,11 +862,14 @@
  isRecording = false;
 
  try {
- recognition.stop();
+ if (recognition) recognition.stop();
  } catch (e) { }
 
- document.getElementById('micBtn').classList.remove('recording');
- document.getElementById('micBtn').textContent = '';
+ const micBtn = document.getElementById('micBtn');
+ micBtn.classList.remove('recording');
+ micBtn.innerHTML = MIC_ICON_SVG;
+ micBtn.setAttribute('aria-label', 'Start voice recording');
+ micBtn.setAttribute('title', 'Start voice recording');
  document.getElementById('micStatus').textContent = 'Recording stopped. Click mic to continue.';
  document.getElementById('micStatus').classList.remove('active');
  document.getElementById('waveContainer').classList.remove('active');
@@ -785,9 +888,9 @@
 
  function updateStats() {
  const text = document.getElementById('textArea').value;
- const words = text.split(/\s+/).filter(w => w.length > 0).length;
+ const words = text.trim() === '' ? 0 : text.trim().split(/\s+/).length;
  const chars = text.length;
- const lines = text.split('\n').length;
+ const lines = text.trim() === '' ? 0 : text.split('\n').length;
 
  document.getElementById('wordCount').textContent = 'Words: ' + words;
  document.getElementById('charCount').textContent = 'Characters: ' + chars;
@@ -800,15 +903,81 @@
  updateStats();
  });
 
+ // Sanitize characters unsupported by the bundled Unicode font so pdf-lib never crashes
+ function sanitizeLineForFont(input, fontObj) {
+ const normalized = String(input || '').replace(/\r/g, '').replace(/\t/g, '    ');
+ try {
+ fontObj.widthOfTextAtSize(normalized, 12);
+ return normalized;
+ } catch (e) {
+ let out = '';
+ for (const ch of normalized) {
+ try {
+ fontObj.widthOfTextAtSize(ch, 12);
+ out += ch;
+ } catch (err) {
+ out += ' ';
+ }
+ }
+ return out;
+ }
+ }
+
+ // Wrap text cleanly, including splitting very long unbroken tokens
+ function wrapTextForPdf(text, fontObj, fontSize, maxWidth) {
+ const safeText = sanitizeLineForFont(text, fontObj);
+ const words = safeText.split(' ');
+ const lines = [];
+ let currentLine = '';
+
+ function pushLongToken(token) {
+ let chunk = '';
+ for (const ch of token) {
+ const test = chunk + ch;
+ if (fontObj.widthOfTextAtSize(test, fontSize) > maxWidth && chunk) {
+ lines.push(chunk);
+ chunk = ch;
+ } else {
+ chunk = test;
+ }
+ }
+ return chunk;
+ }
+
+ for (const word of words) {
+ const testLine = currentLine ? currentLine + ' ' + word : word;
+ if (fontObj.widthOfTextAtSize(testLine, fontSize) <= maxWidth) {
+ currentLine = testLine;
+ } else {
+ if (currentLine) {
+ lines.push(currentLine);
+ currentLine = '';
+ }
+ if (fontObj.widthOfTextAtSize(word, fontSize) > maxWidth) {
+ currentLine = pushLongToken(word);
+ } else {
+ currentLine = word;
+ }
+ }
+ }
+ if (currentLine) lines.push(currentLine);
+ return lines;
+ }
+
  // Download as PDF
  async function downloadPDF() {
  const text = document.getElementById('textArea').value;
- if (!text.trim()) return alert('No text to convert! Speak or type something first.');
+ if (!text.trim()) {
+ showStatus('Enter or dictate some text before exporting to PDF.', 'error');
+ return;
+ }
 
- const title = document.getElementById('docTitle').value || 'My Document';
- const fontSize = parseInt(document.getElementById('pdfFontSize').value);
+ try {
+ showStatus('Generating Unicode PDF...', '');
+ const title = document.getElementById('docTitle').value.trim() || 'My Document';
+ const fontSize = parseInt(document.getElementById('pdfFontSize').value, 10) || 12;
  const pageSize = document.getElementById('pdfPageSize').value;
- const lineSpacing = parseFloat(document.getElementById('lineSpacing').value);
+ const lineSpacing = parseFloat(document.getElementById('lineSpacing').value) || 1.5;
  const includeOption = document.getElementById('includeOptions').value;
 
  const pdfDoc = await PDFLib.PDFDocument.create();
@@ -825,7 +994,7 @@
  legal: [612, 1008]
  };
 
- const [pageWidth, pageHeight] = pageSizes[pageSize];
+ const [pageWidth, pageHeight] = pageSizes[pageSize] || pageSizes.a4;
  const margin = 50;
  const maxWidth = pageWidth - margin * 2;
  const lineHeight = fontSize * lineSpacing;
@@ -835,29 +1004,33 @@
 
  // Add title and date
  if (includeOption === 'title-date' || includeOption === 'title') {
- page.drawText(title, {
+ const titleSize = fontSize + 8;
+ const titleLines = wrapTextForPdf(title, fontObj, titleSize, maxWidth);
+ for (const tLine of titleLines) {
+ page.drawText(tLine, {
  x: margin,
  y: y,
- size: fontSize + 8,
+ size: titleSize,
  font: fontObj,
  color: PDFLib.rgb(0.15, 0.39, 0.92)
  });
- y -= (fontSize + 8) * 1.5;
+ y -= titleSize * 1.35;
+ }
+ y -= 4;
  }
 
  if (includeOption === 'title-date' || includeOption === 'date') {
- const dateStr = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+ const dateStr = sanitizeLineForFont(new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }), fontObj);
  page.drawText(dateStr, {
  x: margin,
  y: y,
- size: fontSize - 2,
+ size: Math.max(9, fontSize - 2),
  font: fontObj,
  color: PDFLib.rgb(0.5, 0.5, 0.5)
  });
- y -= (fontSize - 2) * 2;
+ y -= Math.max(9, fontSize - 2) * 2;
  }
 
- // Draw horizontal line after header
  if (includeOption !== 'none') {
  page.drawLine({
  start: { x: margin, y: y },
@@ -868,9 +1041,7 @@
  y -= 20;
  }
 
- // Write text content
  const paragraphs = text.split('\n');
-
  for (const paragraph of paragraphs) {
  if (paragraph.trim().length === 0) {
  y -= lineHeight;
@@ -881,40 +1052,13 @@
  continue;
  }
 
- const words = paragraph.split(' ');
- let currentLine = '';
-
- for (const word of words) {
- const testLine = currentLine ? currentLine + ' ' + word : word;
- const testWidth = fontObj.widthOfTextAtSize(testLine, fontSize);
-
- if (testWidth > maxWidth && currentLine) {
- // Draw current line
+ const wrappedLines = wrapTextForPdf(paragraph, fontObj, fontSize, maxWidth);
+ for (const line of wrappedLines) {
  if (y < margin + lineHeight) {
  page = pdfDoc.addPage([pageWidth, pageHeight]);
  y = pageHeight - margin;
  }
- page.drawText(currentLine, {
- x: margin,
- y: y,
- size: fontSize,
- font: fontObj,
- color: PDFLib.rgb(0.2, 0.2, 0.2)
- });
- y -= lineHeight;
- currentLine = word;
- } else {
- currentLine = testLine;
- }
- }
-
- // Draw remaining text
- if (currentLine) {
- if (y < margin + lineHeight) {
- page = pdfDoc.addPage([pageWidth, pageHeight]);
- y = pageHeight - margin;
- }
- page.drawText(currentLine, {
+ page.drawText(line, {
  x: margin,
  y: y,
  size: fontSize,
@@ -925,11 +1069,11 @@
  }
  }
 
- // Add page numbers
+ // Add page numbers and footer
  const totalPageCount = pdfDoc.getPageCount();
  for (let i = 0; i < totalPageCount; i++) {
  const p = pdfDoc.getPage(i);
- const { width, height } = p.getSize();
+ const { width } = p.getSize();
  const pageNumText = 'Page ' + (i + 1) + ' of ' + totalPageCount;
  const pageNumWidth = fontObj.widthOfTextAtSize(pageNumText, 10);
  p.drawText(pageNumText, {
@@ -939,12 +1083,7 @@
  font: fontObj,
  color: PDFLib.rgb(0.6, 0.6, 0.6)
  });
- }
 
- // Add footer
- for (let i = 0; i < totalPageCount; i++) {
- const p = pdfDoc.getPage(i);
- const { width } = p.getSize();
  const footer = 'Created with OnlinePDFPro.com';
  const footerWidth = fontObj.widthOfTextAtSize(footer, 8);
  p.drawText(footer, {
@@ -957,8 +1096,8 @@
  }
 
  const pdfBytesOut = await pdfDoc.save();
- incrementCounter('voiceToPDF');
-incrementTodayCount();
+ if (typeof incrementCounter === 'function') incrementCounter('voiceToPDF');
+ if (typeof incrementTodayCount === 'function') incrementTodayCount();
  const pdfBlob = new Blob([pdfBytesOut], { type: 'application/pdf' });
  const transcriptSnippet = text.trim().substring(0, 50) + '...';
  const originalFiles = [{
@@ -966,81 +1105,166 @@ incrementTodayCount();
  size: text.length,
  type: 'text/plain'
  }];
- OnlinePDFPro.Downloader.saveBlob(pdfBlob, title.replace(/\s+/g, '-') + '.pdf', originalFiles);
+ const safeFile = title.replace(/[^a-zA-Z0-9._-]+/g, '-').replace(/^-|-$/g, '') || 'transcript';
+ saveGeneratedBlob(pdfBlob, safeFile + '.pdf', originalFiles);
+ showStatus('PDF downloaded successfully.', 'success');
+ } catch (err) {
+ console.error('PDF export error:', err);
+ showStatus('Could not generate PDF: ' + (err && err.message ? err.message : 'Unexpected error.'), 'error');
+ }
  }
 
- // Download as Word
+ // Download as genuine OpenXML Word (.docx)
  async function downloadWord() {
  const text = document.getElementById('textArea').value;
- if (!text.trim()) return alert('No text to convert!');
+ if (!text.trim()) {
+ showStatus('Enter or dictate some text before exporting to Word.', 'error');
+ return;
+ }
 
- const title = document.getElementById('docTitle').value || 'My Document';
- const escapeHtml = (value) => String(value)
+ try {
+ if (typeof JSZip === 'undefined') {
+ throw new Error('DOCX packaging library failed to load.');
+ }
+ const title = document.getElementById('docTitle').value.trim() || 'My Document';
+ const escapeXml = (value) => String(value)
+ .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
  .replace(/&/g, '&amp;')
  .replace(/</g, '&lt;')
  .replace(/>/g, '&gt;')
  .replace(/"/g, '&quot;')
- .replace(/'/g, '&#39;');
+ .replace(/'/g, '&apos;');
 
- const safeTitle = escapeHtml(title);
- const body = text
- .split('\n')
- .map((line) => '<p>' + escapeHtml(line) + '</p>')
- .join('');
+ const dateStr = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+ const paragraphXml = text.split('\n').map((line) => (
+ '<w:p><w:r><w:t xml:space="preserve">' + escapeXml(line) + '</w:t></w:r></w:p>'
+ )).join('');
 
- const html = '<html><head><meta charset="UTF-8"><title>' + safeTitle + '</title>' +
- '<style>body{font-family:Arial,sans-serif;margin:40px;line-height:1.8;color:#333;}h1{color:#1a1a2e;border-bottom:2px solid #e2e8f0;padding-bottom:10px;}p{margin:8px 0;}</style>' +
- '</head><body>' +
- '<h1>' + safeTitle + '</h1>' +
- '<p style="color:gray;">' + new Date().toLocaleDateString() + '</p><hr>' +
- body +
- '</' + 'body></' + 'html>';
+ const documentXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+ '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+ '<w:body>' +
+ '<w:p><w:r><w:rPr><w:b/><w:sz w:val="36"/><w:color w:val="1A1A2E"/></w:rPr><w:t xml:space="preserve">' + escapeXml(title) + '</w:t></w:r></w:p>' +
+ '<w:p><w:r><w:rPr><w:sz w:val="20"/><w:color w:val="64748B"/></w:rPr><w:t xml:space="preserve">' + escapeXml(dateStr) + '</w:t></w:r></w:p>' +
+ '<w:p/>' +
+ paragraphXml +
+ '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/></w:sectPr>' +
+ '</w:body></w:document>';
 
- const blob = new Blob([html], { type: 'application/msword' });
+ const contentTypesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+ '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+ '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+ '<Default Extension="xml" ContentType="application/xml"/>' +
+ '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+ '</Types>';
+
+ const relsXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+ '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+ '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>' +
+ '</Relationships>';
+
+ const docRelsXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+ '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>';
+
+ const zip = new JSZip();
+ zip.file('[Content_Types].xml', contentTypesXml);
+ zip.folder('_rels').file('.rels', relsXml);
+ zip.folder('word').file('document.xml', documentXml);
+ zip.folder('word').folder('_rels').file('document.xml.rels', docRelsXml);
+
+ const blob = await zip.generateAsync({
+ type: 'blob',
+ mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+ });
+
  const transcriptSnippet = text.trim().substring(0, 50) + '...';
  const originalFiles = [{
  name: 'Voice: ' + (transcriptSnippet || 'Recorded Content'),
  size: text.length,
  type: 'text/plain'
  }];
- OnlinePDFPro.Downloader.saveBlob(blob, title.replace(/\s+/g, '-') + '.doc', originalFiles);
+ const safeFile = title.replace(/[^a-zA-Z0-9._-]+/g, '-').replace(/^-|-$/g, '') || 'transcript';
+ saveGeneratedBlob(blob, safeFile + '.docx', originalFiles);
+ showStatus('Word document (.docx) downloaded successfully.', 'success');
+ } catch (err) {
+ console.error('DOCX export error:', err);
+ showStatus('Could not create Word document: ' + (err && err.message ? err.message : 'Unexpected error.'), 'error');
+ }
  }
 
  // Download as TXT
  function downloadTxt() {
  const text = document.getElementById('textArea').value;
- if (!text.trim()) return alert('No text to convert!');
+ if (!text.trim()) {
+ showStatus('Enter or dictate some text before exporting to TXT.', 'error');
+ return;
+ }
 
- const title = document.getElementById('docTitle').value || 'My Document';
- const blob = new Blob([text], { type: 'text/plain' });
+ const title = document.getElementById('docTitle').value.trim() || 'My Document';
+ const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
  const transcriptSnippet = text.trim().substring(0, 50) + '...';
  const originalFiles = [{
  name: 'Voice: ' + (transcriptSnippet || 'Recorded Content'),
  size: text.length,
  type: 'text/plain'
  }];
- OnlinePDFPro.Downloader.saveBlob(blob, title.replace(/\s+/g, '-') + '.txt', originalFiles);
+ const safeFile = title.replace(/[^a-zA-Z0-9._-]+/g, '-').replace(/^-|-$/g, '') || 'transcript';
+ saveGeneratedBlob(blob, safeFile + '.txt', originalFiles);
+ showStatus('TXT file downloaded.', 'success');
  }
 
  // Copy text
- function copyText() {
+ async function copyText() {
  const text = document.getElementById('textArea').value;
- if (!text.trim()) return alert('No text to copy!');
- navigator.clipboard.writeText(text);
- alert('Text copied to clipboard!');
+ if (!text.trim()) {
+ showStatus('No text to copy yet.', 'error');
+ return;
+ }
+ try {
+ if (navigator.clipboard && navigator.clipboard.writeText) {
+ await navigator.clipboard.writeText(text);
+ } else {
+ const ta = document.getElementById('textArea');
+ ta.select();
+ document.execCommand('copy');
+ }
+ showStatus('Text copied to clipboard.', 'success');
+ } catch (err) {
+ showStatus('Clipboard permission blocked. Select the text and press Ctrl+C.', 'error');
+ }
  }
 
- // Clear all
+ // Clear all with non-blocking 2-click confirm
  function clearText() {
- if (confirm('Are you sure you want to clear everything?')) {
- document.getElementById('textArea').value = '';
+ const ta = document.getElementById('textArea');
+ const clearBtn = document.getElementById('clearBtn');
+ if (!ta.value.trim()) {
+ showStatus('Transcript is already empty.', '');
+ return;
+ }
+ if (!clearConfirmPending) {
+ clearConfirmPending = true;
+ if (clearBtn) clearBtn.textContent = 'Click Again to Clear';
+ clearTimeout(clearConfirmTimer);
+ clearConfirmTimer = setTimeout(() => {
+ clearConfirmPending = false;
+ if (clearBtn) clearBtn.textContent = 'Clear All';
+ }, 4000);
+ showStatus('Click "Click Again to Clear" to erase all transcript text.', '');
+ return;
+ }
+ clearConfirmPending = false;
+ clearTimeout(clearConfirmTimer);
+ if (clearBtn) clearBtn.textContent = 'Clear All';
+ ta.value = '';
  fullTranscript = '';
  updateStats();
  if (isRecording) stopRecording();
  startTime = null;
  document.getElementById('timeCount').textContent = ' 0:00';
+ showStatus('Transcript cleared.', 'success');
  }
- }
+
+ updateStats();
  </script>
 
 <script defer src="counter.js"></script>

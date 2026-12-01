@@ -1,6 +1,6 @@
 ---
 title: "Edit PDF Online Free - Edit Existing PDF Text"
-description: "Edit existing PDF text online while preserving the original font, size, color and position whenever supported. Free, no watermark, and processed in your browser."
+description: "Edit existing PDF text online while preserving the original font, size, color and position whenever supported."
 permalink: /tools/pdf-editor.html
 bodyClass: pdf-editor-body
 ---
@@ -13,7 +13,7 @@ bodyClass: pdf-editor-body
   "@type": "WebApplication",
   "name": "OnlinePDFPro PDF Editor",
   "url": "https://onlinepdfpro.com/tools/pdf-editor.html",
-  "description": "Edit existing PDF text locally in your browser, with best-effort font and style matching.",
+  "description": "Edit existing PDF text online with best-effort font and style matching.",
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "Any",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
@@ -26,12 +26,8 @@ bodyClass: pdf-editor-body
 <div class="pdf-editor-app">
   <header class="pdf-editor-heading">
     <div>
-      <h1>Edit PDF Online Free</h1>
+      <h1>Edit PDF Online</h1>
       <p class="pdf-editor-lede" id="pdf-data-warning">Click any PDF text to edit it in place while preserving its font, weight, size, and color. Supported edits replace the original text; other edits may use a visual overlay that leaves original text or images recoverable. This editor is not a secure redaction tool.</p>
-    </div>
-    <div class="pdf-local-badge" role="status">
-      <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/></svg>
-      <span><strong>Local Mode</strong><small>Your PDF stays on this device</small></span>
     </div>
   </header>
 
@@ -40,7 +36,7 @@ bodyClass: pdf-editor-body
       <svg viewBox="0 0 24 24"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M20 16.5v2A1.5 1.5 0 0 1 18.5 20h-13A1.5 1.5 0 0 1 4 18.5v-2"/></svg>
     </div>
     <h2 id="pdf-upload-title">Choose a PDF to edit</h2>
-    <p>It is opened and processed locally in this browser. Your file is not sent to OnlinePDFPro.</p>
+    <p>Drop a PDF file or browse to begin editing text, annotations, and pages.</p>
     <label class="pdf-file-picker">
       <span>Choose PDF</span>
       <input id="pdf-file-input" type="file" accept="application/pdf,.pdf" aria-label="Choose a PDF file">
@@ -244,7 +240,7 @@ bodyClass: pdf-editor-body
   <dialog class="pdf-password-dialog" id="pdf-password-dialog" aria-labelledby="pdf-password-title">
     <form method="dialog" id="pdf-password-form">
       <h2 id="pdf-password-title">This PDF is protected</h2>
-      <p>Enter its password to open the file locally in your browser.</p>
+      <p>Enter its password to open the file for editing.</p>
       <label for="pdf-password-input">PDF password</label>
       <input id="pdf-password-input" type="password" autocomplete="current-password" required>
       <p class="pdf-password-error" id="pdf-password-error" hidden>That password did not work. Try again.</p>

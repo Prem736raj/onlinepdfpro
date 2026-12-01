@@ -7,11 +7,6 @@
  *   POST /convert/token — Turnstile-gated short-lived conversion ticket
  *   POST /convert/pdf-to-word — Controlled PDF→DOCX gateway
  *   POST /convert/word-to-pdf — Controlled DOC/DOCX/ODT/RTF→PDF gateway
- *   POST /store/create-order — Create Razorpay order
- *   POST /store/verify-payment — Verify Razorpay payment and signature
- *   POST /store/razorpay-webhook — Fulfil captured Razorpay payments
- *   POST /store/download — Download an owned PDF from private R2
- *   POST /store/my-purchases — List the authenticated user's purchases
  *   GET  /health     — Health check
  * 
  * Deploy: npx wrangler deploy (from cf-worker directory)
@@ -19,11 +14,6 @@
  * Secrets (set via Wrangler CLI, never in wrangler.toml):
  *   - GROQ_API_KEY (secret: npx wrangler secret put GROQ_API_KEY)
  *   - OPENROUTER_API_KEY (secret: npx wrangler secret put OPENROUTER_API_KEY)
- *   - RAZORPAY_KEY_ID (secret: npx wrangler secret put RAZORPAY_KEY_ID)
- *   - RAZORPAY_KEY_SECRET (secret: npx wrangler secret put RAZORPAY_KEY_SECRET)
- *   - RAZORPAY_WEBHOOK_SECRET (secret: npx wrangler secret put RAZORPAY_WEBHOOK_SECRET)
- *   - SUPABASE_URL (secret: npx wrangler secret put SUPABASE_URL)
- *   - SUPABASE_SERVICE_ROLE_KEY (secret: npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY)
  *   - TURNSTILE_SECRET_KEY (secret: npx wrangler secret put TURNSTILE_SECRET_KEY)
  *   - CONVERSION_SIGNING_SECRET (secret: npx wrangler secret put CONVERSION_SIGNING_SECRET)
  *   - MODAL_API_TOKEN (required in production for protected Modal endpoints)

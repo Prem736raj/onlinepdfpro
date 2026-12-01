@@ -12,7 +12,7 @@
 
 <!-- Primary Meta Tags -->
 <title>Image to Text Converter Free Online — Photo OCR | OnlinePDFPro</title>
-<meta name="description" content="Extract text from PDFs and images with private, browser-based English OCR. Optional OCR.space cloud retry is available only with your consent.">
+<meta name="description" content="Extract text from PDFs and images with OCR. Optional OCR.space cloud retry is available if enabled.">
 <meta name="author" content="OnlinePDFPro">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
 <link rel="canonical" href="https://onlinepdfpro.com/tools/image-to-text">
@@ -21,7 +21,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://onlinepdfpro.com/tools/image-to-text">
 <meta property="og:title" content="OCR PDF Free — Extract Text from Scanned PDF Online | OnlinePDFPro">
-<meta property="og:description" content="Extract English text from scanned PDFs and images with browser-based OCR. Optional OCR.space retry is available only with your consent.">
+<meta property="og:description" content="Extract English text from scanned PDFs and images with OCR. Optional OCR.space retry is available if enabled.">
 <meta property="og:image" content="https://onlinepdfpro.com/og-image.jpg">
 <meta property="og:site_name" content="OnlinePDFPro">
 <meta property="og:locale" content="en_US">
@@ -30,7 +30,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:url" content="https://onlinepdfpro.com/tools/image-to-text">
 <meta name="twitter:title" content="OCR PDF Free — Extract Text from Scanned PDF Online | OnlinePDFPro">
-<meta name="twitter:description" content="Extract English text from scanned PDFs and images with browser-based OCR. Optional OCR.space retry is available only with your consent.">
+<meta name="twitter:description" content="Extract English text from scanned PDFs and images with OCR. Optional OCR.space retry is available if enabled.">
 <meta name="twitter:image" content="https://onlinepdfpro.com/og-image.jpg">
 
 <!-- Favicons -->
@@ -54,7 +54,7 @@
  <link rel="stylesheet" href="../css/mobile-fix-v2.css">
  <link rel="stylesheet" href="../css/tools-v2.css">
 
- <!-- PDF.js for client-side rendering -->
+ <!-- PDF.js library -->
  <script src="/js/vendor/pdfjs/pdf.min.js"></script>
  <!-- Tesseract.js OCR engine -->
  <script src="/js/vendor/tesseract/tesseract.min.js"></script>
@@ -153,7 +153,7 @@
  </select>
  <label style="display:flex; gap:10px; align-items:flex-start; margin-top:14px; color:var(--text-secondary); font-size:.9rem; line-height:1.5;">
  <input type="checkbox" id="cloudOcrConsent" style="margin-top:4px;">
- <span>If local recognition is poor, allow an optional retry through OCR.space. This sends the processed image to OCR.space; leave unchecked to keep processing entirely in your browser.</span>
+ <span>If primary recognition is poor, allow an optional retry through OCR.space (sends the processed image to OCR.space).</span>
  </label>
  </div>
 
@@ -168,16 +168,16 @@
  <textarea id="textOutput" class="glass-card"
  style="width:100%; height:400px; padding:20px; border-radius:var(--radius-lg); font-size:16px; color: var(--text-primary); border: 2px solid var(--border); resize: vertical; line-height: 1.6; font-family: inherit; background: var(--surface-2);"></textarea>
 
- <div style="margin-top:24px; text-align:center; display: flex; gap: 16px; justify-content: center;">
+ <div style="margin-top:24px; text-align:center; display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;">
  <button onclick="copyText()" class="btn btn-secondary btn-lg"> Copy Text</button>
  <button onclick="downloadText()" class="btn btn-primary btn-lg"> Download .txt</button>
- <button onclick="window.location.reload()" style="display:block; margin:20px auto 0; padding:14px 32px; font-size:16px; font-weight:600; border-radius:12px; background:transparent; color:var(--accent, #2563eb); border:2px solid var(--accent, #2563eb); cursor:pointer; transition:all 0.3s;" onmouseenter="this.style.background='var(--accent, #2563eb)';this.style.color='#fff'" onmouseleave="this.style.background='transparent';this.style.color='var(--accent, #2563eb)'">&#8635; Process Another File</button>
+ <button type="button" onclick="resetOcrTool()" class="btn btn-secondary btn-lg">Process Another File</button>
 </div>
  </div>
 
  <div class="privacy-reminder fade-in" style="animation-delay: 0.3s; margin-top: 20px;">
  <span class="privacy-icon"></span>
- <p><strong>Private by default.</strong> Tesseract.js runs locally in your browser using the selected language. OCR.space is contacted only after you explicitly enable the optional cloud retry; your file is then sent to that provider under its retention policy.</p>
+ <p>Uses Tesseract.js with the selected language. OCR.space is contacted only when the optional cloud retry checkbox is enabled, subject to that provider's policy.</p>
  </div>
  </div>
 </main>
@@ -227,12 +227,24 @@
    if (el) el.textContent = msg;
  }
 
+ function resetOcrTool() {
+ document.getElementById('progress').style.display = 'none';
+ document.getElementById('result').style.display = 'none';
+ document.getElementById('dropArea').style.display = 'block';
+ const out = document.getElementById('textOutput');
+ if (out) out.value = '';
+ const fi = document.getElementById('fileInput');
+ if (fi) fi.value = '';
+ _originalFileName = '';
+ setOcrStatus('Choose a PDF or image to extract text locally.');
+ }
+
  async function processFile(file) {
  try {
  await processFileInternal(file);
  } catch (err) {
  console.error('OCR processing failed:', err);
- alert('OCR could not process this file. Please verify it is a valid PDF or image and try again.');
+ OnlinePDFPro.Toast.error('OCR could not process this file. Please verify it is a valid PDF or image and try again.');
  document.getElementById('progress').style.display = 'none';
  document.getElementById('result').style.display = 'none';
  document.getElementById('dropArea').style.display = 'block';
@@ -242,19 +254,19 @@
 
  async function processFileInternal(file) {
  if (!file || !file.size || file.size > MAX_OCR_FILE_SIZE) {
- alert('Please choose a non-empty file smaller than 20 MB.');
+ OnlinePDFPro.Toast.error('Please choose a non-empty file smaller than 20 MB.');
  return;
  }
  const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
  const isImage = /^image\/(?:png|jpe?g|webp|gif|bmp|tiff?)$/i.test(file.type) || /\.(?:png|jpe?g|webp|gif|bmp|tiff?)$/i.test(file.name);
  if (!isPdf && !isImage) {
- alert('Please choose a PDF or a supported image (PNG, JPG, WebP, GIF, BMP, or TIFF).');
+ OnlinePDFPro.Toast.error('Please choose a PDF or a supported image (PNG, JPG, WebP, GIF, BMP, or TIFF).');
  return;
  }
  if (isPdf) {
  const signature = new TextDecoder().decode(new Uint8Array(await file.slice(0, 5).arrayBuffer()));
  if (signature !== '%PDF-') {
- alert('This file does not contain a valid PDF header.');
+ OnlinePDFPro.Toast.error('This file does not contain a valid PDF header.');
  return;
  }
  }
@@ -275,7 +287,7 @@
   }
   if (!imageBlobs.length) throw new Error('No renderable pages found.');
 
-  // STEP 1: Try Tesseract.js locally with the user's selected language.
+  // STEP 1: Run Tesseract.js with the user's selected language.
   const language = document.getElementById('ocrLanguage').value || 'eng';
   const localResults = [];
   for (let i = 0; i < imageBlobs.length; i += 1) {
@@ -290,7 +302,7 @@
   .map((result, index) => ({ result, index }))
   .filter(({ result }) => result.confidence < CONFIDENCE_THRESHOLD || result.text.trim().length <= 10);
 
-  // Never upload automatically. The user must opt in before OCR.space sees data.
+  // Require explicit opt-in before calling the OCR.space API.
   const cloudConsent = document.getElementById('cloudOcrConsent').checked;
   if (!weakPages.length || !cloudConsent) {
   showResult(localText || 'No text found in this document.', pageNotice);
@@ -477,7 +489,7 @@
  "@context": "https://schema.org",
  "@type": "WebApplication",
  "name": "OCR PDF",
- "description": "Extract text from scanned PDFs and images with browser-based English OCR and an optional consent-gated OCR.space retry.",
+ "description": "Extract text from scanned PDFs and images with English OCR and an optional OCR.space retry.",
  "url": "https://onlinepdfpro.com/tools/image-to-text",
  "applicationCategory": "UtilitiesApplication",
  "operatingSystem": "Any",

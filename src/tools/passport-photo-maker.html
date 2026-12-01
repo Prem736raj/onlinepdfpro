@@ -14,7 +14,7 @@
  <link rel="preconnect" href="https://unpkg.com">
  <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
 
- <meta name="description" content="Make passport size photos online for free. Create 2x2, 35x45mm passport photos for US, India, UK, EU, Canada & more. Print-ready layout on 4x6 or A4 paper. 100% free.">
+ <meta name="description" content="Make passport size photos online. Create 2x2, 35x45mm passport photos for US, India, UK, EU, Canada & more. Print-ready layout on 4x6 or A4 paper.">
 <meta name="author" content="OnlinePDFPro">
  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
  <link rel="canonical" href="https://onlinepdfpro.com/tools/passport-photo-maker">
@@ -23,7 +23,7 @@
  <meta property="og:type" content="website">
  <meta property="og:url" content="https://onlinepdfpro.com/tools/passport-photo-maker">
  <meta property="og:title" content="Passport Photo Maker Online | OnlinePDFPro">
- <meta property="og:description" content="Make passport size photos online for free. Create 2x2, 35x45mm photos for any country. Print-ready sheets. 100% free.">
+ <meta property="og:description" content="Make passport size photos online. Create 2x2, 35x45mm photos for any country with print-ready sheets.">
  <meta property="og:image" content="https://onlinepdfpro.com/og-image.jpg">
  <meta property="og:site_name" content="OnlinePDFPro">
  <meta property="og:locale" content="en_US">
@@ -32,7 +32,7 @@
  <meta name="twitter:card" content="summary_large_image">
  <meta name="twitter:url" content="https://onlinepdfpro.com/tools/passport-photo-maker">
  <meta name="twitter:title" content="Passport Photo Maker Online | OnlinePDFPro">
- <meta name="twitter:description" content="Make passport size photos online for free. 2x2, 35x45mm passport photos. Print-ready layout. 100% free.">
+ <meta name="twitter:description" content="Make passport size photos online. Create 2x2, 35x45mm passport photos with print-ready layout.">
  <meta name="twitter:image" content="https://onlinepdfpro.com/og-image.jpg">
 
  <!-- Favicons -->
@@ -52,7 +52,7 @@
  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
  <!-- Core CSS -->
- <link rel="stylesheet" href="../css/style.css">
+ <link rel="stylesheet" href="../css/style.css?v=96">
  <link rel="stylesheet" href="../css/mobile-fix-v2.css">
  <link rel="stylesheet" href="../css/tools-v2.css">
 
@@ -88,7 +88,7 @@
  "Interactive drag-to-position crop",
  "Print-ready 4x6 and A4 sheets",
  "High-resolution 300 DPI output",
- "100% fast processing"
+ "Print-ready sheet layouts"
  ]
  }
  </script>
@@ -193,15 +193,18 @@
  <h1 class="tool-title fade-in">Passport Photo Maker — Create ID Photos Free Online</h1>
  </div>
 
+ <!-- Inline error banner -->
+ <div id="ppErrorMsg" role="alert" style="display:none; margin-bottom:16px; padding:12px 16px; border-radius:10px; background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.35); color:#ef4444; font-weight:600; font-size:0.9rem; text-align:center;"></div>
+
  <!-- Upload Zone -->
  <div class="upload-zone glass-card fade-in" id="uploadZone" style="animation-delay: 0.2s;">
  <p class="upload-text">Drop your photo here</p>
  <p class="upload-hint" style="display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap;">
  <span style="display: flex; align-items: center; gap: 4px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg> Fast</span>
  <span>•</span> <span>JPG, PNG, WebP</span>
- <span>•</span> <span>Review file guidance</span>
+ <span>•</span> <span>300 DPI Print Ready</span>
  </p>
- <button class="btn btn-primary upload-btn">Choose Photo</button>
+ <button type="button" class="btn btn-primary upload-btn">Choose Photo</button>
  </div>
 
  <!-- Editor Section -->
@@ -275,37 +278,38 @@
 
  <!-- Background Color -->
  <div class="pp-control-group">
- <label> Background Color</label>
+ <label>Canvas Background Color</label>
  <div class="pp-bg-colors">
- <button class="pp-bg-btn active" data-bg="#FFFFFF" style="background:#FFFFFF; box-shadow: inset 0 0 0 1px #ccc;" title="White"></button>
- <button class="pp-bg-btn" data-bg="#DBEAFE" style="background:#DBEAFE;" title="Light Blue"></button>
- <button class="pp-bg-btn" data-bg="#B3D4FC" style="background:#B3D4FC;" title="Blue"></button>
- <button class="pp-bg-btn" data-bg="#E0E0E0" style="background:#E0E0E0;" title="Light Gray"></button>
- <button class="pp-bg-btn" data-bg="#FEE2E2" style="background:#FEE2E2;" title="Light Red"></button>
- <button class="pp-bg-btn" data-bg="none" style="background: conic-gradient(#ccc 0% 25%, #fff 25% 50%, #ccc 50% 75%, #fff 75% 100%); background-size: 12px 12px;" title="Transparent (PNG)"></button>
+ <button type="button" class="pp-bg-btn active" data-bg="#FFFFFF" style="background:#FFFFFF; box-shadow: inset 0 0 0 1px #ccc;" title="White" aria-label="White background"></button>
+ <button type="button" class="pp-bg-btn" data-bg="#DBEAFE" style="background:#DBEAFE;" title="Light Blue" aria-label="Light Blue background"></button>
+ <button type="button" class="pp-bg-btn" data-bg="#B3D4FC" style="background:#B3D4FC;" title="Blue" aria-label="Blue background"></button>
+ <button type="button" class="pp-bg-btn" data-bg="#E0E0E0" style="background:#E0E0E0;" title="Light Gray" aria-label="Light Gray background"></button>
+ <button type="button" class="pp-bg-btn" data-bg="#FEE2E2" style="background:#FEE2E2;" title="Light Red" aria-label="Light Red background"></button>
+ <button type="button" class="pp-bg-btn" data-bg="none" style="background: conic-gradient(#ccc 0% 25%, #fff 25% 50%, #ccc 50% 75%, #fff 75% 100%); background-size: 12px 12px;" title="Transparent (PNG)" aria-label="Transparent PNG background"></button>
  </div>
+ <p style="margin:8px 0 0; font-size:0.75rem; color:var(--text-muted); line-height:1.4;">Applies behind transparent PNG cutouts or canvas margins when zoomed out. Use <a href="/remove-background" style="color:var(--accent); text-decoration:underline;">Remove Background</a> first to replace an opaque photo background.</p>
  </div>
 
  <!-- Print Sheet -->
  <div class="pp-control-group">
- <label> Print Sheet Size</label>
+ <label>Print Sheet Size</label>
  <div class="pp-sheet-select">
- <button class="pp-sheet-btn active" data-sheet="4x6">4×6 inch</button>
- <button class="pp-sheet-btn" data-sheet="a4">A4 Paper</button>
+ <button type="button" class="pp-sheet-btn active" data-sheet="4x6">4×6 inch</button>
+ <button type="button" class="pp-sheet-btn" data-sheet="a4">A4 Paper</button>
  </div>
  </div>
 
  <!-- Action Buttons -->
- <button class="btn btn-primary btn-lg" id="generateBtn" style="width: 100%; padding: 16px; font-size: 1.05rem;">
- Generate Photo & Print Sheet
+ <button type="button" class="btn btn-primary btn-lg" id="generateBtn" style="width: 100%; padding: 16px; font-size: 1.05rem;">
+ Generate Photo &amp; Print Sheet
  </button>
- <button class="btn btn-secondary" id="changePhotoBtn" style="width: 100%;">Change Photo</button>
+ <button type="button" class="btn btn-secondary" id="changePhotoBtn" style="width: 100%;">Change Photo</button>
  </div>
  </div>
  </div>
 
  <!-- Results Section -->
- <div id="resultsSection" style="display: none;" data-nosnippet>
+ <div id="resultsSection" style="display: none; scroll-margin-top: 96px;" data-nosnippet>
  <div class="results-section glass-card" style="padding: 48px;" data-nosnippet>
  <div class="success-message"
  style="background: none; border: none; font-size: 1.75rem; font-weight: 700; text-align: center; color: var(--success); padding: 0; margin-bottom: 32px;" data-nosnippet>
@@ -337,7 +341,7 @@
  </div>
 
  <div style="text-align: center; margin-top: 32px;">
- <button onclick="window.location.reload()" style="display:inline-block; padding:14px 32px; font-size:16px; font-weight:600; border-radius:12px; background:transparent; color:var(--accent, #2563eb); border:2px solid var(--accent, #2563eb); cursor:pointer; transition:all 0.3s;" onmouseenter="this.style.background='var(--accent, #2563eb)';this.style.color='#fff'" onmouseleave="this.style.background='transparent';this.style.color='var(--accent, #2563eb)'">Make Another Photo</button>
+ <button type="button" id="makeAnotherBtn" style="display:inline-block; padding:14px 32px; font-size:16px; font-weight:600; border-radius:12px; background:transparent; color:var(--accent, #2563eb); border:2px solid var(--accent, #2563eb); cursor:pointer; transition:all 0.3s;" onmouseenter="this.style.background='var(--accent, #2563eb)';this.style.color='#fff'" onmouseleave="this.style.background='transparent';this.style.color='var(--accent, #2563eb)'">Make Another Photo</button>
  </div>
 
  <div class="auto-clear" id="autoClear" style="margin-top: 24px;" data-nosnippet>Privacy sweep in 5:00</div>
@@ -346,7 +350,7 @@
 
  <div class="privacy-reminder fade-in" style="animation-delay: 0.3s; margin-top: 20px;">
  
- <span>Review the processing details before uploading. Your original photo is unchanged if processing fails.</span>
+ <span>All cropping and print-sheet rendering runs locally in your browser. Your original photo is never uploaded.</span>
  </div>
  </div>
 
@@ -357,16 +361,16 @@
  <h2 style="font-size: 22px; color: var(--text-primary); margin-bottom: 20px;">Why Use Our Passport Photo Maker?</h2>
  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
  <div style="padding: 20px; background: var(--surface-2); border-radius: 12px; border: 1px solid var(--border);">
- <h3 style="font-size: 16px; color: var(--accent); margin: 0 0 8px;"> Save $15–$20</h3>
+ <h3 style="font-size: 16px; color: var(--accent); margin: 0 0 8px;">Save $15–$20</h3>
  <p style="font-size: 14px; color: var(--text-secondary); margin: 0; line-height: 1.6;">Photo studios charge $15–$20 for two passport photos. Print a 4×6 sheet at home or at a kiosk for under $0.50. Save money every time.</p>
  </div>
  <div style="padding: 20px; background: var(--surface-2); border-radius: 12px; border: 1px solid var(--border);">
- <h3 style="font-size: 16px; color: var(--accent); margin: 0 0 8px;"> 20+ Countries</h3>
+ <h3 style="font-size: 16px; color: var(--accent); margin: 0 0 8px;">20+ Countries</h3>
  <p style="font-size: 14px; color: var(--text-secondary); margin: 0; line-height: 1.6;">Preset sizes for US, India, UK, EU, Canada, China, Japan, Australia, and many more. Or enter any custom size in millimeters.</p>
  </div>
  <div style="padding: 20px; background: var(--surface-2); border-radius: 12px; border: 1px solid var(--border);">
- <h3 style="font-size: 16px; color: var(--accent); margin: 0 0 8px;"> Tool-specific processing</h3>
- <p style="font-size: 14px; color: var(--text-secondary); margin: 0; line-height: 1.6;"></p>
+ <h3 style="font-size: 16px; color: var(--accent); margin: 0 0 8px;">300 DPI Print Precision</h3>
+ <p style="font-size: 14px; color: var(--text-secondary); margin: 0; line-height: 1.6;">Exports crisp 300 DPI single photos (JPG or transparent PNG) and multi-photo 4×6 or A4 sheets with visible dashed cutting guides.</p>
  </div>
  </div>
  </section>
@@ -413,9 +417,31 @@
  onFilesSelected: handleFileSelected
  });
 
+ const errorBox = document.getElementById('ppErrorMsg');
+ function showPpError(msg) {
+ if (!errorBox) return;
+ if (!msg) { errorBox.style.display = 'none'; errorBox.textContent = ''; return; }
+ errorBox.textContent = msg;
+ errorBox.style.display = 'block';
+ }
+
+ function resetTool() {
+ sourceImg = null;
+ zoom = 100;
+ panX = 0;
+ panY = 0;
+ document.getElementById('zoomSlider').value = 100;
+ document.getElementById('zoomValue').textContent = '100%';
+ showPpError('');
+ editorSection.style.display = 'none';
+ resultsSection.style.display = 'none';
+ uploadZone.style.display = 'block';
+ }
+
  function handleFileSelected(files) {
  const file = files[0];
  if (!file) return;
+ showPpError('');
  const reader = new FileReader();
  reader.onload = (e) => {
  sourceImg = new Image();
@@ -430,7 +456,7 @@
  document.getElementById('zoomValue').textContent = '100%';
  renderCropPreview();
  };
- sourceImg.onerror = () => { sourceImg = null; alert('Could not decode this image. Choose a valid JPG, PNG or WebP image.'); };
+ sourceImg.onerror = () => { sourceImg = null; showPpError('Could not decode this image. Please choose a valid JPG, PNG, or WebP photo.'); };
  sourceImg.src = e.target.result;
  };
  reader.readAsDataURL(file);
@@ -673,18 +699,43 @@
 
  sctx.drawImage(sourceImg, drawX, drawY, fitW, fitH);
 
- // 2. Generate print sheet
- let sheetWmm, sheetHmm;
- if (sheetType === '4x6') {
- sheetWmm = 6 * MM_PER_INCH; // 152.4mm
- sheetHmm = 4 * MM_PER_INCH; // 101.6mm
- } else {
- sheetWmm = 210; // A4
- sheetHmm = 297;
+ // 2. Generate print sheet (pick best orientation, and auto-upgrade to A4 if photo exceeds 4x6)
+ const gapPx = mmToPx(3);
+ const marginPx = mmToPx(4);
+
+ function computeGrid(wMm, hMm) {
+ const wPx = mmToPx(wMm);
+ const hPx = mmToPx(hMm);
+ const c = Math.floor((wPx - marginPx * 2 + gapPx) / (photoWpx + gapPx));
+ const r = Math.floor((hPx - marginPx * 2 + gapPx) / (photoHpx + gapPx));
+ return { wMm, hMm, wPx, hPx, cols: Math.max(0, c), rows: Math.max(0, r), count: Math.max(0, c) * Math.max(0, r) };
  }
 
- const sheetWpx = mmToPx(sheetWmm);
- const sheetHpx = mmToPx(sheetHmm);
+ function bestSheetLayout(type) {
+ const dims = type === '4x6'
+ ? [[6 * MM_PER_INCH, 4 * MM_PER_INCH], [4 * MM_PER_INCH, 6 * MM_PER_INCH]]
+ : [[210, 297], [297, 210]];
+ const a = computeGrid(dims[0][0], dims[0][1]);
+ const b = computeGrid(dims[1][0], dims[1][1]);
+ return b.count > a.count ? b : a;
+ }
+
+ let activeSheetType = sheetType;
+ let layout = bestSheetLayout(activeSheetType);
+ let upgradedNote = '';
+ if (layout.count === 0 && activeSheetType === '4x6') {
+ const a4Layout = bestSheetLayout('a4');
+ if (a4Layout.count > 0) {
+ activeSheetType = 'a4';
+ layout = a4Layout;
+ upgradedNote = ' Auto-switched to A4 because the custom photo size exceeds a 4×6 inch sheet.';
+ }
+ }
+
+ const sheetWpx = layout.wPx;
+ const sheetHpx = layout.hPx;
+ const cols = layout.cols;
+ const rows = layout.rows;
 
  const sheetCanvas = document.getElementById('sheetCanvas');
  sheetCanvas.width = sheetWpx;
@@ -695,16 +746,8 @@
  shctx.fillStyle = '#FFFFFF';
  shctx.fillRect(0, 0, sheetWpx, sheetHpx);
 
- // Calculate grid
- const gapMm = 3;
- const gapPx = mmToPx(gapMm);
- const marginPx = mmToPx(4);
-
- const cols = Math.floor((sheetWpx - marginPx * 2 + gapPx) / (photoWpx + gapPx));
- const rows = Math.floor((sheetHpx - marginPx * 2 + gapPx) / (photoHpx + gapPx));
-
- const totalGridW = cols * photoWpx + (cols - 1) * gapPx;
- const totalGridH = rows * photoHpx + (rows - 1) * gapPx;
+ const totalGridW = cols > 0 ? cols * photoWpx + (cols - 1) * gapPx : 0;
+ const totalGridH = rows > 0 ? rows * photoHpx + (rows - 1) * gapPx : 0;
  const startX = (sheetWpx - totalGridW) / 2;
  const startY = (sheetHpx - totalGridH) / 2;
 
@@ -714,14 +757,15 @@
  const x = startX + c * (photoWpx + gapPx);
  const y = startY + r * (photoHpx + gapPx);
 
- // Thin cut guides
- shctx.strokeStyle = '#ccc';
- shctx.lineWidth = 0.5;
- shctx.setLineDash([4, 4]);
- shctx.strokeRect(x, y, photoWpx, photoHpx);
- shctx.setLineDash([]);
-
  shctx.drawImage(singleCanvas, x, y, photoWpx, photoHpx);
+
+ // Visible dashed cut guides drawn ON TOP of photo borders
+ shctx.save();
+ shctx.strokeStyle = 'rgba(100, 116, 139, 0.75)';
+ shctx.lineWidth = 2;
+ shctx.setLineDash([8, 6]);
+ shctx.strokeRect(x + 1, y + 1, photoWpx - 2, photoHpx - 2);
+ shctx.restore();
  photoCount++;
  }
  }
@@ -729,21 +773,26 @@
  // Show results
  const inW = (photoW_mm / MM_PER_INCH).toFixed(1);
  const inH = (photoH_mm / MM_PER_INCH).toFixed(1);
- document.getElementById('singleInfo').textContent = `${photoW_mm}×${photoH_mm} mm (${inW}×${inH} in) — ${photoWpx}×${photoHpx} pixels, enough for 300 pixels/inch at the stated size. Set the physical print size manually; browser image metadata may use a different DPI.`;
- document.getElementById('sheetInfo').textContent = `${sheetType === '4x6' ? '4×6 inch' : 'A4'} sheet with ${photoCount} photos (${cols}×${rows} grid). Print at the stated paper size with scaling disabled. Check your application authority’s photo rules.`;
+ const singleFmt = bgColor === 'none' ? 'PNG' : 'JPG';
+ document.getElementById('downloadSingleBtn').innerHTML = `&darr; Download Single Photo (${singleFmt})`;
+ document.getElementById('singleInfo').textContent = `${photoW_mm}×${photoH_mm} mm (${inW}×${inH} in) — ${photoWpx}×${photoHpx} px at 300 DPI (${singleFmt}).`;
+ document.getElementById('sheetInfo').textContent = `${activeSheetType === '4x6' ? '4×6 inch' : 'A4'} sheet with ${photoCount} photo${photoCount === 1 ? '' : 's'} (${cols}×${rows} grid). Print at 100% scale with scaling disabled.${upgradedNote}`;
 
  editorSection.style.display = 'none';
  resultsSection.style.display = 'block';
- OnlinePDFPro.AutoClear.start(300, () => window.location.reload(), document.getElementById('autoClear'));
+ OnlinePDFPro.AutoClear.start(300, resetTool, document.getElementById('autoClear'));
  OnlinePDFPro.RecentlyUsed.add('passport-photo-maker', 'Passport Photo Maker');
  }
 
  // ===== DOWNLOADS =====
  document.getElementById('downloadSingleBtn').addEventListener('click', () => {
  const canvas = document.getElementById('singlePhotoCanvas');
+ const isPng = bgColor === 'none';
+ const mime = isPng ? 'image/png' : 'image/jpeg';
+ const ext = isPng ? 'png' : 'jpg';
  canvas.toBlob((blob) => {
- OnlinePDFPro.Downloader.saveBlob(blob, `passport-photo-${photoW_mm}x${photoH_mm}mm.jpg`);
- }, 'image/jpeg', 0.95);
+ OnlinePDFPro.Downloader.saveBlob(blob, `passport-photo-${photoW_mm}x${photoH_mm}mm.${ext}`);
+ }, mime, isPng ? undefined : 0.95);
  });
 
  document.getElementById('downloadSheetBtn').addEventListener('click', () => {
@@ -760,13 +809,10 @@
  }, 'image/png');
  });
 
- // ===== CHANGE PHOTO =====
- document.getElementById('changePhotoBtn').addEventListener('click', () => {
- sourceImg = null;
- editorSection.style.display = 'none';
- resultsSection.style.display = 'none';
- uploadZone.style.display = 'block';
- });
+ // ===== RESET / CHANGE PHOTO & RESIZE =====
+ document.getElementById('changePhotoBtn').addEventListener('click', resetTool);
+ document.getElementById('makeAnotherBtn').addEventListener('click', resetTool);
+ window.addEventListener('resize', () => { if (sourceImg && editorSection.style.display !== 'none') renderCropPreview(); });
 
  })();
  </script>

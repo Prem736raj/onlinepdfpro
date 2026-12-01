@@ -109,7 +109,7 @@
  "Batch conversion up to 30 files",
  "Adjustable output quality",
  "ZIP download for multiple files",
- "100% fast processing",
+ "Batch image conversion",
  "external processing may be used; review the details before uploading"
  ]
  }
@@ -270,7 +270,7 @@
  <div class="download-section" data-nosnippet>
  <button class="btn btn-primary btn-lg" id="downloadAllBtn" style="width: 100%;">Download All
  (.ZIP)</button>
- <button onclick="window.location.reload()" style="display:block; margin:20px auto 0; padding:14px 32px; font-size:16px; font-weight:600; border-radius:12px; background:transparent; color:var(--accent, #2563eb); border:2px solid var(--accent, #2563eb); cursor:pointer; transition:all 0.3s;" onmouseenter="this.style.background='var(--accent, #2563eb)';this.style.color='#fff'" onmouseleave="this.style.background='transparent';this.style.color='var(--accent, #2563eb)'">Convert More Images</button>
+ <button type="button" id="convertMoreBtn" class="btn btn-secondary" style="display:block; margin:20px auto 0; padding:12px 28px; font-size:0.95rem; font-weight:600; border-radius:12px;">Convert More Images</button>
  </div>
  <div class="auto-clear" id="autoClear" style="margin-top: 24px;" data-nosnippet>Privacy sweep in 5:00</div>
  </div>
@@ -396,7 +396,7 @@
  });
 
  if (webpFiles.length === 0) {
- alert('Please select WebP image files.');
+ OnlinePDFPro.Toast.error('Please select WebP image files.');
  return;
  }
 
@@ -662,6 +662,8 @@
  processingSection.style.display = 'none'; resultsSection.style.display = 'none';
  OnlinePDFPro.AutoClear.clearAll();
  }
+ const convertMoreBtn = document.getElementById('convertMoreBtn');
+ if (convertMoreBtn) convertMoreBtn.addEventListener('click', resetTool);
  })();
  </script>
 

@@ -15,10 +15,10 @@ const redirectLines = fs.readFileSync(path.join(root, 'src/_redirects'), 'utf8')
     .map(line => line.trim()).filter(line => line && !line.startsWith('#'));
 const redirects = new Map(redirectLines.map(line => line.split(/\s+/).slice(0, 2)));
 
-test('the homepage focuses on six local PDF workflows while the directory preserves every tool', () => {
+test('the homepage focuses on six featured workflows while the directory preserves every tool', () => {
     const registry = createRequire(import.meta.url)('../src/_data/tools.js').tools;
-    assert.equal(registry.length, 46);
-    assert.deepEqual(registry.filter(tool => tool.featured).map(tool => tool.name).sort(), ['Compress PDF', 'JPG to PDF', 'Merge PDF', 'PDF Editor', 'Sign PDF', 'Split PDF']);
+    assert.equal(registry.length, 44);
+    assert.deepEqual(registry.filter(tool => tool.featured).map(tool => tool.name).sort(), ['Compress Files', 'Image Resize', 'JPG to PDF', 'PDF Editor', 'PDF to Word', 'Remove Background']);
 });
 
 test('Cloudflare redirects use supported syntax and have no cycles or intermediate .html targets', () => {

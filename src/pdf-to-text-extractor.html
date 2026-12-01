@@ -304,8 +304,8 @@
  }
 
  .btn-reset {
- background: linear-gradient(135deg, #64748b, #475569);
- box-shadow: 0 10px 22px rgba(71, 85, 105, 0.25);
+ background: #6e520e;
+ box-shadow: 0 8px 20px rgba(139, 105, 20, 0.22);
  }
 
  .status-note {
@@ -832,7 +832,7 @@
  return;
  }
  if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') {
- alert('Please choose a valid PDF file.');
+ OnlinePDFPro.Toast.error('Please choose a valid PDF file.');
  return;
  }
 
@@ -879,10 +879,10 @@
  const code = Number((err && err.code) || 0);
  const isLocked = name === 'PasswordException' || code === 1 || code === 2;
  if (isLocked) {
- alert('This PDF appears to be password-protected. Please use a password-free PDF for extraction.');
+ OnlinePDFPro.Toast.error('This PDF appears to be password-protected. Please use a password-free PDF for extraction.');
  elements.statusNote.textContent = 'Locked PDF detected. Please upload a password-free PDF.';
  } else {
- alert('Unable to extract text from this PDF. Please try another file.');
+ OnlinePDFPro.Toast.error('Unable to extract text from this PDF. Please try another file.');
  elements.statusNote.textContent = 'Could not extract text from this file.';
  }
  console.error(err);

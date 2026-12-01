@@ -363,8 +363,8 @@
  }
 
  .btn-reset {
- background: linear-gradient(135deg, #64748b, #475569);
- box-shadow: 0 10px 24px rgba(71, 85, 105, 0.24);
+ background: #6e520e;
+ box-shadow: 0 8px 20px rgba(139, 105, 20, 0.22);
  }
 
  .preview-panel {
@@ -390,7 +390,8 @@
  }
 
  .invoice-sheet {
- width: 210mm;
+ width: 100%;
+ max-width: 210mm;
  min-height: 297mm;
  margin: 0 auto;
  background: #ffffff;
@@ -402,7 +403,7 @@
  }
 
  .invoice-body {
- padding: 16mm;
+ padding: clamp(16px, 2.2vw, 14mm);
  }
 
  .invoice-top {
@@ -535,12 +536,12 @@
  border-bottom: none;
  }
 
- .invoice-table.num {
+ .invoice-table .num {
  text-align: right;
  white-space: nowrap;
  }
 
- .invoice-table.desc {
+ .invoice-table .desc {
  width: 36%;
  }
 
@@ -609,12 +610,12 @@
  border-left: 8px solid var(--invoice-accent, #0ea5e9);
  }
 
- .invoice-sheet.template-modern.invoice-top {
+ .invoice-sheet.template-modern .invoice-top {
  border-bottom: 2px dashed #dbeafe;
  padding-bottom: 10px;
  }
 
- .invoice-sheet.template-modern.invoice-title {
+ .invoice-sheet.template-modern .invoice-title {
  font-size: 33px;
  }
 
@@ -622,23 +623,23 @@
  border-top: 2px solid #e2e8f0;
  }
 
- .invoice-sheet.template-minimal.invoice-title {
+ .invoice-sheet.template-minimal .invoice-title {
  color: #0f172a;
  letter-spacing: 0;
  font-size: 30px;
  }
 
- .invoice-sheet.template-minimal.meta-card,
- .invoice-sheet.template-minimal.party-card,
- .invoice-sheet.template-minimal.invoice-summary,
- .invoice-sheet.template-minimal.invoice-note-box,
- .invoice-sheet.template-minimal.invoice-table,
- .invoice-sheet.template-minimal.invoice-table th,
- .invoice-sheet.template-minimal.invoice-table td {
+ .invoice-sheet.template-minimal .meta-card,
+ .invoice-sheet.template-minimal .party-card,
+ .invoice-sheet.template-minimal .invoice-summary,
+ .invoice-sheet.template-minimal .invoice-note-box,
+ .invoice-sheet.template-minimal .invoice-table,
+ .invoice-sheet.template-minimal .invoice-table th,
+ .invoice-sheet.template-minimal .invoice-table td {
  border-color: #d1d5db;
  }
 
- .invoice-sheet.template-minimal.invoice-table th {
+ .invoice-sheet.template-minimal .invoice-table th {
  background: #f3f4f6;
  color: #374151;
  }
@@ -748,7 +749,7 @@
  <section class="panel-card" aria-label="Invoice editor panel">
  <div class="panel-head">
  <h2>Invoice Form</h2>
- <span class="privacy-pill">Fast, Processing details</span>
+ <span class="privacy-pill">PDF &amp; Print Export</span>
  </div>
  <div class="panel-body">
  <div class="controls-grid">
@@ -814,7 +815,10 @@
  <textarea id="senderAddress" class="textarea" placeholder="Sender address"></textarea>
  <div class="control-group">
  <label for="senderLogo">Logo Upload</label>
- <input id="senderLogo" class="input" type="file" accept="image/*">
+ <div style="display:flex; gap:8px; align-items:center;">
+ <input id="senderLogo" class="input" type="file" accept="image/*" style="flex:1;">
+ <button type="button" class="btn-small btn-remove" id="removeLogoBtn" style="white-space:nowrap;">Remove</button>
+ </div>
  </div>
  </div>
  </section>
@@ -859,6 +863,7 @@
  </div>
  </section>
 
+ <div id="invoiceStatus" role="status" aria-live="polite" style="font-size:13px; font-weight:600; min-height:18px; color:var(--text-secondary);"></div>
  <div class="btn-row">
  <button type="button" class="btn-action btn-pdf" id="exportPdfBtn">Export PDF</button>
  <button type="button" class="btn-action btn-png" id="exportPngBtn">Export PNG</button>
@@ -1085,12 +1090,20 @@
  addItemBtn: document.getElementById('addItemBtn'),
  quickPresets: document.getElementById('quickPresets'),
  presetStatus: document.getElementById('presetStatus'),
+ removeLogoBtn: document.getElementById('removeLogoBtn'),
+ invoiceStatus: document.getElementById('invoiceStatus'),
  exportPdfBtn: document.getElementById('exportPdfBtn'),
  exportPngBtn: document.getElementById('exportPngBtn'),
  saveBtn: document.getElementById('saveBtn'),
  resetBtn: document.getElementById('resetBtn'),
  invoicePreview: document.getElementById('invoicePreview')
  };
+
+ function setInvoiceStatus(msg, isError) {
+ if (!elements.invoiceStatus) return;
+ elements.invoiceStatus.textContent = msg || '';
+ elements.invoiceStatus.style.color = isError ? '#ef4444' : '#10b981';
+ }
 
  function escapeHtml(text) {
  return String(text || '')
@@ -1142,7 +1155,14 @@
  }
 
  function saveState() {
+ try {
  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+ return true;
+ } catch (err) {
+ console.error('Unable to save invoice state', err);
+ setInvoiceStatus('Could not save to browser storage (try a smaller logo image).', true);
+ return false;
+ }
  }
 
  function fillFormFromState() {
@@ -1247,9 +1267,10 @@
  const taxPct = Math.max(0, toNumber(item.tax));
  const discountPct = Math.min(100, Math.max(0, toNumber(item.discount)));
  const base = qty * unitPrice;
- const taxAmount = base * (taxPct / 100);
  const discountAmount = base * (discountPct / 100);
- const total = base + taxAmount - discountAmount;
+ const taxableBase = Math.max(0, base - discountAmount);
+ const taxAmount = taxableBase * (taxPct / 100);
+ const total = taxableBase + taxAmount;
  return {
  qty: qty,
  unitPrice: unitPrice,
@@ -1478,14 +1499,29 @@
  if (!file) {
  return;
  }
+ if (!/^image\//i.test(file.type)) {
+ setInvoiceStatus('Please select a valid image file for the company logo.', true);
+ return;
+ }
  const reader = new FileReader();
  reader.onload = function () {
  state.senderLogo = String(reader.result || '');
  saveState();
  renderPreview();
+ setInvoiceStatus('Company logo added.', false);
  };
  reader.readAsDataURL(file);
  });
+
+ if (elements.removeLogoBtn) {
+ elements.removeLogoBtn.addEventListener('click', function () {
+ state.senderLogo = '';
+ elements.senderLogo.value = '';
+ saveState();
+ renderPreview();
+ setInvoiceStatus('Company logo removed.', false);
+ });
+ }
  }
 
  function bindLineItems() {
@@ -1585,7 +1621,7 @@
  }, 1200);
  }
 
- async function makeCanvasFromInvoice() {
+ async function makeCanvasFromInvoice(captureInfo) {
  const sheet = document.getElementById('invoiceSheet');
  if (!sheet) {
  throw new Error('Invoice sheet not found');
@@ -1594,13 +1630,40 @@
  scale: 2,
  backgroundColor: '#ffffff',
  useCORS: true,
- logging: false
+ logging: false,
+ onclone: function (clonedDoc) {
+ const probe = clonedDoc.createElement('canvas'); probe.width = probe.height = 1;
+ const context = probe.getContext('2d');
+ const rgbColor = value => { context.clearRect(0,0,1,1); context.fillStyle = value; context.fillRect(0,0,1,1); const [r,g,b,a] = context.getImageData(0,0,1,1).data; return `rgba(${r},${g},${b},${a/255})`; };
+ const clonedSheet = clonedDoc.getElementById('invoiceSheet');
+ if (!clonedSheet) return;
+ clonedSheet.style.width = '210mm';
+ clonedSheet.style.maxWidth = 'none';
+ const clonedBody = clonedSheet.querySelector('.invoice-body');
+ if (clonedBody) clonedBody.style.padding = '16mm';
+ for (const el of [clonedSheet, ...clonedSheet.querySelectorAll('*')]) {
+ const styles = clonedDoc.defaultView.getComputedStyle(el);
+ for (const prop of ['color','backgroundColor','borderTopColor','borderRightColor','borderBottomColor','borderLeftColor','backgroundImage','boxShadow']) {
+ const val = styles[prop];
+ if (val && val.includes('color(')) el.style[prop] = val.replace(/color\([^)]*\)/g, rgbColor);
+ }
+ }
+ if (captureInfo) {
+ const sheetRect = clonedSheet.getBoundingClientRect();
+ captureInfo.domHeight = sheetRect.height || clonedSheet.scrollHeight;
+ const blocks = clonedSheet.querySelectorAll('.invoice-top, .invoice-meta, .party-grid, .invoice-table tr, .invoice-summary, .invoice-note-box');
+ captureInfo.blocks = Array.from(blocks).map(el => {
+ const r = el.getBoundingClientRect();
+ return { top: r.top - sheetRect.top, bottom: r.bottom - sheetRect.top };
+ }).filter(b => b.bottom > b.top).sort((a, b) => a.bottom - b.bottom);
+ }
+ }
  });
  }
 
  async function exportPdf() {
  if (typeof html2canvas === 'undefined' || !window.jspdf || !window.jspdf.jsPDF) {
- alert('PDF export library is not available.');
+ setInvoiceStatus('PDF export library is not available.', true);
  return;
  }
 
@@ -1609,33 +1672,60 @@
  elements.exportPdfBtn.disabled = true;
 
  try {
- const canvas = await makeCanvasFromInvoice();
- const imgData = canvas.toDataURL('image/png');
+ const captureInfo = { domHeight: 0, blocks: [] };
+ const canvas = await makeCanvasFromInvoice(captureInfo);
 
  const { jsPDF } = window.jspdf;
  const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
 
  const pageWidth = 210;
  const pageHeight = 297;
- const imgWidth = pageWidth;
- const imgHeight = (canvas.height * imgWidth) / canvas.width;
+ const pxPerMm = canvas.width / pageWidth;
+ const pageHeightPx = Math.round(pageHeight * pxPerMm);
+ const domToCanvasScale = captureInfo.domHeight > 0 ? (canvas.height / captureInfo.domHeight) : 2;
 
- let heightLeft = imgHeight;
- let position = 0;
- pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight, undefined, 'FAST');
- heightLeft -= pageHeight;
-
- while (heightLeft > 0) {
- position = heightLeft - imgHeight;
- pdf.addPage();
- pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight, undefined, 'FAST');
- heightLeft -= pageHeight;
+ const slices = [];
+ let startY = 0;
+ while (startY < canvas.height - 2) {
+ let endY = Math.min(canvas.height, startY + pageHeightPx);
+ if (endY < canvas.height && captureInfo.blocks.length) {
+ const minAdvance = startY + pageHeightPx * 0.45;
+ let bestBreak = null;
+ for (const b of captureInfo.blocks) {
+ const bTop = Math.round(b.top * domToCanvasScale);
+ const bBot = Math.round(b.bottom * domToCanvasScale);
+ if (bTop < endY && bBot > endY && bTop > minAdvance) {
+ bestBreak = bTop - Math.round(3 * pxPerMm);
+ break;
+ }
+ }
+ if (bestBreak && bestBreak > minAdvance && bestBreak < endY) {
+ endY = bestBreak;
+ }
+ }
+ slices.push({ startY, endY });
+ startY = endY;
  }
 
+ const sliceCanvas = document.createElement('canvas');
+ const sliceCtx = sliceCanvas.getContext('2d');
+ sliceCanvas.width = canvas.width;
+
+ slices.forEach((slice, idx) => {
+ if (idx > 0) pdf.addPage();
+ const sliceH = Math.max(1, slice.endY - slice.startY);
+ sliceCanvas.height = sliceH;
+ sliceCtx.fillStyle = '#ffffff';
+ sliceCtx.fillRect(0, 0, sliceCanvas.width, sliceH);
+ sliceCtx.drawImage(canvas, 0, slice.startY, canvas.width, sliceH, 0, 0, canvas.width, sliceH);
+ pdf.addImage(sliceCanvas.toDataURL('image/png'), 'PNG', 0, 0, pageWidth, sliceH / pxPerMm, undefined, 'FAST');
+ });
+
  pdf.save(sanitizeFileName(state.invoiceNumber) + '.pdf');
+ setInvoiceStatus('Invoice PDF exported successfully.', false);
  } catch (err) {
  console.error(err);
- alert('Could not export PDF. Please try again.');
+ setInvoiceStatus('Could not export PDF. Please try again.', true);
  } finally {
  elements.exportPdfBtn.textContent = old;
  elements.exportPdfBtn.disabled = false;
@@ -1651,7 +1741,7 @@
  const canvas = await makeCanvasFromInvoice();
  canvas.toBlob(function (blob) {
  if (!blob) {
- alert('Could not export PNG.');
+ setInvoiceStatus('Could not export PNG.', true);
  return;
  }
  const a = document.createElement('a');
@@ -1661,10 +1751,11 @@
  a.click();
  document.body.removeChild(a);
  URL.revokeObjectURL(a.href);
+ setInvoiceStatus('Invoice PNG exported successfully.', false);
  }, 'image/png');
  } catch (err) {
  console.error(err);
- alert('Could not export PNG. Please try again.');
+ setInvoiceStatus('Could not export PNG. Please try again.', true);
  } finally {
  elements.exportPngBtn.textContent = old;
  elements.exportPngBtn.disabled = false;
@@ -1700,19 +1791,35 @@
  });
 
  elements.saveBtn.addEventListener('click', function () {
- saveState();
+ if (saveState()) {
  flashSaveButton();
+ setInvoiceStatus('Invoice saved locally in your browser.', false);
+ }
  });
 
+ let resetArmed = false;
+ let resetTimer = null;
  elements.resetBtn.addEventListener('click', function () {
- const ok = window.confirm('Clear all invoice data and start fresh?');
- if (!ok) {
+ if (!resetArmed) {
+ resetArmed = true;
+ elements.resetBtn.textContent = 'Click again to confirm';
+ setInvoiceStatus('Click "Clear / Reset" again within 4 seconds to clear all invoice fields.', true);
+ clearTimeout(resetTimer);
+ resetTimer = setTimeout(function () {
+ resetArmed = false;
+ elements.resetBtn.textContent = 'Clear / Reset';
+ }, 4000);
  return;
  }
+ resetArmed = false;
+ clearTimeout(resetTimer);
+ elements.resetBtn.textContent = 'Clear / Reset';
  state = getDefaultState();
  localStorage.removeItem(STORAGE_KEY);
+ elements.senderLogo.value = '';
  fillFormFromState();
  rerenderAll();
+ setInvoiceStatus('Invoice cleared to defaults.', false);
  });
  }
 
