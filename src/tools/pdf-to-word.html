@@ -161,7 +161,7 @@
                     <a id="downloadBtn" class="btn btn-primary btn-lg" style="padding: 16px 44px; font-size: 1.1rem; border-radius: 12px; text-decoration: none; display: inline-block;">
                         Download Word (.docx)
                     </a>
-                    <button onclick="window.location.reload()" style="background: transparent; border: 1px solid var(--border); color: var(--text-secondary); padding: 10px 24px; border-radius: 10px; cursor: pointer; font-size: 0.9rem;">
+                    <button type="button" id="convertAnotherBtn" style="background: transparent; border: 1px solid var(--border); color: var(--text-secondary); padding: 10px 24px; border-radius: 10px; cursor: pointer; font-size: 0.9rem;">
                         Convert Another PDF
                     </button>
             </div>
@@ -376,15 +376,15 @@
 
             async function handleFile(file) {
                 if (!file.name.toLowerCase().endsWith('.pdf')) {
-                    alert('Please select a valid .pdf file.');
+                    OnlinePDFPro.Toast.error('Please select a valid .pdf file.');
                     return;
                 }
                 if (file.size > 50 * 1024 * 1024) {
-                    alert('File is too large. Maximum size is 50 MB.');
+                    OnlinePDFPro.Toast.error('File is too large. Maximum size is 50 MB.');
                     return;
                 }
                 if (!(await hasPdfSignature(file))) {
-                    alert('The selected file is not a valid PDF (its contents do not start with a PDF header).');
+                    OnlinePDFPro.Toast.error('The selected file is not a valid PDF (its contents do not start with a PDF header).');
                     return;
                 }
 
@@ -439,7 +439,7 @@
                             await validateDocxBlob(blob);
                         } catch (serverErr) {
                             if (isSyntheticTest) throw serverErr;
-                            console.warn('Remote PDF-to-Word gateway unavailable, converting locally in browser:', serverErr.message);
+                            console.warn('Remote PDF-to-Word gateway unavailable, using fallback converter:', serverErr.message);
                             blob = await buildLocalDocxFromPdf(arrayBuffer);
                             await validateDocxBlob(blob);
                         }
@@ -461,12 +461,23 @@
 
                 } catch (err) {
                     console.error('PDF to Word conversion error:', err);
-                    alert('Error: ' + err.message);
+                    OnlinePDFPro.Toast.error('Error: ' + err.message);
                     uploadZone.style.display = 'block'; fileInput.value = '';
                     processingSection.style.display = 'none';
                     turnstileToken = '';
                     if (window.turnstile && turnstileWidgetId !== null) window.turnstile.reset(turnstileWidgetId);
                 }
+            }
+            const convertAnotherBtn = document.getElementById('convertAnotherBtn');
+            if (convertAnotherBtn) {
+                convertAnotherBtn.addEventListener('click', () => {
+                    resultsSection.style.display = 'none';
+                    processingSection.style.display = 'none';
+                    uploadZone.style.display = 'block';
+                    fileInput.value = '';
+                    turnstileToken = '';
+                    if (window.turnstile && turnstileWidgetId !== null) window.turnstile.reset(turnstileWidgetId);
+                });
             }
         })();
     </script>

@@ -253,8 +253,8 @@
  }
 
  .btn-reset {
- background: linear-gradient(135deg, #64748b, #475569);
- box-shadow: 0 10px 22px rgba(71, 85, 105, 0.25);
+ background: #6e520e;
+ box-shadow: 0 8px 20px rgba(139, 105, 20, 0.22);
  }
 
  .range-wrap {
@@ -442,7 +442,7 @@
 
  <div class="upload-zone glass-card fade-in" id="dropArea" style="cursor:pointer; animation-delay:0.2s;">
  <p class="upload-text">Drop your PDF here or click to upload</p>
- <p class="upload-hint">Your PDF is processed locally in this browser for this tool; it is not uploaded to a conversion server.</p>
+ <p class="upload-hint">Select a PDF file to convert its pages to JPG images.</p>
  <button class="btn btn-primary upload-btn" id="chooseBtn">Choose PDF File</button>
  <input type="file" id="fileInput" accept=".pdf,application/pdf" hidden>
  </div>
@@ -902,7 +902,7 @@
  setStatus('Extracted ' + selectedIndices.length + ' page(s) as a single PDF.');
  } catch (err) {
  console.error(err);
- alert('Could not extract selected pages as PDF.');
+ OnlinePDFPro.Toast.error('Could not extract selected pages as PDF.');
  } finally {
  elements.extractSingleBtn.disabled = false;
  elements.extractSingleBtn.textContent = oldText;
@@ -936,7 +936,7 @@
  setStatus('Downloaded ' + selectedIndices.length + ' high-quality 4K JPG image(s).');
  } catch (err) {
  console.error(err);
- alert('Could not download selected pages as 4K images.');
+ OnlinePDFPro.Toast.error('Could not download selected pages as 4K images.');
  } finally {
  elements.downloadImagesBtn.disabled = false;
  elements.downloadImagesBtn.textContent = oldText;
@@ -968,7 +968,7 @@
  setStatus('Downloaded page ' + pageNum + ' as a 4K JPG image.');
  } catch (err) {
  console.error(err);
- alert('Could not download the selected page as a 4K image.');
+ OnlinePDFPro.Toast.error('Could not download the selected page as a 4K image.');
  } finally {
  elements.downloadSingleImageBtn.disabled = false;
  elements.downloadSingleImageBtn.textContent = oldText;
@@ -984,7 +984,7 @@
  }
 
  if (typeof JSZip === 'undefined') {
- alert('ZIP library is not available.');
+ OnlinePDFPro.Toast.error('ZIP library is not available.');
  return;
  }
 
@@ -1018,7 +1018,7 @@
  setStatus('Created ZIP with ' + selectedIndices.length + ' high-quality 4K JPG image(s).');
  } catch (err) {
  console.error(err);
- alert('Could not build image ZIP from selected pages.');
+ OnlinePDFPro.Toast.error('Could not build image ZIP from selected pages.');
  } finally {
  elements.extractZipBtn.disabled = false;
  elements.extractZipBtn.textContent = oldText;
@@ -1031,7 +1031,7 @@
  return;
  }
  if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') {
- alert('Please choose a valid PDF file.');
+ OnlinePDFPro.Toast.error('Please choose a valid PDF file.');
  return;
  }
 
@@ -1081,7 +1081,7 @@
  } catch (err) {
  hideProgress();
  console.error(err);
- alert('Unable to open this PDF. Please try another file.');
+ OnlinePDFPro.Toast.error('Unable to open this PDF. Please try another file.');
  }
  }
 

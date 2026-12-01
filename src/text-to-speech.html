@@ -9,7 +9,7 @@
 <!-- ===== MUST HAVE SEO META TAGS ===== -->
 <!-- Primary Meta Tags -->
 <title>Text to Speech Online Free | OnlinePDFPro</title>
-<meta name="description" content="Convert text to speech free online. Listen to text with natural-sounding voices in multiple languages. No signup required.">
+<meta name="description" content="Convert text to speech online. Listen to text with natural-sounding voices in multiple languages.">
 <meta name="author" content="OnlinePDFPro">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
 <link rel="canonical" href="https://onlinepdfpro.com/text-to-speech">
@@ -18,7 +18,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://onlinepdfpro.com/text-to-speech">
 <meta property="og:title" content="Text to Speech Online Free | OnlinePDFPro">
-<meta property="og:description" content="Convert text to speech free online. Listen to text with natural-sounding voices in multiple languages. No signup required.">
+<meta property="og:description" content="Convert text to speech online. Listen to text with natural-sounding voices in multiple languages.">
 <meta property="og:image" content="https://onlinepdfpro.com/og-image.jpg">
 <meta property="og:site_name" content="OnlinePDFPro">
 <meta property="og:locale" content="en_US">
@@ -27,7 +27,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:url" content="https://onlinepdfpro.com/text-to-speech">
 <meta name="twitter:title" content="Text to Speech Online Free | OnlinePDFPro">
-<meta name="twitter:description" content="Convert text to speech free online. Listen to text with natural-sounding voices in multiple languages. No signup required.">
+<meta name="twitter:description" content="Convert text to speech online. Listen to text with natural-sounding voices in multiple languages.">
 <meta name="twitter:image" content="https://onlinepdfpro.com/og-image.jpg">
 
 <!-- Favicons -->
@@ -45,35 +45,15 @@
 <link rel="stylesheet" href="css/style.css?v=96">
  <link rel="stylesheet" href="css/mobile-fix-v2.css">
  <link rel="stylesheet" href="css/tools-v2.css">
- <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
- <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
- <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
  <style>
  body {
  color: var(--text-primary) !important;
- }
-
- header {
-
- padding: 20px;
- box-shadow: 0 2px 10px rgba(0, 0, 0,.05)
- }
-
- header h1,
- header h1 a {
- color: #fff !important;
- text-decoration: none
  }
 
  .container {
  max-width: 1120px;
  margin: 0 auto;
  padding: 0 20px
- }
-
- header h1 {
- margin: 0;
- font-size: 24px
  }
 
  .audio-container {
@@ -156,7 +136,8 @@
  transition:.3s
  }
 
- .upload-box:hover {
+ .upload-box:hover,
+ .upload-box.dragover {
  border-color: var(--accent);
  background: var(--surface-2)
  }
@@ -165,6 +146,35 @@
  border-color: #10b981;
  border-style: solid;
  background: rgba(16, 185, 129, 0.1)
+ }
+
+ .tts-status {
+ display: none;
+ margin: 16px 0;
+ padding: 12px 16px;
+ border-radius: 12px;
+ font-size: 14px;
+ font-weight: 600;
+ text-align: center;
+ border: 1px solid var(--border);
+ background: var(--surface-2);
+ color: var(--text-primary);
+ }
+
+ .tts-status.show {
+ display: block;
+ }
+
+ .tts-status.success {
+ background: rgba(16, 185, 129, 0.14);
+ border-color: rgba(16, 185, 129, 0.4);
+ color: #10b981;
+ }
+
+ .tts-status.error {
+ background: rgba(239, 68, 68, 0.14);
+ border-color: rgba(239, 68, 68, 0.4);
+ color: #ef4444;
  }
 
  .stats-row {
@@ -186,14 +196,14 @@
 
  .player-section {
  margin: 30px 0;
- padding: 40px;
- background: linear-gradient(135deg, #1e293b, #334155);
- border-radius: 24px;
+ padding: 36px;
+ background: #8b6914;
+ border-radius: 16px;
  text-align: center
  }
 
  .now-playing {
- color: rgba(255, 255, 255,.7);
+ color: rgba(255, 255, 255, 0.82);
  font-size: 14px;
  margin-bottom: 15px
  }
@@ -223,9 +233,9 @@
 
  .wave-bar {
  width: 8px;
- background: linear-gradient(180deg, #10b981, #2563eb);
+ background: #f0ebe2;
  border-radius: 4px;
- animation: wave.8s ease-in-out infinite
+ animation: wave .8s ease-in-out infinite
  }
 
  .wave-bar:nth-child(1) {
@@ -292,25 +302,28 @@
  background: linear-gradient(135deg, #10b981, #059669);
  border: none;
  cursor: pointer;
- font-size: 40px;
+ font-size: 36px;
  color: #fff;
- box-shadow: 0 15px 40px rgba(16, 185, 129,.4);
- transition:.3s;
- margin: 20px 0
+ box-shadow: 0 15px 40px rgba(16, 185, 129, 0.4);
+ transition: transform 0.2s ease, background 0.2s ease;
+ margin: 20px auto;
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
  }
 
  .play-btn:hover {
- transform: scale(1.1)
+ transform: scale(1.08)
  }
 
  .play-btn.playing {
  background: linear-gradient(135deg, #ef4444, #dc2626);
- box-shadow: 0 15px 40px rgba(239, 68, 68,.4)
+ box-shadow: 0 15px 40px rgba(239, 68, 68, 0.4)
  }
 
  .play-btn.paused {
  background: linear-gradient(135deg, #f59e0b, #d97706);
- box-shadow: 0 15px 40px rgba(245, 158, 11,.4)
+ box-shadow: 0 15px 40px rgba(245, 158, 11, 0.4)
  }
 
  .progress-container {
@@ -321,7 +334,7 @@
  .progress-bar-audio {
  width: 100%;
  height: 12px;
- background: rgba(255, 255, 255,.2);
+ background: rgba(255, 255, 255, 0.2);
  border-radius: 10px;
  overflow: hidden
  }
@@ -331,13 +344,13 @@
  background: linear-gradient(90deg, #10b981, #2563eb);
  border-radius: 10px;
  width: 0;
- transition: width.3s
+ transition: width 0.3s ease
  }
 
  .time-display {
  display: flex;
  justify-content: space-between;
- color: rgba(255, 255, 255,.7);
+ color: rgba(255, 255, 255, 0.8);
  font-size: 14px;
  margin-top: 10px
  }
@@ -352,20 +365,24 @@
  }
 
  .ctrl-btn {
- width: 50px;
- height: 50px;
+ width: 48px;
+ height: 48px;
  border-radius: 50%;
- background: rgba(255, 255, 255,.1);
- border: none;
+ background: rgba(255, 255, 255, 0.16);
+ border: 1px solid rgba(255, 255, 255, 0.22);
  cursor: pointer;
  font-size: 20px;
+ font-weight: 700;
  color: #fff;
- transition:.3s
+ transition: background 0.2s ease, transform 0.2s ease;
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
  }
 
  .ctrl-btn:hover {
- background: rgba(255, 255, 255,.25);
- transform: scale(1.1)
+ background: rgba(255, 255, 255, 0.28);
+ transform: scale(1.08)
  }
 
  .speed-display {
@@ -636,10 +653,17 @@
  </div>
  <div class="input-section" id="pdfTab">
  <div class="upload-box" id="uploadBox" onclick="document.getElementById('pdfInput').click()">
- <div style="font-size:48px;margin-bottom:15px"></div>
+ <div style="margin-bottom:14px;color:var(--accent);display:flex;justify-content:center;">
+ <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+ <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+ <polyline points="14 2 14 8 20 8"></polyline>
+ <line x1="16" y1="13" x2="8" y2="13"></line>
+ <line x1="16" y1="17" x2="8" y2="17"></line>
+ </svg>
+ </div>
  <p style="font-size:18px;color:var(--text-primary);margin:0 0 10px">Drop your PDF here or Click to Upload</p>
- <p style="font-size:14px;color:var(--text-secondary);margin:0">Text will be extracted and converted to speech</p>
- <button class="btn btn-primary upload-btn" type="button">Choose PDF File</button>
+ <p style="font-size:14px;color:var(--text-secondary);margin:0 0 16px">Text will be extracted and converted to speech</p>
+ <button class="btn btn-primary upload-btn" type="button" onclick="event.stopPropagation();document.getElementById('pdfInput').click()">Choose PDF File</button>
  <input type="file" id="pdfInput" accept=".pdf" hidden>
  </div>
  <p id="pdfFileName"
@@ -650,6 +674,7 @@
  <div class="stat-badge" id="charCount">Characters: 0</div>
  <div class="stat-badge" id="readTime">Reading Time: ~0 min</div>
  </div>
+ <div id="ttsStatus" class="tts-status" role="status" aria-live="polite"></div>
  <div class="player-section">
  <div class="now-playing">Now Playing</div>
  <div class="now-playing-text" id="nowPlayingText">— No text loaded —</div>
@@ -664,7 +689,9 @@
  <div class="wave-bar"></div>
  <div class="wave-bar"></div>
  </div>
- <button class="play-btn" id="playBtn" onclick="togglePlay()">▶️</button>
+ <button type="button" class="play-btn" id="playBtn" aria-label="Play speech" title="Play" onclick="togglePlay()">
+ <svg width="38" height="38" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="margin-left:4px;"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+ </button>
  <div class="progress-container">
  <div class="progress-bar-audio">
  <div class="progress-fill-audio" id="progressFill"></div>
@@ -672,11 +699,15 @@
  <div class="time-display"><span id="currentTime">0:00</span><span id="totalTime">0:00</span></div>
  </div>
  <div class="controls-row">
- <button class="ctrl-btn" onclick="restartAudio()" title="Restart">⏮️</button>
- <button class="ctrl-btn" onclick="decreaseSpeed()" title="Slower"></button>
+ <button type="button" class="ctrl-btn" onclick="restartAudio()" title="Restart" aria-label="Restart playback">
+ <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="19 20 9 12 19 4 19 20"></polygon><line x1="5" y1="19" x2="5" y2="5"></line></svg>
+ </button>
+ <button type="button" class="ctrl-btn" id="slowerBtn" onclick="decreaseSpeed()" title="Slower" aria-label="Decrease speed">−</button>
  <div class="speed-display" id="speedDisplay">1.0x</div>
- <button class="ctrl-btn" onclick="increaseSpeed()" title="Faster"></button>
- <button class="ctrl-btn" onclick="stopAudio()" title="Stop">⏹️</button>
+ <button type="button" class="ctrl-btn" id="fasterBtn" onclick="increaseSpeed()" title="Faster" aria-label="Increase speed">+</button>
+ <button type="button" class="ctrl-btn" onclick="stopAudio()" title="Stop" aria-label="Stop playback">
+ <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"></rect></svg>
+ </button>
  </div>
  </div>
  <div class="settings-section">
@@ -713,18 +744,15 @@
  </div>
  </div>
  <div class="quick-actions">
- <button onclick="copyText()" class="action-btn"
- style="background:linear-gradient(135deg,#8b5cf6,#7c3aed)"> Copy Text</button>
- <button onclick="clearText()" class="action-btn"
- style="background:linear-gradient(135deg,#64748b,#475569)"> Clear</button>
- <button onclick="downloadText()" class="action-btn"
- style="background:linear-gradient(135deg,#10b981,#059669)"> Download TXT</button>
- <button class="action-btn" id="dlAudioBtn" disabled aria-describedby="audioExportNotice"
- style="background:linear-gradient(135deg,#f59e0b,#d97706)"> Audio export unavailable</button>
- <p id="audioExportNotice" style="color:var(--text-secondary);font-size:0.88rem;line-height:1.5">Browser speech playback does not provide an audio file. MP3 export is unavailable until a supported audio service is connected.</p>
+ <button type="button" onclick="copyText()" class="action-btn"
+ style="background:#8b6914">Copy Text</button>
+ <button type="button" onclick="clearText()" class="action-btn"
+ style="background:#6e520e">Clear</button>
+ <button type="button" onclick="downloadText()" class="action-btn"
+ style="background:#087a50">Download TXT</button>
  </div>
  <div class="history-section">
- <h3> Recent History</h3>
+ <h3>Recent History</h3>
  <div class="history-list" id="historyList">
  <p style="text-align:center;color:#94a3b8;padding:20px">No history yet.</p>
  </div>
@@ -735,7 +763,12 @@
 
 </main>
  <script src="/js/vendor/pdfjs/pdf.min.js"></script>
- <script defer src="js/tts-engine.js"></script>
+ <script>
+ if (window.pdfjsLib && pdfjsLib.GlobalWorkerOptions) {
+ pdfjsLib.GlobalWorkerOptions.workerSrc = '/js/vendor/pdfjs/pdf.worker.min.js';
+ }
+ </script>
+ <script defer src="js/tts-engine.js?v=96"></script>
  <script defer src="counter.js"></script>
 <!-- Schema.org Structured Data -->
 <script type="application/ld+json">

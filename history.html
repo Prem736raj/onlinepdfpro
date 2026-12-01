@@ -4,7 +4,7 @@
 <head>
     <!-- Fix: Force scroll to top on page load (prevents blank-page bug) -->
 
- <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://challenges.cloudflare.com https://checkout.razorpay.com https://www.googletagmanager.com https://pagead2.googlesyndication.com https://adservice.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://www.clarity.ms https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; frame-src 'self' https://challenges.cloudflare.com https://api.razorpay.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://pagead2.googlesyndication.com https://www.google.com; object-src 'none'; connect-src 'self' https://onlinepdfpro-proxy.prem736raj.workers.dev https://*.supabase.co https://api.ocr.space https://api.imgbb.com https://tmpfiles.org https://api.razorpay.com https://lumberjack.razorpay.com https://challenges.cloudflare.com https://cdn.jsdelivr.net https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://pagead2.googlesyndication.com https://adservice.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://*.clarity.ms https://cloudflareinsights.com https://huggingface.co https://*.huggingface.co https://*.hf.co blob: data:; worker-src 'self' blob:;">
+ <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://challenges.cloudflare.com https://www.googletagmanager.com https://pagead2.googlesyndication.com https://adservice.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://www.clarity.ms https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; frame-src 'self' https://challenges.cloudflare.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://pagead2.googlesyndication.com https://www.google.com; object-src 'none'; connect-src 'self' https://onlinepdfpro-proxy.prem736raj.workers.dev https://api.ocr.space https://api.imgbb.com https://tmpfiles.org https://challenges.cloudflare.com https://cdn.jsdelivr.net https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://pagead2.googlesyndication.com https://adservice.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://*.clarity.ms https://cloudflareinsights.com https://huggingface.co https://*.huggingface.co https://*.hf.co blob: data:; worker-src 'self' blob:;">
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
@@ -514,10 +514,7 @@
  <span class="logo-text">OnlinePDFPro</span>
  </a>
  <nav class="nav" id="nav">
- <a href="/tools" class="nav-link">All Tools</a>
- <a href="/about" class="nav-link">About</a>
- 
- <a class="nav-link mobile-only-nav" href="/history">History</a> <a href="#" id="pwaNavInstall" class="nav-link pwa-install-link" onclick="triggerPwaInstall(event)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg> Install App</a>
+ <a href="/tools" class="nav-link">PDF Tools</a>
  </nav>
  <div class="header-actions">
 
@@ -758,7 +755,7 @@
  try {
  const entry = await OnlinePDFPro.HistoryDB.getFile(id);
  if (!entry || !entry.blob) {
- alert('File not found in storage. It may have been cleared by your browser.');
+ OnlinePDFPro.Toast.error('File not found in storage. It may have been cleared by your browser.');
  return;
  }
  const url = URL.createObjectURL(entry.blob);
@@ -770,12 +767,19 @@
  document.body.removeChild(a);
  URL.revokeObjectURL(url);
  } catch (err) {
- alert('Download failed: ' + err.message);
+ OnlinePDFPro.Toast.error('Download failed: ' + err.message);
  }
  }
 
+ const _pendingDeletes = new Map();
  async function deleteEntry(id) {
- if (!confirm('Remove this item from history?')) return;
+ if (!_pendingDeletes.get(id)) {
+ _pendingDeletes.set(id, true);
+ OnlinePDFPro.Toast.info('Click delete again within 4 seconds to confirm removal.', 4000);
+ setTimeout(() => _pendingDeletes.delete(id), 4000);
+ return;
+ }
+ _pendingDeletes.delete(id);
  try {
  await OnlinePDFPro.HistoryDB.deleteEntry(id);
  const card = document.getElementById('card-' + id);
@@ -786,23 +790,31 @@
  setTimeout(() => loadHistory(), 300);
  }
  } catch (err) {
- alert('Delete failed: ' + err.message);
+ OnlinePDFPro.Toast.error('Delete failed: ' + err.message);
  }
  }
 
+ let _pendingClearAll = false;
  async function clearAllHistory() {
- if (!confirm('Permanently delete all history items? This cannot be undone.')) return;
+ if (!_pendingClearAll) {
+ _pendingClearAll = true;
+ OnlinePDFPro.Toast.info('Click Clear All again within 4 seconds to permanently remove all history.', 4000);
+ setTimeout(() => { _pendingClearAll = false; }, 4000);
+ return;
+ }
+ _pendingClearAll = false;
  try {
  await OnlinePDFPro.HistoryDB.clearAll();
  loadHistory();
+ OnlinePDFPro.Toast.show('History cleared.');
  } catch (err) {
- alert('Clear failed: ' + err.message);
+ OnlinePDFPro.Toast.error('Clear failed: ' + err.message);
  }
  }
 
  // Initialize
  document.addEventListener('DOMContentLoaded', loadHistory);
  </script>
-<aside id="cookieConsentBanner" class="cookie-consent-banner" role="region" aria-label="Cookie Consent &amp; Privacy Choices" style="display:none;"><div class="cookie-consent-container"><div class="cookie-consent-text"><p><strong>Cookie &amp; Privacy Notice:</strong> OnlinePDFPro uses cookies to analyze site traffic, personalize content, and serve relevant advertisements via Google AdSense. Your document files are always processed 100% locally in your browser and are never uploaded or stored. Learn more in our <a href="/privacy">Privacy &amp; Cookie Policy</a>.</p></div><div class="cookie-consent-actions"><button type="button" id="cookieConsentAccept" class="cookie-btn cookie-btn-accept">Accept All Cookies</button><button type="button" id="cookieConsentDecline" class="cookie-btn cookie-btn-decline">Essential Only</button></div></div></aside></body>
+<aside id="cookieConsentBanner" class="cookie-consent-banner" role="region" aria-label="Cookie Consent &amp; Privacy Choices" style="display:none;"><div class="cookie-consent-container"><div class="cookie-consent-text"><p><strong>Cookie &amp; Privacy Notice:</strong> OnlinePDFPro uses cookies to analyze site traffic, personalize content, and serve relevant advertisements via Google AdSense. Learn more in our <a href="/privacy">Privacy &amp; Cookie Policy</a>.</p></div><div class="cookie-consent-actions"><button type="button" id="cookieConsentAccept" class="cookie-btn cookie-btn-accept">Accept All Cookies</button><button type="button" id="cookieConsentDecline" class="cookie-btn cookie-btn-decline">Essential Only</button></div></div></aside></body>
 
 </html>

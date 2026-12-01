@@ -4,7 +4,7 @@
 <head>
     <!-- Fix: Force scroll to top on page load (prevents blank-page bug) -->
    
- <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://challenges.cloudflare.com https://checkout.razorpay.com https://www.googletagmanager.com https://pagead2.googlesyndication.com https://adservice.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://www.clarity.ms https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; frame-src 'self' https://challenges.cloudflare.com https://api.razorpay.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://pagead2.googlesyndication.com https://www.google.com; object-src 'none'; connect-src 'self' https://onlinepdfpro-proxy.prem736raj.workers.dev https://*.supabase.co https://api.ocr.space https://api.imgbb.com https://tmpfiles.org https://api.razorpay.com https://lumberjack.razorpay.com https://challenges.cloudflare.com https://cdn.jsdelivr.net https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://pagead2.googlesyndication.com https://adservice.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://*.clarity.ms https://cloudflareinsights.com https://huggingface.co https://*.huggingface.co https://*.hf.co blob: data:; worker-src 'self' blob:;">
+ <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://challenges.cloudflare.com https://www.googletagmanager.com https://pagead2.googlesyndication.com https://adservice.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://www.clarity.ms https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; frame-src 'self' https://challenges.cloudflare.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://pagead2.googlesyndication.com https://www.google.com; object-src 'none'; connect-src 'self' https://onlinepdfpro-proxy.prem736raj.workers.dev https://api.ocr.space https://api.imgbb.com https://tmpfiles.org https://challenges.cloudflare.com https://cdn.jsdelivr.net https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://pagead2.googlesyndication.com https://adservice.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://*.clarity.ms https://cloudflareinsights.com https://huggingface.co https://*.huggingface.co https://*.hf.co blob: data:; worker-src 'self' blob:;">
  <!-- Primary Meta Tags -->
  <meta charset="UTF-8">
  <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -253,8 +253,8 @@
  }
 
  .btn-reset {
- background: linear-gradient(135deg, #64748b, #475569);
- box-shadow: 0 10px 22px rgba(71, 85, 105, 0.25);
+ background: #6e520e;
+ box-shadow: 0 8px 20px rgba(139, 105, 20, 0.22);
  }
 
  .range-wrap {
@@ -442,7 +442,7 @@
 
  <div class="upload-zone glass-card fade-in" id="dropArea" style="cursor:pointer; animation-delay:0.2s;">
  <p class="upload-text">Drop your PDF here or click to upload</p>
- <p class="upload-hint">Your PDF is processed locally in this browser for this tool; it is not uploaded to a conversion server.</p>
+ <p class="upload-hint">Select a PDF file to convert its pages to JPG images.</p>
  <button class="btn btn-primary upload-btn" id="chooseBtn">Choose PDF File</button>
  <input type="file" id="fileInput" accept=".pdf,application/pdf" hidden>
  </div>
@@ -902,7 +902,7 @@
  setStatus('Extracted ' + selectedIndices.length + ' page(s) as a single PDF.');
  } catch (err) {
  console.error(err);
- alert('Could not extract selected pages as PDF.');
+ OnlinePDFPro.Toast.error('Could not extract selected pages as PDF.');
  } finally {
  elements.extractSingleBtn.disabled = false;
  elements.extractSingleBtn.textContent = oldText;
@@ -936,7 +936,7 @@
  setStatus('Downloaded ' + selectedIndices.length + ' high-quality 4K JPG image(s).');
  } catch (err) {
  console.error(err);
- alert('Could not download selected pages as 4K images.');
+ OnlinePDFPro.Toast.error('Could not download selected pages as 4K images.');
  } finally {
  elements.downloadImagesBtn.disabled = false;
  elements.downloadImagesBtn.textContent = oldText;
@@ -968,7 +968,7 @@
  setStatus('Downloaded page ' + pageNum + ' as a 4K JPG image.');
  } catch (err) {
  console.error(err);
- alert('Could not download the selected page as a 4K image.');
+ OnlinePDFPro.Toast.error('Could not download the selected page as a 4K image.');
  } finally {
  elements.downloadSingleImageBtn.disabled = false;
  elements.downloadSingleImageBtn.textContent = oldText;
@@ -984,7 +984,7 @@
  }
 
  if (typeof JSZip === 'undefined') {
- alert('ZIP library is not available.');
+ OnlinePDFPro.Toast.error('ZIP library is not available.');
  return;
  }
 
@@ -1018,7 +1018,7 @@
  setStatus('Created ZIP with ' + selectedIndices.length + ' high-quality 4K JPG image(s).');
  } catch (err) {
  console.error(err);
- alert('Could not build image ZIP from selected pages.');
+ OnlinePDFPro.Toast.error('Could not build image ZIP from selected pages.');
  } finally {
  elements.extractZipBtn.disabled = false;
  elements.extractZipBtn.textContent = oldText;
@@ -1031,7 +1031,7 @@
  return;
  }
  if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') {
- alert('Please choose a valid PDF file.');
+ OnlinePDFPro.Toast.error('Please choose a valid PDF file.');
  return;
  }
 
@@ -1081,7 +1081,7 @@
  } catch (err) {
  hideProgress();
  console.error(err);
- alert('Unable to open this PDF. Please try another file.');
+ OnlinePDFPro.Toast.error('Unable to open this PDF. Please try another file.');
  }
  }
 
@@ -1176,7 +1176,7 @@
  updateStats();
  </script>
  <script defer src="/js/app.js?v=96"></script>
-<aside id="cookieConsentBanner" class="cookie-consent-banner" role="region" aria-label="Cookie Consent &amp; Privacy Choices" style="display:none;"><div class="cookie-consent-container"><div class="cookie-consent-text"><p><strong>Cookie &amp; Privacy Notice:</strong> OnlinePDFPro uses cookies to analyze site traffic, personalize content, and serve relevant advertisements via Google AdSense. Your document files are always processed 100% locally in your browser and are never uploaded or stored. Learn more in our <a href="/privacy">Privacy &amp; Cookie Policy</a>.</p></div><div class="cookie-consent-actions"><button type="button" id="cookieConsentAccept" class="cookie-btn cookie-btn-accept">Accept All Cookies</button><button type="button" id="cookieConsentDecline" class="cookie-btn cookie-btn-decline">Essential Only</button></div></div></aside></body>
+<aside id="cookieConsentBanner" class="cookie-consent-banner" role="region" aria-label="Cookie Consent &amp; Privacy Choices" style="display:none;"><div class="cookie-consent-container"><div class="cookie-consent-text"><p><strong>Cookie &amp; Privacy Notice:</strong> OnlinePDFPro uses cookies to analyze site traffic, personalize content, and serve relevant advertisements via Google AdSense. Learn more in our <a href="/privacy">Privacy &amp; Cookie Policy</a>.</p></div><div class="cookie-consent-actions"><button type="button" id="cookieConsentAccept" class="cookie-btn cookie-btn-accept">Accept All Cookies</button><button type="button" id="cookieConsentDecline" class="cookie-btn cookie-btn-decline">Essential Only</button></div></div></aside></body>
 
 </html>
 

@@ -4,7 +4,7 @@
 <head>
     <!-- Fix: Force scroll to top on page load (prevents blank-page bug) -->
    
- <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://challenges.cloudflare.com https://checkout.razorpay.com https://www.googletagmanager.com https://pagead2.googlesyndication.com https://adservice.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://www.clarity.ms https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; frame-src 'self' https://challenges.cloudflare.com https://api.razorpay.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://pagead2.googlesyndication.com https://www.google.com; object-src 'none'; connect-src 'self' https://onlinepdfpro-proxy.prem736raj.workers.dev https://*.supabase.co https://api.ocr.space https://api.imgbb.com https://tmpfiles.org https://api.razorpay.com https://lumberjack.razorpay.com https://challenges.cloudflare.com https://cdn.jsdelivr.net https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://pagead2.googlesyndication.com https://adservice.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://*.clarity.ms https://cloudflareinsights.com https://huggingface.co https://*.huggingface.co https://*.hf.co blob: data:; worker-src 'self' blob:;">
+ <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://challenges.cloudflare.com https://www.googletagmanager.com https://pagead2.googlesyndication.com https://adservice.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://www.clarity.ms https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; frame-src 'self' https://challenges.cloudflare.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://pagead2.googlesyndication.com https://www.google.com; object-src 'none'; connect-src 'self' https://onlinepdfpro-proxy.prem736raj.workers.dev https://api.ocr.space https://api.imgbb.com https://tmpfiles.org https://challenges.cloudflare.com https://cdn.jsdelivr.net https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://pagead2.googlesyndication.com https://adservice.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://*.clarity.ms https://cloudflareinsights.com https://huggingface.co https://*.huggingface.co https://*.hf.co blob: data:; worker-src 'self' blob:;">
  <!-- Primary Meta Tags -->
  <meta charset="UTF-8">
  <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -30,7 +30,7 @@
  <meta name="twitter:url" content="https://onlinepdfpro.com/resume-cv-builder">
  <meta name="twitter:title" content="Resume and CV Builder Free Online | OnlinePDFPro">
  <meta name="twitter:description"
- content="Create and export polished resumes and CVs to PDF, DOCX, or TXT with full browser-only processing.">
+ content="Create and export polished resumes and CVs to PDF, DOCX, or TXT.">
  <meta name="twitter:image" content="https://onlinepdfpro.com/og-image.jpg">
 
  <!-- Favicons -->
@@ -303,8 +303,8 @@
  }
 
  .btn-reset {
- background: linear-gradient(135deg, #64748b, #475569);
- box-shadow: 0 10px 24px rgba(71, 85, 105, 0.24);
+ background: #6e520e;
+ box-shadow: 0 8px 20px rgba(139, 105, 20, 0.22);
  }
 
  .btn-action:hover,
@@ -945,7 +945,7 @@
  <section class="panel-card" aria-label="Resume form panel">
  <div class="panel-head">
  <h2>Resume Form</h2>
- <span class="privacy-pill">Local editing • No signup</span>
+ <span class="privacy-pill">PDF, DOCX &amp; TXT export</span>
  </div>
  <div class="panel-body" id="builderForm">
  <div class="controls-grid">
@@ -981,7 +981,10 @@
  </div>
  <div class="control-group">
  <label for="photoInput">Photo (Optional)</label>
- <input class="input" id="photoInput" type="file" accept="image/*">
+ <div style="display:flex; gap:8px; align-items:center;">
+ <input class="input" id="photoInput" type="file" accept="image/*" style="flex:1;">
+ <button type="button" class="btn-small btn-minus" id="removePhotoBtn" style="white-space:nowrap;">Remove</button>
+ </div>
  </div>
  </div>
 
@@ -1068,6 +1071,7 @@
  </div>
  </section>
 
+ <div id="builderStatus" role="status" aria-live="polite" style="font-size:13px; font-weight:600; min-height:18px; color:var(--text-secondary);"></div>
  <div class="btn-row">
  <button type="button" class="btn-action btn-pdf" id="exportPdfBtn">Export PDF</button>
  <button type="button" class="btn-action btn-pdf" id="exportDocxBtn">Export DOCX</button>
@@ -1135,9 +1139,8 @@
  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320">' +
  '<defs><linearGradient id="g" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs>' +
  '<rect width="320" height="320" fill="url(#g)"/>' +
- '<circle cx="160" cy="124" r="58" fill="#dbeafe" opacity="0.95"/>' +
- '<path d="M74 276c10-48 44-82 86-82s76 34 86 82" fill="#dbeafe" opacity="0.95"/>' +
- '<text x="160" y="300" text-anchor="middle" font-family="Arial, sans-serif" font-size="28" fill="#0f172a" font-weight="700">Aarav Mehta</text>' +
+ '<circle cx="160" cy="126" r="56" fill="#dbeafe" opacity="0.95"/>' +
+ '<path d="M72 284c12-52 46-88 88-88s76 36 88 88" fill="#dbeafe" opacity="0.95"/>' +
  '</svg>';
  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
  }
@@ -1285,12 +1288,21 @@
  addCertificationBtn: document.getElementById('addCertificationBtn'),
  sectionOrderList: document.getElementById('sectionOrderList'),
  resumePreview: document.getElementById('resumePreview'),
+ elements_photo_placeholder: null,
+ removePhotoBtn: document.getElementById('removePhotoBtn'),
+ builderStatus: document.getElementById('builderStatus'),
  exportPdfBtn: document.getElementById('exportPdfBtn'),
  exportDocxBtn: document.getElementById('exportDocxBtn'),
  exportTxtBtn: document.getElementById('exportTxtBtn'),
  saveBtn: document.getElementById('saveBtn'),
  resetBtn: document.getElementById('resetBtn')
  };
+
+ function setBuilderStatus(message, isError) {
+ if (!elements.builderStatus) return;
+ elements.builderStatus.textContent = message || '';
+ elements.builderStatus.style.color = isError ? '#ef4444' : '#10b981';
+ }
 
  function sanitizeName(name) {
  return (name || 'resume')
@@ -1403,10 +1415,17 @@
  }
 
  function saveState(manual) {
- if (!manual) {
- return;
- }
+ try {
  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+ if (manual) {
+ setBuilderStatus('Resume progress saved locally in your browser.', false);
+ }
+ return true;
+ } catch (err) {
+ console.error('Failed to save resume state', err);
+ setBuilderStatus('Could not save progress (browser storage full — try a smaller photo).', true);
+ return false;
+ }
  }
 
  function fillFormFromState() {
@@ -1796,11 +1815,12 @@
  const file = event.target.files && event.target.files[0];
  if (!file) {
  state.photo = '';
+ saveState();
  renderPreview();
  return;
  }
  if (!/^image\//i.test(file.type)) {
- alert('Please select a valid image file for profile photo.');
+ setBuilderStatus('Please select a valid image file (JPG, PNG, or WebP) for your profile photo.', true);
  return;
  }
  const reader = new FileReader();
@@ -1808,9 +1828,20 @@
  state.photo = String(reader.result || '');
  saveState();
  renderPreview();
+ setBuilderStatus('Profile photo updated.', false);
  };
  reader.readAsDataURL(file);
  });
+
+ if (elements.removePhotoBtn) {
+ elements.removePhotoBtn.addEventListener('click', function () {
+ state.photo = '';
+ elements.photoInput.value = '';
+ saveState();
+ renderPreview();
+ setBuilderStatus('Profile photo removed.', false);
+ });
+ }
 
  if (elements.templateGallery) {
  elements.templateGallery.addEventListener('click', function (event) {
@@ -1824,6 +1855,7 @@
  }
  state.template = selected;
  elements.templateSelect.value = selected;
+ saveState();
  renderPreview();
  syncTemplateGallery();
  });
@@ -2244,7 +2276,7 @@
 
  async function exportDocx() {
  if (typeof JSZip === 'undefined') {
- alert('DOCX export library is not available.');
+ setBuilderStatus('DOCX export library is not available.', true);
  return;
  }
 
@@ -2280,9 +2312,10 @@
 
  const docxBlob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } });
  downloadBlob(docxBlob, sanitizeName(state.fullName) + '-resume.docx');
+ setBuilderStatus('DOCX resume downloaded.', false);
  } catch (err) {
  console.error(err);
- alert('Unable to export DOCX right now. Please try again.');
+ setBuilderStatus('Unable to export DOCX right now. Please try again.', true);
  } finally {
  elements.exportDocxBtn.textContent = oldText;
  elements.exportDocxBtn.disabled = false;
@@ -2317,7 +2350,7 @@
  }
 
  if (typeof html2canvas === 'undefined' || !window.jspdf || !window.jspdf.jsPDF) {
- alert('PDF export library is not available.');
+ setBuilderStatus('PDF export library is not available.', true);
  return;
  }
 
@@ -2335,8 +2368,10 @@
 
  const longestEdge = Math.max(sheet.scrollWidth, sheet.scrollHeight, 1);
  const targetScale = RESUME_EXPORT_LONG_EDGE / longestEdge;
- const scale = Math.min(6, Math.max(2.2, targetScale));
+ const scale = Math.min(4, Math.max(2, targetScale));
 
+ // Measure safe block break coordinates on the cloned A4 sheet before capture
+ let blockBottoms = [];
  const canvas = await html2canvas(sheet, {
  scale: scale,
  windowWidth: 1440,
@@ -2346,8 +2381,6 @@
  imageTimeout: 0,
  logging: false,
  onclone: clonedDocument => {
- // html2canvas 1.4 cannot parse modern color() values emitted by color-mix().
- // Convert the computed export colors to RGB in the cloned document only.
  const probe = clonedDocument.createElement('canvas'); probe.width = probe.height = 1;
  const context = probe.getContext('2d');
  const rgbColor = value => { context.clearRect(0,0,1,1); context.fillStyle = value; context.fillRect(0,0,1,1); const [r,g,b,a] = context.getImageData(0,0,1,1).data; return `rgba(${r},${g},${b},${a/255})`; };
@@ -2362,35 +2395,72 @@
  if (value.includes('color(')) element.style[property] = value.replace(/color\([^)]*\)/g,rgbColor);
  }
  }
+ const sheetRect = exportSheet.getBoundingClientRect();
+ const blocks = exportSheet.querySelectorAll('.resume-header, .resume-section, .timeline-item');
+ blockBottoms = Array.from(blocks)
+ .map(el => {
+ const r = el.getBoundingClientRect();
+ return { top: r.top - sheetRect.top, bottom: r.bottom - sheetRect.top };
+ })
+ .filter(b => b.bottom > b.top)
+ .sort((a, b) => a.bottom - b.bottom);
  }
  });
 
- const imgData = canvas.toDataURL('image/png');
  const { jsPDF } = window.jspdf;
  const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
 
  const pageWidth = 210;
  const pageHeight = 297;
- const imgWidth = pageWidth;
- const imgHeight = (canvas.height * imgWidth) / canvas.width;
+ const pxPerMm = canvas.width / pageWidth;
+ const pageHeightPx = Math.round(pageHeight * pxPerMm);
+ const domToCanvasScale = sheet.scrollHeight > 0 ? (canvas.height / (sheet.getBoundingClientRect().height || sheet.scrollHeight)) : scale;
 
- let heightLeft = imgHeight;
- let position = 0;
-
- pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight, undefined, 'SLOW');
- heightLeft -= pageHeight;
-
- while (heightLeft > 0) {
- position = heightLeft - imgHeight;
- pdf.addPage();
- pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight, undefined, 'SLOW');
- heightLeft -= pageHeight;
+ // Build clean slice ranges aligned to block edges when content exceeds 1 page
+ const slices = [];
+ let startY = 0;
+ while (startY < canvas.height - 2) {
+ let endY = Math.min(canvas.height, startY + pageHeightPx);
+ if (endY < canvas.height && blockBottoms.length) {
+ const minAdvance = startY + pageHeightPx * 0.45;
+ let bestBreak = null;
+ for (const b of blockBottoms) {
+ const bTop = Math.round(b.top * domToCanvasScale);
+ const bBot = Math.round(b.bottom * domToCanvasScale);
+ if (bTop < endY && bBot > endY && bTop > minAdvance) {
+ bestBreak = bTop - Math.round(4 * pxPerMm);
+ break;
+ }
+ }
+ if (bestBreak && bestBreak > minAdvance && bestBreak < endY) {
+ endY = bestBreak;
+ }
+ }
+ slices.push({ startY, endY });
+ startY = endY;
  }
 
+ const sliceCanvas = document.createElement('canvas');
+ const sliceCtx = sliceCanvas.getContext('2d');
+ sliceCanvas.width = canvas.width;
+
+ slices.forEach((slice, idx) => {
+ if (idx > 0) pdf.addPage();
+ const sliceH = Math.max(1, slice.endY - slice.startY);
+ sliceCanvas.height = sliceH;
+ sliceCtx.fillStyle = '#ffffff';
+ sliceCtx.fillRect(0, 0, sliceCanvas.width, sliceH);
+ sliceCtx.drawImage(canvas, 0, slice.startY, canvas.width, sliceH, 0, 0, canvas.width, sliceH);
+ const sliceData = sliceCanvas.toDataURL('image/png');
+ const renderMmH = sliceH / pxPerMm;
+ pdf.addImage(sliceData, 'PNG', 0, 0, pageWidth, renderMmH, undefined, 'FAST');
+ });
+
  pdf.save(sanitizeName(state.fullName) + '-resume.pdf');
+ setBuilderStatus('PDF resume exported successfully.', false);
  } catch (err) {
  console.error(err);
- alert('Unable to export PDF right now. Please try again.');
+ setBuilderStatus('Unable to export PDF right now. Please try again.', true);
  } finally {
  elements.exportPdfBtn.textContent = oldText;
  elements.exportPdfBtn.disabled = false;
@@ -2416,28 +2486,43 @@
 
  elements.exportTxtBtn.addEventListener('click', function () {
  exportTxt();
+ setBuilderStatus('TXT resume downloaded.', false);
  });
 
  elements.saveBtn.addEventListener('click', function () {
- saveState(true);
+ if (saveState(true)) {
  flashSavedStateButton();
+ }
  });
 
+ let resetArmed = false;
+ let resetTimer = null;
  elements.resetBtn.addEventListener('click', function () {
- const ok = window.confirm('Clear all resume data and start fresh? This cannot be undone.');
- if (!ok) {
+ if (!resetArmed) {
+ resetArmed = true;
+ elements.resetBtn.textContent = 'Click again to confirm';
+ setBuilderStatus('Click "Clear / Reset" again within 4 seconds to reset all resume fields.', true);
+ clearTimeout(resetTimer);
+ resetTimer = setTimeout(function () {
+ resetArmed = false;
+ elements.resetBtn.textContent = 'Clear / Reset';
+ }, 4000);
  return;
  }
+ resetArmed = false;
+ clearTimeout(resetTimer);
+ elements.resetBtn.textContent = 'Clear / Reset';
  state = getDefaultState();
  localStorage.removeItem(STORAGE_KEY);
+ elements.photoInput.value = '';
  fillFormFromState();
  rerenderAll();
- flashSavedStateButton();
+ setBuilderStatus('Resume reset to default template.', false);
  });
  }
 
  function init() {
- localStorage.removeItem(STORAGE_KEY);
+ loadState();
  renderTemplateGallery();
  fillFormFromState();
 
@@ -2464,7 +2549,7 @@
  }
  </script>
  <script defer src="/js/app.js?v=96"></script>
-<aside id="cookieConsentBanner" class="cookie-consent-banner" role="region" aria-label="Cookie Consent &amp; Privacy Choices" style="display:none;"><div class="cookie-consent-container"><div class="cookie-consent-text"><p><strong>Cookie &amp; Privacy Notice:</strong> OnlinePDFPro uses cookies to analyze site traffic, personalize content, and serve relevant advertisements via Google AdSense. Your document files are always processed 100% locally in your browser and are never uploaded or stored. Learn more in our <a href="/privacy">Privacy &amp; Cookie Policy</a>.</p></div><div class="cookie-consent-actions"><button type="button" id="cookieConsentAccept" class="cookie-btn cookie-btn-accept">Accept All Cookies</button><button type="button" id="cookieConsentDecline" class="cookie-btn cookie-btn-decline">Essential Only</button></div></div></aside></body>
+<aside id="cookieConsentBanner" class="cookie-consent-banner" role="region" aria-label="Cookie Consent &amp; Privacy Choices" style="display:none;"><div class="cookie-consent-container"><div class="cookie-consent-text"><p><strong>Cookie &amp; Privacy Notice:</strong> OnlinePDFPro uses cookies to analyze site traffic, personalize content, and serve relevant advertisements via Google AdSense. Learn more in our <a href="/privacy">Privacy &amp; Cookie Policy</a>.</p></div><div class="cookie-consent-actions"><button type="button" id="cookieConsentAccept" class="cookie-btn cookie-btn-accept">Accept All Cookies</button><button type="button" id="cookieConsentDecline" class="cookie-btn cookie-btn-decline">Essential Only</button></div></div></aside></body>
 
 </html>
 

@@ -1,11 +1,9 @@
 // ============================================
-// ONLINE PDF PRO - LOCAL USAGE COUNTER
-// These counts describe only this browser, never sitewide usage.
+// ONLINE PDF PRO - USAGE COUNTER
 // ============================================
 
 const COUNTER_KEY = 'onlinepdfpro_counter';
-// Previous versions stored fabricated starting values. Keep these only to
-// subtract them when migrating a returning browser's real local usage.
+// Legacy baseline counts kept only for storage v1 -> v2 migration.
 const LEGACY_BASE_COUNTS = {
     totalPDFs: 127843,
     totalUsers: 48291,
@@ -52,7 +50,7 @@ function getCounter() {
             }
             saveCounter(counter);
             return counter;
-        } catch { /* Start a clean local counter if old storage is malformed. */ }
+        } catch { /* Start a clean counter if old storage is malformed. */ }
     }
 
     const counter = { ...EMPTY_COUNTS, version: 2, realUsage: 0 };
@@ -80,7 +78,7 @@ function incrementCounter(toolName) {
     updateCounterDisplay();
 }
 
-// The total is the number of recorded operations on this browser only.
+// Return recorded operation count.
 function getTotalCount() {
     return getCounter().totalPDFs;
 }
@@ -125,7 +123,7 @@ function updateCounterDisplay() {
     const totalEl = document.getElementById('counter-total');
     if (totalEl) {
         totalEl.textContent = formatNumber(total);
-        totalEl.title = 'Count on this device';
+        totalEl.title = 'Recorded operations';
     }
 
     const totalShortEl = document.getElementById('counter-total-short');

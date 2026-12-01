@@ -12,7 +12,7 @@
  <link rel="preconnect" href="https://unpkg.com">
  <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
 
-<meta name="description" content="Generate study flashcards automatically from your PDF textbooks or notes using AI. Export to CSV for Anki or Quizlet. 100% free.">
+<meta name="description" content="Generate study flashcards automatically from your PDF textbooks or notes using AI. Export to CSV for Anki or Quizlet.">
 <meta name="author" content="OnlinePDFPro">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://onlinepdfpro.com/tools/pdf-to-flashcards">
@@ -49,8 +49,8 @@
    .fc-btns { display:flex; gap: 8px; flex-wrap: wrap; }
    .fc-btns button { padding: 8px 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-secondary); cursor: pointer; font-size: 0.8rem; font-weight: 600; transition: all 0.3s; }
    .fc-btns button:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-   .fc-btns .primary { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; border: none; }
-   .fc-btns .primary:hover { background: linear-gradient(135deg, #4f46e5, #7c3aed); }
+   .fc-btns .primary { background: #8b6914; color: #fff; border: none; }
+   .fc-btns .primary:hover { background: #a47d1b; }
    .fc-btns .pdf-btn { background: linear-gradient(135deg, #ec4899, #f43f5e); color: #fff; border: none; }
    .fc-btns .pdf-btn:hover { background: linear-gradient(135deg, #db2777, #e11d48); }
 
@@ -305,10 +305,10 @@
   let isProcessing = false;
   async function handleFile(file) {
     if (isProcessing) return;
-    if(file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name)) { alert("Please upload a PDF file."); return; }
-    if(!file.size || file.size > 50 * 1024 * 1024) { alert("Please choose a non-empty PDF up to 50 MB."); return; }
+    if(file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name)) { OnlinePDFPro.Toast.error("Please upload a PDF file."); return; }
+    if(!file.size || file.size > 50 * 1024 * 1024) { OnlinePDFPro.Toast.error("Please choose a non-empty PDF up to 50 MB."); return; }
     const signature = new TextDecoder().decode(new Uint8Array(await file.slice(0, 5).arrayBuffer()));
-    if(signature !== '%PDF-') { alert("This file does not contain a valid PDF header."); return; }
+    if(signature !== '%PDF-') { OnlinePDFPro.Toast.error("This file does not contain a valid PDF header."); return; }
     isProcessing = true; cardsData = []; fcApp.style.display = 'none';
     document.getElementById('documentScope').textContent = '';
     loadingText.style.color = ''; loadingState.querySelector('.spinner').style.display = '';
@@ -630,7 +630,7 @@ No markdown, no code fences, just the raw JSON array.` },
   // Printable cards: paginate long questions and answers instead of clipping them.
   downloadPdfBtn.addEventListener('click', () => {
     if (!cardsData.length) return;
-    if (cardsData.some(card => /[^\x20-\x7E\n\r\t]/.test(card.front + card.back))) { alert('This PDF exporter supports basic Latin text. Use CSV to keep other scripts and symbols intact.'); return; }
+    if (cardsData.some(card => /[^\x20-\x7E\n\r\t]/.test(card.front + card.back))) { OnlinePDFPro.Toast.error('This PDF exporter supports basic Latin text. Use CSV to keep other scripts and symbols intact.'); return; }
     try {
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF('p', 'mm', 'a4');
@@ -652,7 +652,7 @@ No markdown, no code fences, just the raw JSON array.` },
       };
       cardsData.forEach((card,index) => { if(index)doc.addPage();header(index);writeBlock(index,'QUESTION',card.front,16); if(y>height-35){doc.addPage();header(index,true);}writeBlock(index,'ANSWER',card.back,12); });
       doc.save('flashcards.pdf');
-    } catch(error) { alert('Could not export cards: ' + error.message); }
+    } catch(error) { OnlinePDFPro.Toast.error('Could not export cards: ' + error.message); }
   });
 })();
 

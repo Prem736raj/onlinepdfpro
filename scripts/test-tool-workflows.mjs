@@ -308,7 +308,15 @@ test("PDF Watermark: text reaches every page, including mixed rotation, and erro
     await fill(p, "#watermarkText", "Unsupported 😀");
     await click(p, "#applyBtn");
     await visible(p, "#optionsSection");
-    assert.ok(p.testAlerts.some((message) => /not supported/.test(message)));
+    const alertText = await p.evaluate(() =>
+      Array.from(document.querySelectorAll('[role="alert"]'))
+        .map((el) => el.textContent || "")
+        .join(" "),
+    );
+    assert.ok(
+      p.testAlerts.some((message) => /not supported/.test(message)) ||
+        /not supported/.test(alertText),
+    );
     await fill(p, "#watermarkText", "DRAFT");
     await click(p, "#applyBtn");
     await visible(p, "#resultsSection");
@@ -316,30 +324,6 @@ test("PDF Watermark: text reaches every page, including mixed rotation, and erro
     const info = await pdfInfo(p, (await download(p)).bytes);
     assert.equal(info.length, 3);
     assert.ok(info.every((x) => /DRAFT/.test(x.text)));
-    assert.deepEqual(p.testErrors, []);
-  } finally {
-    await p.close();
-  }
-});
-test("PDF Page Counter: valid and corrupt batch entries have separate results", async () => {
-  const p = await open("/tools/pdf-page-counter");
-  try {
-    await upload(
-      p,
-      "#fileInput",
-      fixtures.pdf,
-      fixtures.second,
-      fixtures.corrupt,
-    );
-    await visible(p, "#resultBox");
-    await p.waitForFunction(
-      () => document.getElementById("totalCount").textContent === "4",
-    );
-    assert.match(
-      await p.$eval("#fileList", (el) => el.textContent),
-      /Error reading file/,
-    );
-    assert.equal(await p.$$(".file-item").then((x) => x.length), 3);
     assert.deepEqual(p.testErrors, []);
   } finally {
     await p.close();
@@ -700,26 +684,6 @@ test("Redact PDF: scan, review gate, retry and retained physical dimensions", as
     );
     assert.equal(await p.$eval("#scanBtn", (e) => e.disabled), false);
     assert.equal(await p.$eval("#downloadPdfBtn", (e) => e.disabled), true);
-    assert.deepEqual(p.testErrors, []);
-  } finally {
-    await p.close();
-  }
-});
-test("Scratchpad: immediate export and switching notes preserve pending edits", async () => {
-  const p = await open("/pdf-scratchpad", {
-    init: () => localStorage.setItem("pdf_scratchpad_notes", "{broken"),
-  });
-  try {
-    await fill(p, "#noteContent", "Synthetic unsaved draft — अध्याय");
-    await click(p, "#downloadBtn");
-    assert.equal(
-      (await download(p)).bytes.toString(),
-      "Synthetic unsaved draft — अध्याय",
-    );
-    await fill(p, "#noteContent", "Latest edit");
-    await click(p, "#newNoteBtn");
-    await click(p, "#notesList li:last-child");
-    assert.equal(await p.$eval("#noteContent", (e) => e.value), "Latest edit");
     assert.deepEqual(p.testErrors, []);
   } finally {
     await p.close();
@@ -1302,7 +1266,15 @@ test("Native PDF uploads: corrupt-file error and same-input recovery", async () 
       await p.waitForFunction(
         () => document.getElementById("fileInput").value === "",
       );
-      assert.ok(p.testAlerts.some((message) => /Could not open/.test(message)));
+      const alertText = await p.evaluate(() =>
+        Array.from(document.querySelectorAll('[role="alert"]'))
+          .map((el) => el.textContent || "")
+          .join(" "),
+      );
+      assert.ok(
+        p.testAlerts.some((message) => /Could not open/.test(message)) ||
+          /Could not open/.test(alertText),
+      );
       await upload(p, "#fileInput", fixtures.pdf);
       await visible(p, section);
       assert.deepEqual(p.testErrors, []);

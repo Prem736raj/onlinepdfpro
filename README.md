@@ -1,8 +1,6 @@
 # OnlinePDFPro
 
-OnlinePDFPro is a privacy-conscious web toolkit for working with PDFs, images, documents, QR codes, and related productivity tasks.
-
-For core PDF workflows, processing is designed to happen in the browser so files do not need to be uploaded to an external processing server.
+OnlinePDFPro is a web toolkit for working with PDFs, images, documents, QR codes, and related productivity tasks.
 
 ## Website
 
@@ -25,9 +23,9 @@ https://onlinepdfpro.com
 
 - **Eleventy 3** for site generation
 - **Nunjucks/Markdown/HTML** templates and pages
-- **JavaScript** for browser-side tools
+- **JavaScript** for interactive tools
 - **pdf-lib** and related PDF libraries
-- **Tesseract** and other committed browser-side vendor runtimes
+- **Tesseract** and committed vendor runtimes
 - **Puppeteer** for regression/test workflows
 - **Supabase migrations** for backend data features
 - **Cloudflare-oriented headers/redirects and worker code** for deployment/runtime services
@@ -41,7 +39,7 @@ onlinepdfpro/
 │   ├── _includes/
 │   └── tools/
 ├── tools/              # Published/root tool pages
-├── js/                 # Client-side scripts and vendor libraries
+├── js/                 # Scripts and vendor libraries
 ├── css/                # Styling
 ├── scripts/            # Build, regression, release and performance scripts
 ├── cf-worker/          # Cloudflare Worker code

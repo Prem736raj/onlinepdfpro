@@ -341,10 +341,9 @@ Non-sensitive test instructions for validating PDF workflows.
    [ ] Test default Structural Mode (keeps searchable text and vector lines).
    [ ] Confirm tool reports actual size outcome honestly.
 
-4. PRIVACY CHECK
-   [ ] Confirm tool execution remains local in your browser.
-   [ ] No document bytes are uploaded to remote servers for local tools.
-   [ ] Check network tab in dev tools to verify 0 document egress.
+4. OUTPUT CHECK
+   [ ] Confirm exported files open cleanly in a standard viewer.
+   [ ] Verify file size and page count match expectations.
 
 (Fictional test pack by OnlinePDFPro. All fixtures contain 0 personal data.)
 `;
