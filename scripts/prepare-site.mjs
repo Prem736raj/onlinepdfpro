@@ -46,6 +46,10 @@ export function prepareHtml(html, { canonicalPath, routes, aliases = new Map(), 
     let hasPublisher = false;
     let hasAdSenseScript = false;
     let hasCookieBanner = false;
+    let hasMobileWebApp = false;
+    let hasAppleWebApp = false;
+    let hasAppleStatusBar = false;
+    let hasAppleTitle = false;
     let head;
     let body;
     walk(document, node => {
@@ -87,6 +91,10 @@ export function prepareHtml(html, { canonicalPath, routes, aliases = new Map(), 
         }
         if (node.tagName === 'meta') {
             const key = attribute(node, 'property') || attribute(node, 'name');
+            if (key === 'mobile-web-app-capable') hasMobileWebApp = true;
+            if (key === 'apple-mobile-web-app-capable') hasAppleWebApp = true;
+            if (key === 'apple-mobile-web-app-status-bar-style') hasAppleStatusBar = true;
+            if (key === 'apple-mobile-web-app-title') hasAppleTitle = true;
             if (key === 'google-adsense-account') {
                 hasPublisher = true;
                 change(node, 'content', 'ca-pub-3541372477756449');
@@ -158,6 +166,19 @@ export function prepareHtml(html, { canonicalPath, routes, aliases = new Map(), 
         const at = head.sourceCodeLocation.endTag.startOffset;
         edits.push({ start: at, end: at, text: `<meta http-equiv="Content-Security-Policy" content="${escapeAttribute(csp)}">` });
     }
+    if (head?.sourceCodeLocation?.endTag) {
+        const at = head.sourceCodeLocation.endTag.startOffset;
+        let pwaMeta = '';
+        if (!hasMobileWebApp) pwaMeta += '<meta name="mobile-web-app-capable" content="yes">';
+        if (!hasAppleWebApp) pwaMeta += '<meta name="apple-mobile-web-app-capable" content="yes">';
+        if (!hasAppleStatusBar) pwaMeta += '<meta name="apple-mobile-web-app-status-bar-style" content="default">';
+        if (!hasAppleTitle) pwaMeta += '<meta name="apple-mobile-web-app-title" content="OnlinePDFPro">';
+        if (pwaMeta) {
+            const existing = edits.find(edit => edit.start === at && edit.end === at);
+            if (existing) existing.text += pwaMeta;
+            else edits.push({ start: at, end: at, text: pwaMeta });
+        }
+    }
     if (!hasAnalytics && head?.sourceCodeLocation?.endTag) {
         const at = head.sourceCodeLocation.endTag.startOffset;
         const markup = '<link rel="stylesheet" href="/css/analytics.css"><script defer src="/js/analytics.js"></script>';
@@ -220,7 +241,11 @@ export async function prepareSite() {
     }
     const worker = path.join(site, 'sw.js');
     const pageRoutes = Object.fromEntries([...routes, ...aliases]);
-    await fs.writeFile(worker, (await fs.readFile(worker, 'utf8')).replace(/^const PAGE_ROUTES = .*;$/m, `const PAGE_ROUTES = ${JSON.stringify(pageRoutes)};`));
+    const workerSource = (await fs.readFile(worker, 'utf8')).replace(
+        /^const PAGE_ROUTES = .*;$/m,
+        `const PAGE_ROUTES = ${JSON.stringify(pageRoutes)};`
+    );
+    await fs.writeFile(worker, workerSource);
     console.log(`Prepared canonical navigation, shared CSP, and opt-in analytics for ${files.length} HTML pages.`);
 }
 

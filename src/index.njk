@@ -22,7 +22,6 @@ body.hp-body .header .nav-link:hover { color: var(--hp-text) !important; }
 body.hp-body .header .theme-toggle { color: var(--hp-text) !important; border: none !important; }
 body.hp-body .header .menu-toggle { color: var(--hp-text) !important; }
 body.hp-body .header .desktop-only-action { color: var(--hp-text) !important; border: none !important; }
-body.hp-body .header .header-search, body.hp-body .header .mobile-search-toggle { display: none !important; }
 .hp-hero { position: relative; width: 100%; min-height: auto; display: flex; align-items: flex-start; justify-content: center; overflow: hidden; background: transparent; border: none; }
 .hp-hero::before { display: none !important; }
 .hp-hero::after { display: none !important; }
@@ -32,8 +31,8 @@ body.hp-body .header .header-search, body.hp-body .header .mobile-search-toggle 
   .hp-hero-heading { white-space: normal; overflow-wrap: anywhere; font-size: clamp(1.8rem, 6vw, 2.5rem); }
 }
 @media (max-width: 768px) {
-  .hp-hero-content { width: 100%; max-width: 100%; padding: 28px 20px 28px; box-sizing: border-box; }
-  .hp-hero-heading { width: 100%; max-width: 100%; font-size: clamp(1.6rem, 8vw, 2.2rem); white-space: normal; overflow-wrap: anywhere; }
+  .hp-hero-content { width: 100%; max-width: 100%; padding: 6px 4px 6px; box-sizing: border-box; }
+  .hp-hero-heading { width: 100%; max-width: 100%; font-size: clamp(1.5rem, 7.2vw, 2.05rem); margin: 0 auto 8px; white-space: normal; overflow-wrap: anywhere; }
   .hp-hero-subtitle { max-width: 100%; white-space: normal !important; }
 }
 .hp-hero-heading em { font-style: italic; color: var(--hp-accent); }
@@ -58,7 +57,7 @@ body.hp-body .header .header-search, body.hp-body .header .mobile-search-toggle 
 .hp-tools-header .hp-section-desc { margin: 0 auto; }
 .hp-tools-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 36px; }
 @media (max-width: 1024px) { .hp-tools-grid { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 768px) { .hp-tools-grid { grid-template-columns: 1fr; } }
+@media (max-width: 768px) { .hp-tools-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
 .hp-tool-item { display: flex; align-items: center; gap: 14px; padding: 16px 18px; height: 100%; background: rgba(255,253,249,0.55); border: 1px solid var(--hp-border); text-decoration: none; color: inherit; transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1); box-sizing: border-box; border-radius: 8px; }
 [data-theme="dark"] .hp-tool-item { background: var(--hp-card-bg); }
 .hp-tool-item:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(44,36,24,0.08); border-color: var(--hp-accent); }
@@ -73,17 +72,12 @@ body.hp-body .header .header-search, body.hp-body .header .mobile-search-toggle 
 .hp-btn-warm:hover { opacity: 0.85; border-color: var(--hp-accent); color: var(--hp-accent); transform: translateY(-1px); }
 
 /* Philosophy & Stats */
-.hp-philosophy { background: var(--hp-bg); }
-.hp-philosophy-visual { display: flex; align-items: center; justify-content: center; }
-.hp-philosophy-art { width: 100%; max-width: 360px; aspect-ratio: 1; position: relative; }
-.hp-philosophy-art::before { content: ''; position: absolute; inset: 12%; border: 1.5px solid var(--hp-accent); opacity: 0.38; transform: rotate(45deg); }
-.hp-philosophy-art::after { content: ''; position: absolute; inset: 26%; border: 1px solid var(--hp-text-muted); opacity: 0.35; }
+.hp-philosophy { background: var(--hp-bg); overflow: hidden; }
+.hp-philosophy-visual { display: flex; align-items: center; justify-content: center; padding: 20px 0; }
+.hp-philosophy-art { width: 100%; max-width: 340px; aspect-ratio: 1; position: relative; }
+.hp-philosophy-art::before { content: ''; position: absolute; inset: 15%; border: 1.5px solid var(--hp-accent); opacity: 0.38; transform: rotate(45deg); }
+.hp-philosophy-art::after { content: ''; position: absolute; inset: 28%; border: 1px solid var(--hp-text-muted); opacity: 0.35; }
 .hp-philosophy-art-inner { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 120px; height: 120px; background: var(--hp-accent); opacity: 0.12; border-radius: 50%; }
-.hp-stats { background: var(--hp-bg-dark); padding: 64px 24px; }
-.hp-stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; max-width: 1100px; margin: 0 auto; text-align: center; }
-@media (max-width: 768px) { .hp-stats-grid { grid-template-columns: repeat(2, 1fr); gap: 20px; } }
-.hp-stat-number { font-family: var(--hp-serif); font-size: clamp(2rem, 4vw, 2.8rem); font-weight: 400; color: #f0ebe2; margin-bottom: 8px; }
-.hp-stat-label { font-family: var(--hp-sans); font-size: 0.62rem; font-weight: 600; letter-spacing: 0.25em; text-transform: uppercase; color: rgba(240,235,226,0.35); }
 
 .hp-fade-up { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
 .hp-fade-up.visible { opacity: 1; transform: translateY(0); }
@@ -94,12 +88,23 @@ body.hp-body .header .header-search, body.hp-body .header .mobile-search-toggle 
 .hp-workflow-grid a:hover { border-color: var(--hp-accent); color: var(--hp-text); transform: translateY(-2px); }
 
 @media (max-width: 768px) {
-  .hp-section { padding: 48px 16px; box-sizing: border-box; }
+  .hp-section { padding: 24px 16px; box-sizing: border-box; }
+  .hp-tools-header { margin-bottom: 16px; }
+  .hp-tools-grid { margin-bottom: 20px; }
   .hp-container { width: 100%; box-sizing: border-box; }
-  .hp-btn, .hp-btn-warm { box-sizing: border-box; width: 100%; max-width: 280px; text-align: center; padding: 14px 20px; }
-  .hp-philosophy-art { max-width: 240px; }
-  .hp-tool-item { padding: 14px 16px; gap: 14px; box-sizing: border-box; }
-  .hp-workflow-grid { grid-template-columns: 1fr; gap: 16px; }
+  .hp-tools-cta { display: flex; justify-content: center; padding-bottom: 6px; }
+  .hp-btn, .hp-btn-warm { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; width: auto; max-width: 100%; text-align: center; padding: 10px 20px; font-size: 0.72rem; letter-spacing: 0.12em; line-height: 1.2; white-space: nowrap; min-height: 40px; border-radius: 8px; }
+  .hp-philosophy { padding: 44px 16px; }
+  .hp-philosophy-visual { padding: 12px 0; }
+  .hp-philosophy-art { max-width: 220px; margin: 0 auto; }
+  .hp-philosophy-art-inner { width: 90px; height: 90px; }
+  .hp-tool-item { flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 16px 10px; gap: 10px; border-radius: 10px; box-sizing: border-box; }
+  .hp-tool-icon-wrap { width: 40px; height: 40px; border-radius: 10px; }
+  .hp-tool-content { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .hp-tool-header { justify-content: center; margin-bottom: 0; }
+  .hp-tool-name { font-size: 0.94rem; white-space: normal; line-height: 1.25; text-align: center; }
+  .hp-tool-desc { font-size: 0.72rem; white-space: normal; line-height: 1.35; text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .hp-workflow-grid { grid-template-columns: 1fr; gap: 14px; }
 }
 </style>
 {% endblock %}

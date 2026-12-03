@@ -1,8 +1,6 @@
 // OnlinePDFPro Service Worker (__BUILD_ID__)
 // The build step replaces __BUILD_ID__ with a content hash of the generated
 // site. This invalidates the entire cache whenever a static asset changes.
-// Network-first for HTML/JS/CSS, and
-// cache-first for images/fonts with offline fallback.
 
 const CACHE_NAME = 'onlinepdfpro-cache-__BUILD_ID__';
 
@@ -11,20 +9,26 @@ const STATIC_ASSETS = [
     '/',
     '/404',
     '/about',
-    '/tools',
+    '/contact',
+    '/disclaimer',
     '/dmca',
+    '/history',
     '/privacy',
     '/terms',
+    '/tools',
 
     // CSS
     'css/style.css',
     'css/mobile-fix-v2.css',
     'css/tools-v2.css',
+    'css/analytics.css',
 
     // JS core
+    'counter.js',
     'js/app.js',
-    'js/auth.js',
+    'js/analytics.js',
     'release.json',
+    'tool-registry.json',
 
     // Images & manifest
     'apple-touch-icon.png',
@@ -45,10 +49,13 @@ function pageCacheKey(url) {
 }
 
 const STATIC_ASSET_PATHS = new Set(
-    STATIC_ASSETS.map((asset) => new URL(asset, self.location.origin).pathname)
+    STATIC_ASSETS.map((asset) => {
+        const pathname = new URL(asset, self.location.origin).pathname;
+        return PAGE_ROUTES[pathname] || pathname;
+    })
 );
-const STATIC_ASSET_PREFIXES = ['/assets/', '/css/', '/fonts/', '/icons/'];
-const STATIC_ASSET_EXTENSIONS = /\.(?:avif|bmp|gif|ico|jpe?g|png|svg|webp|woff2?|ttf|otf)$/i;
+const STATIC_ASSET_PREFIXES = ['/assets/', '/css/', '/fonts/', '/icons/', '/js/vendor/'];
+const STATIC_ASSET_EXTENSIONS = /\.(?:avif|bmp|gif|gz|ico|jpe?g|json|otf|png|svg|ttf|wasm|webmanifest|webp|woff2?)$/i;
 
 function isKnownStaticAsset(url) {
     if (url.origin !== self.location.origin) {
@@ -67,30 +74,37 @@ function cacheSuccessfulResponse(cacheKey, response) {
 
 self.addEventListener('install', (event) => {
     event.waitUntil(
-        caches.open(CACHE_NAME).then((cache) => {
-            // Use allSettled so one failed asset doesn't kill the entire install
-            return Promise.allSettled(
-                STATIC_ASSETS.map(asset =>
-                    cache.add(new Request(asset, { cache: 'reload' })).catch(err => console.warn('[SW] Failed to cache:', asset, err))
+        caches.open(CACHE_NAME).then((cache) =>
+            Promise.allSettled(
+                Array.from(STATIC_ASSET_PATHS).map((asset) =>
+                    cache.add(asset).catch((err) => {
+                        console.warn('[SW] Failed to cache:', asset, err);
+                    })
                 )
-            );
-        })
+            )
+        )
     );
     self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
     event.waitUntil(
-        caches.keys().then((cacheNames) => {
-            return Promise.all(
+        caches.keys().then((cacheNames) =>
+            Promise.all(
                 cacheNames.map((cacheName) => {
                     if (cacheName.startsWith('onlinepdfpro-cache-') && cacheName !== CACHE_NAME) {
                         return caches.delete(cacheName);
                     }
                 })
-            );
-        }).then(() => self.clients.claim())
+            )
+        ).then(() => self.clients.claim())
     );
+});
+
+self.addEventListener('message', (event) => {
+    if (event.data && event.data.type === 'SKIP_WAITING') {
+        self.skipWaiting();
+    }
 });
 
 self.addEventListener('fetch', (event) => {
@@ -105,7 +119,7 @@ self.addEventListener('fetch', (event) => {
 
     const cacheKey = request;
 
-    // --- Strategy 1: Network-first for HTML ---
+    // --- Strategy 1: Network-first for HTML pages ---
     if (url.origin === self.location.origin && (request.mode === 'navigate' || request.headers.get('accept')?.includes('text/html'))) {
         const htmlKey = pageCacheKey(url);
         event.respondWith(
@@ -119,28 +133,20 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // --- Strategy 2: Network-first for JavaScript files ---
-    // This prevents stale JS (auth.js, app.js etc.) from being served
-    // after deployments that add new features like Razorpay checkout.
-    const isJavaScript = url.pathname.endsWith('.js') && url.origin === self.location.origin;
-    if (isJavaScript) {
+    // --- Strategy 2: Network-first for same-origin JavaScript ---
+    if (url.origin === self.location.origin && url.pathname.endsWith('.js')) {
         event.respondWith(
             fetch(request)
                 .then((response) => {
                     event.waitUntil(cacheSuccessfulResponse(cacheKey, response));
                     return response;
                 })
-                .catch(() => {
-                    // Offline fallback: serve cached JS if network is unavailable
-                    return caches.match(cacheKey, { ignoreSearch: true });
-                })
+                .catch(() => caches.match(cacheKey, { ignoreSearch: true }))
         );
         return;
     }
 
     // --- Strategy 3: Network-first for same-origin CSS ---
-    // New HTML and JavaScript must not be paired with a previous layout.
-    // Cached styles remain available when the visitor is offline.
     if (url.origin === self.location.origin && url.pathname.endsWith('.css')) {
         event.respondWith(
             fetch(request, { cache: 'no-cache' })
@@ -153,8 +159,7 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // --- Strategy 4: Cache-first for same-origin static assets (images, fonts) ---
-    // Restrict caching to known same-origin assets with valid 200 responses.
+    // --- Strategy 4: Cache-first for known same-origin static assets ---
     if (url.origin !== self.location.origin) {
         event.respondWith(fetch(request));
         return;

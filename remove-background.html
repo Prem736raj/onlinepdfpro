@@ -116,9 +116,8 @@
   document.documentElement.setAttribute('data-theme', theme);
  })();
  </script>
-<meta name="google-adsense-account" content="ca-pub-3541372477756449"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3541372477756449" crossorigin="anonymous"></script><link rel="stylesheet" href="/css/analytics.css"><script defer src="/js/analytics.js"></script></head>
+<meta name="google-adsense-account" content="ca-pub-3541372477756449"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3541372477756449" crossorigin="anonymous"></script><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="OnlinePDFPro"><link rel="stylesheet" href="/css/analytics.css"><script defer src="/js/analytics.js"></script></head>
 <body class="fade-in">
- <a href="#main" class="skip-link">Skip to main content</a>
  <header class="header">
   <div class="header-content">
    <a href="/" class="logo">
@@ -634,6 +633,103 @@
    return { alpha: pass1Alpha, twoPassUsed: twoPassUsed };
   }
 
+  function runLocalOfflineCutout(rgba, w, h, progressCb) {
+   if (progressCb) progressCb('Running built-in offline cutout engine...', 55);
+   var total = w * h;
+   var alpha = new Float32Array(total);
+   alpha.fill(1);
+   if (!rgba || total === 0) return alpha;
+
+   // Sample border pixels along all 4 edges to estimate background color clusters
+   var samples = [];
+   var stepX = Math.max(1, Math.floor(w / 48));
+   var stepY = Math.max(1, Math.floor(h / 48));
+   for (var x = 0; x < w; x += stepX) {
+    var topIdx = x * 4;
+    var botIdx = ((h - 1) * w + x) * 4;
+    samples.push([rgba[topIdx], rgba[topIdx + 1], rgba[topIdx + 2]]);
+    samples.push([rgba[botIdx], rgba[botIdx + 1], rgba[botIdx + 2]]);
+   }
+   for (var y = 0; y < h; y += stepY) {
+    var leftIdx = (y * w) * 4;
+    var rightIdx = (y * w + (w - 1)) * 4;
+    samples.push([rgba[leftIdx], rgba[leftIdx + 1], rgba[leftIdx + 2]]);
+    samples.push([rgba[rightIdx], rgba[rightIdx + 1], rgba[rightIdx + 2]]);
+   }
+
+   // Quantize border colors into 24-unit buckets and pick up to 4 dominant background colors
+   var buckets = Object.create(null);
+   for (var s = 0; s < samples.length; s++) {
+    var c = samples[s];
+    var key = (c[0] >> 4) + ',' + (c[1] >> 4) + ',' + (c[2] >> 4);
+    var b = buckets[key];
+    if (!b) buckets[key] = { r: c[0], g: c[1], b: c[2], n: 1 };
+    else { b.r += c[0]; b.g += c[1]; b.b += c[2]; b.n++; }
+   }
+   var palette = Object.keys(buckets)
+    .map(function(k) { var b = buckets[k]; return { r: b.r / b.n, g: b.g / b.n, b: b.b / b.n, n: b.n }; })
+    .sort(function(a, b) { return b.n - a.n; })
+    .slice(0, 4);
+
+   function minBgDist(pixelIdx) {
+    var r = rgba[pixelIdx];
+    var g = rgba[pixelIdx + 1];
+    var b = rgba[pixelIdx + 2];
+    var best = 999999;
+    for (var p = 0; p < palette.length; p++) {
+     var dr = r - palette[p].r;
+     var dg = g - palette[p].g;
+     var db = b - palette[p].b;
+     var d = Math.sqrt(dr * dr + dg * dg + db * db);
+     if (d < best) best = d;
+    }
+    return best;
+   }
+
+   // BFS flood fill from all image borders for connected background pixels
+   var hardThresh = 46;
+   var softThresh = 74;
+   var visited = new Uint8Array(total);
+   var queue = new Int32Array(total);
+   var head = 0;
+   var tail = 0;
+
+   function trySeed(idx) {
+    if (visited[idx]) return;
+    if (minBgDist(idx * 4) <= softThresh) {
+     visited[idx] = 1;
+     queue[tail++] = idx;
+    }
+   }
+   for (var sx = 0; sx < w; sx++) {
+    trySeed(sx);
+    trySeed((h - 1) * w + sx);
+   }
+   for (var sy = 1; sy < h - 1; sy++) {
+    trySeed(sy * w);
+    trySeed(sy * w + (w - 1));
+   }
+
+   while (head < tail) {
+    var idx = queue[head++];
+    var dist = minBgDist(idx * 4);
+    if (dist <= hardThresh) {
+     alpha[idx] = 0;
+    } else {
+     alpha[idx] = Math.min(1, Math.max(0, (dist - hardThresh) / (softThresh - hardThresh)));
+    }
+    var cx = idx % w;
+    var cy = (idx - cx) / w;
+    if (cx > 0) trySeed(idx - 1);
+    if (cx < w - 1) trySeed(idx + 1);
+    if (cy > 0) trySeed(idx - w);
+    if (cy < h - 1) trySeed(idx + w);
+   }
+
+   if (progressCb) progressCb('Building high-resolution cutout...', 90);
+   return alpha;
+  }
+
   async function runBestModelWithFallback(file, imgObj, origW, origH, runId, progressCb) {
    var cascade = Core.getModelCascadeOrder({
     failedKeys: failedEngines
@@ -654,6 +750,11 @@
      failedEngines.add(key);
      lastErr = err;
     }
+   }
+   // Built-in local offline engine fallback when ONNX models are not yet cached offline
+   if (origRgba && origW > 0 && origH > 0) {
+    var localAlpha = runLocalOfflineCutout(origRgba, origW, origH, progressCb);
+    return { alpha: localAlpha, twoPassUsed: false, engineKey: 'local-offline' };
    }
    throw lastErr || new Error('Unable to remove background right now.');
   }
@@ -837,7 +938,9 @@
     applyBg(curBg);
     if ($('imageMetaInfo')) $('imageMetaInfo').textContent = file.name + ' · ' + w + ' × ' + h + ' px (' + formatBytes(file.size) + ')';
     if ($('modelUsedBadge')) {
-     $('modelUsedBadge').textContent = inferenceRes.twoPassUsed ? 'Studio HD Cutout' : 'HD Cutout';
+     $('modelUsedBadge').textContent = inferenceRes.engineKey === 'local-offline'
+      ? 'Offline Cutout'
+      : (inferenceRes.twoPassUsed ? 'Studio HD Cutout' : 'HD Cutout');
     }
 
     undoStack = [];

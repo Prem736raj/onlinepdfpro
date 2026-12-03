@@ -4,21 +4,6 @@
  */
 
 // =========================================
-// Smart Email Handler (Gmail web on desktop, native app on mobile)
-// =========================================
-
-function smartEmail(e) {
-    if (e) e.preventDefault();
-    var isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
-        || (navigator.maxTouchPoints > 0 && window.innerWidth <= 1024);
-    if (isMobile) {
-        window.location.href = 'mailto:support@onlinepdfpro.com?subject=OnlinePDFPro%20Feedback';
-    } else {
-        window.open('https://mail.google.com/mail/?view=cm&fs=1&to=support@onlinepdfpro.com&su=OnlinePDFPro%20Feedback', '_blank');
-    }
-}
-
-// =========================================
 // Theme Management (Dark/Light Mode)
 // =========================================
 
@@ -91,6 +76,7 @@ const MobileMenu = {
                 menuToggle.setAttribute('aria-expanded', 'false');
                 menuToggle.setAttribute('aria-label', 'Open menu');
             };
+            this.close = closeMenu;
             menuToggle.addEventListener('click', (e) => {
                 e.stopPropagation();
                 const isOpen = nav.classList.toggle('active');
@@ -107,8 +93,8 @@ const MobileMenu = {
                 }
             });
 
-            // Close on nav link click (except install link)
-            nav.querySelectorAll('.nav-link:not(.pwa-install-link)').forEach(link => {
+            // Close on nav link click
+            nav.querySelectorAll('.nav-link').forEach(link => {
                 link.addEventListener('click', () => {
                     closeMenu();
                 });
@@ -736,7 +722,6 @@ const Downloader = {
         // Count download initiation after the user confirms the rename sheet.
         // A cancelled sheet never reaches this method; filenames stay local.
         window.OnlinePDFProAnalytics?.track('tool_download', { action: 'download' });
-        PwaInstallManager.recordExportInitiated();
         // Delay cleanup to give the browser time to initiate the download
         setTimeout(() => {
             document.body.removeChild(a);
@@ -822,155 +807,22 @@ const Toast = {
 // Service Worker Registration
 // =========================================
 
+let swRegistrationPromise = null;
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js').catch(err => console.log('[SW] Failed:', err));
+        swRegistrationPromise = navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
+            .then((reg) => {
+                if (reg.waiting) {
+                    reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+                }
+                return reg;
+            })
+            .catch(err => {
+                console.log('[SW] Failed:', err);
+                return null;
+            });
     });
 }
-
-// =========================================
-// PWA Install Manager (NEW)
-// =========================================
-
-const PwaInstallManager = {
-    deferredPrompt: null,
-    installBanner: null,
-    init() {
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault(); this.deferredPrompt = e;
-            if (this.exportCount() >= 2) this.showInstallBanner();
-        });
-        window.addEventListener('appinstalled', () => {
-            this.hideInstallBanner(); this.deferredPrompt = null;
-            Analytics.track('pwa_installed');
-            Toast.show('App installed successfully!');
-        });
-        this.checkIfInstalled();
-    },
-    checkIfInstalled() {
-        if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
-            document.querySelectorAll('.pwa-install-link, #pwaNavInstall').forEach(l => l.style.display = 'none');
-        }
-    },
-    showInstallBanner() {
-        // Leave the document workspace and an open checkout cart unobstructed.
-        // Installation remains available through the navigation menu.
-        try { if (sessionStorage.getItem('pwa-dismissed')) return; } catch { return; }
-        if (this.exportCount() < 2) return;
-        if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) return;
-        if (document.body.classList.contains('pdf-editor-body') || document.querySelector('.cart-drawer.open')) return;
-        if (this.installBanner) return;
-        this.installBanner = document.createElement('div');
-        this.installBanner.id = 'pwaInstallBanner';
-        this.installBanner.innerHTML = `<div class="pwa-banner-content"><div class="pwa-banner-info"><img src="/logo.png" class="pwa-banner-icon" alt=""><div class="pwa-banner-text"><strong>OnlinePDFPro</strong><span>Install for quick access</span></div></div><div class="pwa-banner-actions"><button class="pwa-install-btn" id="pwaBannerInstall">Install</button><button class="pwa-close-btn" id="pwaBannerClose" aria-label="Dismiss install suggestion">&times;</button></div></div>`;
-        document.body.appendChild(this.installBanner);
-        this.injectBannerCSS();
-        document.getElementById('pwaBannerInstall').addEventListener('click', () => this.triggerInstall());
-        document.getElementById('pwaBannerClose').addEventListener('click', () => { this.hideInstallBanner(); sessionStorage.setItem('pwa-dismissed', 'true'); });
-    },
-    hideInstallBanner() { if (this.installBanner) { this.installBanner.classList.add('hiding'); setTimeout(() => { if (this.installBanner) { this.installBanner.remove(); this.installBanner = null; } }, 400); } },
-    injectBannerCSS() {
-        if (document.getElementById('pwaStyles')) return;
-        const s = document.createElement('style'); s.id = 'pwaStyles';
-        s.textContent = `
-            #pwaInstallBanner { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); width: 95%; max-width: 400px; z-index: 9999; background: rgba(255,255,255,0.72); backdrop-filter: blur(18px) saturate(180%); -webkit-backdrop-filter: blur(18px) saturate(180%); border-radius: 16px; box-shadow: 0 8px 32px rgba(0,0,0,0.18); border: 1px solid rgba(255,255,255,0.35); animation: pwaUp 0.5s ease; padding: 10px 14px; }
-            [data-theme="dark"] #pwaInstallBanner { background: rgba(30,27,22,0.78); border: 1px solid rgba(255,255,255,0.1); }
-            #pwaInstallBanner.hiding { animation: pwaDown 0.4s forwards; }
-            .pwa-banner-content { display: flex; align-items: center; justify-content: space-between; }
-            .pwa-banner-info { display: flex; align-items: center; gap: 10px; }
-            .pwa-banner-icon { width: 40px; height: 40px; border-radius: 10px; }
-            .pwa-banner-text { display: flex; flex-direction: column; }
-            .pwa-banner-text strong { font-size: 0.9rem; color: var(--text-primary); }
-            .pwa-banner-text span { font-size: 0.75rem; color: var(--text-secondary); }
-            .pwa-banner-actions { display: flex; align-items: center; gap: 6px; }
-            .pwa-install-btn { background: var(--accent, #2563eb); color: white; border: none; padding: 7px 16px; border-radius: 8px; font-weight: 700; font-size: 0.82rem; cursor: pointer; }
-            .pwa-close-btn { background: transparent; border: none; color: var(--text-secondary); cursor: pointer; padding: 5px; font-size: 1.1rem; }
-            @keyframes pwaUp { from { transform: translateX(-50%) translateY(100px); opacity: 0; } to { transform: translateX(-50%) translateY(0); opacity: 1; } }
-            @keyframes pwaDown { to { transform: translateX(-50%) translateY(100px); opacity: 0; } }
-        `;
-        document.head.appendChild(s);
-    },
-    async triggerInstall() {
-        if (this.deferredPrompt) {
-            this.deferredPrompt.prompt();
-            const { outcome } = await this.deferredPrompt.userChoice;
-            this.deferredPrompt = null; this.hideInstallBanner();
-        } else { this.showInstructions(); }
-    },
-    showInstructions() {
-        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-        const steps = isIOS ? `<li>Tap <strong>Share</strong> ⎋</li><li>Tap <strong>Add to Home Screen</strong> ⊞</li>` : `<li>Tap <strong>Menu</strong> ⋮</li><li>Tap <strong>Install App</strong></li>`;
-        const div = document.createElement('div');
-        div.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:10005;display:flex;align-items:center;justify-content:center;';
-        div.innerHTML = `<div style="background:var(--surface-1);padding:30px;border-radius:20px;max-width:350px;width:90%;"><h3>Install App</h3><ol style="line-height:2">${steps}</ol><button id="pwaCloseIns" style="width:100%;padding:12px;background:var(--accent);color:white;border:none;border-radius:10px;margin-top:20px;cursor:pointer">Got it!</button></div>`;
-        document.body.appendChild(div);
-        document.getElementById('pwaCloseIns').onclick = () => div.remove();
-    },
-    exportCount() {
-        try { return Number.parseInt(localStorage.getItem('onlinepdfpro-export-initiations') || '0', 10) || 0; }
-        catch { return 0; }
-    },
-    recordExportInitiated() {
-        try {
-            const count = this.exportCount() + 1;
-            localStorage.setItem('onlinepdfpro-export-initiations', String(count));
-            if (count === 2 && this.deferredPrompt) setTimeout(() => this.showInstallBanner(), 1200);
-        } catch { /* An optional install hint must never interrupt a download. */ }
-    }
-};
-PwaInstallManager.init();
-function triggerPwaInstall(e) { if (e) e.preventDefault(); PwaInstallManager.triggerInstall(); }
-
-// =========================================
-// Language Selector (IMPROVED)
-// =========================================
-
-const LanguageSelector = {
-    init() { /* Removed — no translated pages available */ }
-};
-
-// =========================================
-// Feedback Handler
-// =========================================
-
-const FeedbackHandler = {
-    init() {
-        const btns = document.querySelectorAll('.feedback-widget');
-        btns.forEach(b => b.onclick = () => this.open());
-    },
-    open() {
-        const target = 'support@onlinepdfpro.com';
-        const div = document.createElement('div'); div.className = 'feedback-overlay active';
-        const modal = document.createElement('div');
-        modal.className = 'feedback-modal';
-        const close = document.createElement('button');
-        close.type = 'button';
-        close.className = 'feedback-close';
-        close.setAttribute('aria-label', 'Close feedback form');
-        close.textContent = '×';
-        const heading = document.createElement('h3');
-        heading.textContent = 'Send Feedback';
-        const form = document.createElement('form');
-        form.action = `https://formsubmit.co/${target}`;
-        form.method = 'POST';
-        const next = document.createElement('input');
-        next.type = 'hidden'; next.name = '_next'; next.value = window.location.href;
-        const name = document.createElement('input');
-        name.type = 'text'; name.name = 'name'; name.placeholder = 'Name';
-        const email = document.createElement('input');
-        email.type = 'email'; email.name = 'email'; email.placeholder = 'Email';
-        const message = document.createElement('textarea');
-        message.name = 'message'; message.placeholder = 'Message'; message.required = true;
-        const submit = document.createElement('button');
-        submit.type = 'submit'; submit.className = 'feedback-submit'; submit.textContent = 'Send';
-        form.append(next, name, email, message, submit);
-        modal.append(close, heading, form);
-        div.appendChild(modal);
-        document.body.appendChild(div);
-        close.onclick = () => div.remove();
-        div.onclick = (e) => { if (e.target === div) div.remove(); };
-    }
-};
 
 // =========================================
 // DOM Initialization
@@ -981,8 +833,6 @@ document.addEventListener('DOMContentLoaded', () => {
     MobileMenu.init();
     ProcessingInfo.init();
     AccessibilityEnhancements.init();
-    LanguageSelector.init();
-    FeedbackHandler.init();
     RecentlyUsedUI.render();
     ToolRegistryUI.init();
     ToolReset.init();
@@ -1140,7 +990,7 @@ const FileSharer = {
 // =========================================
 
 const _exports = {
-    ThemeManager, MobileMenu, LanguageSelector, FileUploader, ProcessingInfo, AccessibilityEnhancements, ProgressHandler, RecentlyUsed, RecentlyUsedUI, AutoClear, Downloader, Utils, LoadingSpinner, Toast, Analytics, ToolReset, FileSharer, HistoryDB, PwaInstallManager
+    ThemeManager, MobileMenu, FileUploader, ProcessingInfo, AccessibilityEnhancements, ProgressHandler, RecentlyUsed, RecentlyUsedUI, AutoClear, Downloader, Utils, LoadingSpinner, Toast, Analytics, ToolReset, FileSharer, HistoryDB
 };
 window.OnlinePDFPro = _exports;
 window.DocTools = _exports;
