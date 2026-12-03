@@ -16,7 +16,7 @@
     body {
         width: 100% !important;
         max-width: 100% !important;
-        overflow-x: visible !important;
+        overflow-x: clip !important;
         margin: 0 !important;
         padding: 0 !important;
         background: var(--bg) !important;
@@ -29,15 +29,7 @@
 
     body {
         padding-top: 52px !important;
-        /* space for the fixed 52px navbar; the shared shell has no global search row */
         top: 0 !important;
-        /* prevent Google Translate from pushing body down */
-    }
-
-    /* Hide Google Translate banner that creates blue bar at top */
-    .goog-te-banner-frame.skiptranslate,
-    .goog-te-banner-frame {
-        display: none !important;
     }
 
     body > main,
@@ -135,11 +127,13 @@
         top: 52px !important;
         left: 0 !important;
         right: 0 !important;
-        background: var(--surface-1) !important;
+        background: var(--bg-primary, #f6f5f0) !important;
         border-bottom: 1px solid var(--border) !important;
-        padding: 12px 20px !important;
+        box-shadow: 0 8px 20px rgba(44, 36, 24, 0.12) !important;
+        padding: 6px 16px 8px !important;
         flex-direction: column !important;
-        gap: 8px !important;
+        align-items: flex-start !important;
+        gap: 2px !important;
         z-index: 9998 !important;
         display: flex !important;
         max-height: calc(100vh - 52px);
@@ -149,8 +143,48 @@
         box-sizing: border-box;
     }
 
-    .nav.active .nav-link { min-height: 44px; display: flex; align-items: center; }
-    .header-actions .store-header-btn { width: 44px; height: 44px; flex-shrink: 0; }
+    [data-theme="light"] .header .nav.active,
+    [data-theme="light"] .nav.active {
+        background: #f6f5f0 !important;
+        border-bottom: 1px solid #d9d0c3 !important;
+        box-shadow: 0 8px 20px rgba(44, 36, 24, 0.12) !important;
+    }
+
+    [data-theme="dark"] .header .nav.active,
+    [data-theme="dark"] .nav.active {
+        background: #1e1b16 !important;
+        border-bottom: 1px solid #3a342a !important;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4) !important;
+    }
+
+    .nav.active .nav-link {
+        min-height: 32px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        padding: 5px 2px !important;
+        font-size: 0.9rem !important;
+        line-height: 1.3 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        width: 100% !important;
+        text-align: left !important;
+        box-sizing: border-box !important;
+    }
+
+    [data-theme="light"] .header .nav.active .nav-link {
+        background: transparent !important;
+        border: none !important;
+        color: #2c2418 !important;
+    }
+
+    [data-theme="dark"] .header .nav.active .nav-link {
+        background: transparent !important;
+        border: none !important;
+        color: #f0ebe2 !important;
+    }
     input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
     select, textarea { font-size: 16px !important; max-width: 100%; min-width: 0; }
 
@@ -225,16 +259,16 @@
     .header-actions {
         display: flex !important;
         align-items: center !important;
-        gap: 4px !important;
+        gap: 6px !important;
         flex-shrink: 0 !important;
     }
 
     .theme-toggle,
-    .lang-btn,
     .menu-toggle {
-        width: 44px !important;
-        height: 44px !important;
-        min-width: 44px !important;
+        width: 40px !important;
+        height: 40px !important;
+        min-width: 40px !important;
+        min-height: 40px !important;
         padding: 0 !important;
         display: flex !important;
         align-items: center !important;
@@ -247,24 +281,8 @@
         color: var(--text-secondary) !important;
     }
 
-    .lang-selector {
-        flex-shrink: 0 !important;
-    }
-
     .menu-toggle {
         display: flex !important;
-    }
-
-    /* Show Install App link in mobile menu */
-    .pwa-install-link {
-        display: block !important;
-        color: var(--accent) !important;
-        font-weight: 600 !important;
-        padding: 10px 16px !important;
-        background: var(--accent-subtle) !important;
-        border-radius: 10px !important;
-        text-align: center !important;
-        margin-top: 4px !important;
     }
 
     /* ══════════════════════════════════════════
@@ -273,16 +291,20 @@
     .hp-hero {
         width: 100% !important;
         max-width: 100% !important;
-        padding: 36px 20px 32px !important;
+        padding: 14px 16px 14px !important;
         margin: 0 !important;
         text-align: center !important;
         border-radius: 0 !important;
     }
 
+    .hp-hero-content {
+        padding: 4px 0 !important;
+    }
+
     .hp-hero h1 {
-        font-size: 26px !important;
-        line-height: 1.25 !important;
-        margin: 0 0 12px !important;
+        font-size: 25px !important;
+        line-height: 1.22 !important;
+        margin: 0 0 8px !important;
         padding: 0 !important;
     }
 
@@ -292,75 +314,10 @@
     }
 
     .hp-hero p {
-        font-size: 14px !important;
-        margin: 0 auto 20px !important;
+        font-size: 13.5px !important;
+        margin: 0 auto !important;
         max-width: 100% !important;
-        line-height: 1.5 !important;
-    }
-
-    /* Hero CTA buttons — stacked */
-    .hp-hero-actions {
-        flex-direction: column !important;
-        gap: 10px !important;
-        padding: 0 !important;
-        margin-bottom: 16px !important;
-    }
-
-    .hp-hero-actions a {
-        width: 100% !important;
-        padding: 14px 20px !important;
-        font-size: 15px !important;
-        border-radius: 12px !important;
-        text-align: center !important;
-        box-sizing: border-box !important;
-        display: block !important;
-        margin: 0 !important;
-    }
-
-    .hp-hero-badge {
-        font-size: 12px !important;
-        padding: 8px 16px !important;
-        margin-top: 4px !important;
-    }
-
-
-    /* ══════════════════════════════════════════
-       STATS BAR — Compact 4-Column
-       ══════════════════════════════════════════ */
-    .hp-stats {
-        width: calc(100% - 32px) !important;
-        max-width: calc(100% - 32px) !important;
-        margin: -16px auto 12px !important;
-        padding: 10px 8px !important;
-        border-radius: 12px !important;
-        grid-template-columns: repeat(4, 1fr) !important;
-        gap: 4px !important;
-        background: var(--surface-1) !important;
-        border: 1px solid var(--border) !important;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
-        box-sizing: border-box !important;
-    }
-
-    .hp-stat-icon {
-        width: 24px !important;
-        height: 24px !important;
-        font-size: 12px !important;
-        border-radius: 6px !important;
-        margin: 0 auto 4px !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-    }
-
-    .hp-stat-num {
-        font-size: 10px !important;
-        font-weight: 700 !important;
-        line-height: 1 !important;
-        white-space: nowrap !important;
-    }
-
-    .hp-stat-label {
-        display: none !important;
+        line-height: 1.45 !important;
     }
 
     /* ══════════════════════════════════════════
@@ -375,71 +332,30 @@
 
 
     /* ══════════════════════════════════════════
-       TRUST PILLS — All 3 visible, no scroll
-       ══════════════════════════════════════════ */
-    .hp-trust-row {
-        display: flex !important;
-        flex-wrap: nowrap !important;
-        overflow-x: hidden !important;
-        -webkit-overflow-scrolling: touch !important;
-        scrollbar-width: none !important;
-        gap: 6px !important;
-        padding: 8px 12px !important;
-        margin: 0 0 8px !important;
-        max-width: 100% !important;
-        width: 100% !important;
-        box-sizing: border-box !important;
-        justify-content: center !important;
-    }
-
-    .hp-trust-row::-webkit-scrollbar {
-        display: none !important;
-    }
-
-    .hp-trust-pill {
-        padding: 6px 8px !important;
-        border-radius: 10px !important;
-        gap: 4px !important;
-        flex-shrink: 1 !important;
-        flex: 1 !important;
-        max-width: 33% !important;
-        white-space: normal !important;
-        background: var(--surface-1) !important;
-        border: 1px solid var(--border) !important;
-        box-shadow: none !important;
-        min-width: 0 !important;
-        text-align: center !important;
-        justify-content: center !important;
-    }
-
-    .hp-trust-pill strong {
-        font-size: 10px !important;
-        margin-bottom: 0 !important;
-        line-height: 1.2 !important;
-    }
-
-    .hp-trust-pill div span {
-        font-size: 0px !important;
-        display: none !important;
-        /* Hide subtitle to keep pills compact */
-    }
-
-    .hp-trust-pill-icon {
-        font-size: 14px !important;
-    }
-
-    .hp-trust-pill-icon svg {
-        width: 14px !important;
-        height: 14px !important;
-    }
-
-
-    /* ══════════════════════════════════════════
        SECTION HEADERS — Tight & Clean
        ══════════════════════════════════════════ */
     .hp-section {
-        padding: 0 16px !important;
+        padding: 24px 16px !important;
         margin: 0 !important;
+    }
+
+    .hp-philosophy {
+        padding: 40px 16px !important;
+        overflow: hidden !important;
+    }
+
+    .hp-tools-cta .hp-btn-warm {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: auto !important;
+        max-width: 100% !important;
+        padding: 10px 20px !important;
+        font-size: 11px !important;
+        letter-spacing: 0.12em !important;
+        line-height: 1.2 !important;
+        min-height: 40px !important;
+        white-space: nowrap !important;
     }
 
     .hp-section-head {
@@ -458,13 +374,6 @@
         color: var(--text-primary) !important;
     }
 
-    .hp-tag {
-        font-size: 9px !important;
-        padding: 2px 8px !important;
-        border-radius: 6px !important;
-        letter-spacing: 0.5px !important;
-    }
-
     .hp-section-head-line {
         flex: 1 !important;
         height: 1px !important;
@@ -473,127 +382,63 @@
 
 
     /* ══════════════════════════════════════════
-       TOOL CARDS — RESPONSIVE MOBILE LAYOUT
-       1-column horizontal rows for the 5 homepage
-       flagship cards so titles never wrap mid-word
-       on 390px screens.
+       TOOL CARDS — 2-COLUMN MOBILE TILE LAYOUT
+       Centered 2-up tiles matching the /tools directory.
        ══════════════════════════════════════════ */
     .hp-tools-grid {
         display: grid !important;
-        grid-template-columns: 1fr !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         gap: 10px !important;
         padding: 0 !important;
         width: 100% !important;
     }
 
-    .hp-tool-item,
-    .hp-tool-name,
-    .hp-tool-desc {
-        min-width: 0 !important;
-    }
-
-    .hp-tool-item > div:last-child {
-        min-width: 0 !important;
-    }
-
-    .hp-tool-name,
-    .hp-tool-desc {
-        overflow-wrap: break-word !important;
-    }
-
-    .hp-tool-card {
-        width: 100% !important;
-        max-width: 100% !important;
-        margin: 0 !important;
-        padding: 16px 10px 14px !important;
-        border-radius: 12px !important;
-        box-sizing: border-box !important;
-        background: var(--surface-1) !important;
-        border: 1px solid var(--border) !important;
-        color: var(--text-primary) !important;
+    .hp-tool-item {
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
         text-align: center !important;
+        padding: 16px 10px !important;
+        gap: 10px !important;
+        border-radius: 10px !important;
+        min-width: 0 !important;
+    }
+
+    .hp-tool-content,
+    .hp-tool-item > div:last-child {
+        width: 100% !important;
+        min-width: 0 !important;
         display: flex !important;
         flex-direction: column !important;
         align-items: center !important;
-        transition: all 0.2s ease !important;
+        gap: 4px !important;
     }
 
-    .hp-tool-card:active {
-        transform: scale(0.97) !important;
-        background: var(--surface-2) !important;
+    .hp-tool-header {
+        justify-content: center !important;
+        margin-bottom: 0 !important;
     }
 
-    .hp-tool-card::before {
-        display: none !important;
-        /* hide the accent top bar on mobile */
+    .hp-tool-name {
+        min-width: 0 !important;
+        white-space: normal !important;
+        text-align: center !important;
+        line-height: 1.25 !important;
+        overflow-wrap: break-word !important;
     }
 
-    .hp-tool-card-icon {
-        font-size: 28px !important;
-        margin-bottom: 6px !important;
-        line-height: 1 !important;
-    }
-
-    .hp-tool-card h3 {
-        font-size: 13px !important;
-        font-weight: 700 !important;
-        margin: 0 0 2px !important;
-        color: var(--text-primary) !important;
-        line-height: 1.2 !important;
-    }
-
-    .hp-tool-card p {
-        font-size: 10px !important;
-        color: var(--text-secondary) !important;
-        margin: 0 !important;
-        line-height: 1.3 !important;
+    .hp-tool-desc {
+        min-width: 0 !important;
+        white-space: normal !important;
+        text-align: center !important;
+        line-height: 1.35 !important;
+        overflow-wrap: break-word !important;
     }
 
 
     /* ══════════════════════════════════════════
-       VIEW ALL TOOLS BUTTON
+       TABLES
        ══════════════════════════════════════════ */
-    .hp-section+div[style*="text-align:center"],
-    div[style*="text-align:center"] {
-        padding: 0 16px !important;
-        margin: 16px 0 !important;
-    }
-
-    .btn.btn-secondary {
-        display: block !important;
-        width: 100% !important;
-        padding: 14px !important;
-        font-size: 14px !important;
-        border-radius: 12px !important;
-        background: var(--surface-1) !important;
-        border: 1px solid var(--border) !important;
-        color: var(--text-primary) !important;
-        text-align: center !important;
-        font-weight: 600 !important;
-    }
-
-
-    /* ══════════════════════════════════════════
-       COMPARISON TABLE — Dark Themed
-       ══════════════════════════════════════════ */
-    /* Parent section */
-    section[style*="max-width:900px"] {
-        margin: 24px 0 0 !important;
-        padding: 0 16px !important;
-        max-width: 100% !important;
-        width: 100% !important;
-    }
-
-    section[style*="max-width:900px"] h2 {
-        font-size: 20px !important;
-        text-align: center !important;
-    }
-
-    section[style*="max-width:900px"]>div>p {
-        font-size: 13px !important;
-        text-align: center !important;
-    }
-
     table {
         width: 100% !important;
         max-width: 100% !important;
@@ -624,150 +469,173 @@
 
 
     /* ══════════════════════════════════════════
-       WHY WE BUILT THIS
+       FOOTER — Compact 2-Column Mobile Layout
        ══════════════════════════════════════════ */
-    section[style*="max-width:700px"] {
-        margin: 24px 0 0 !important;
-        padding: 0 16px !important;
-        max-width: 100% !important;
-        width: 100% !important;
-    }
-
-    section[style*="max-width:700px"]>div {
-        padding: 20px !important;
-        border-radius: 12px !important;
-        background: var(--surface-1) !important;
-        border: 1px solid var(--border) !important;
-    }
-
-    section[style*="max-width:700px"] h2 {
-        font-size: 17px !important;
-    }
-
-    section[style*="max-width:700px"] p {
-        font-size: 13px !important;
-        line-height: 1.6 !important;
-    }
-
-
-    /* ══════════════════════════════════════════
-       NEWSLETTER
-       ══════════════════════════════════════════ */
-    section[style*="text-align:center"]>div[style*="gradient"] {
-        padding: 24px 16px !important;
-        border-radius: 14px !important;
-    }
-
-    section[style*="text-align:center"] h2 {
-        font-size: 18px !important;
-    }
-
-    section[style*="text-align:center"] form {
-        flex-direction: column !important;
-        gap: 8px !important;
-    }
-
-    section[style*="text-align:center"] input {
-        width: 100% !important;
-        min-width: 100% !important;
-        padding: 12px 14px !important;
-        font-size: 16px !important;
-        /* prevent iOS zoom */
-        border-radius: 10px !important;
-        box-sizing: border-box !important;
-    }
-
-    section[style*="text-align:center"] button {
-        width: 100% !important;
-        padding: 12px !important;
-        border-radius: 10px !important;
-        font-size: 14px !important;
-    }
-
-
-    /* ══════════════════════════════════════════
-       FOOTER — Clean 2-Column Layout
-       ══════════════════════════════════════════ */
-    footer {
+    footer,
+    .hp-footer {
         width: 100% !important;
         max-width: 100% !important;
-        padding: 24px 16px !important;
-        margin-top: 24px !important;
+        padding: 18px 16px 16px !important;
+        margin-top: 20px !important;
         box-sizing: border-box !important;
-        background: var(--surface-1) !important;
+        background: var(--surface-2, var(--surface-1)) !important;
         border-top: 1px solid var(--border) !important;
     }
 
-    /* Footer grid → 2 columns */
-    footer>div>div[style*="grid-template-columns"],
-    footer>div>div:first-child:not(.hp-footer-brand),
+    [data-theme="dark"] footer,
+    [data-theme="dark"] .hp-footer {
+        background: #242019 !important;
+    }
+
     .hp-footer-grid {
         display: grid !important;
-        grid-template-columns: 1fr 1fr !important;
-        gap: 20px !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 12px 14px !important;
+        margin: 0 auto 12px !important;
+        text-align: left !important;
     }
 
-    /* Footer titles */
-    footer h4 {
-        font-size: 14px !important;
-        color: var(--text-primary) !important;
-        margin: 0 0 8px !important;
+    .hp-footer-brand {
+        grid-column: 1 / -1 !important;
+        text-align: left !important;
+        padding-bottom: 8px !important;
+        border-bottom: 1px solid var(--border) !important;
+        margin-bottom: 0 !important;
     }
 
-    /* Footer links */
+    .hp-footer-col {
+        display: block !important;
+        text-align: left !important;
+        align-items: flex-start !important;
+        min-width: 0 !important;
+    }
+
+    /* For 3-column footers (brand + PDF Tools + Support + Legal), pair PDF Tools & Legal side-by-side and place Support cleanly across the row below */
+    .hp-footer-grid:has(> .hp-footer-col:nth-child(4):last-child) > .hp-footer-col:nth-child(2) {
+        order: 1 !important;
+    }
+    .hp-footer-grid:has(> .hp-footer-col:nth-child(4):last-child) > .hp-footer-col:nth-child(4) {
+        order: 2 !important;
+    }
+    .hp-footer-grid:has(> .hp-footer-col:nth-child(4):last-child) > .hp-footer-col:nth-child(3) {
+        order: 3 !important;
+        grid-column: 1 / -1 !important;
+        padding-top: 8px !important;
+        border-top: 1px solid var(--border) !important;
+    }
+    .hp-footer-grid:has(> .hp-footer-col:nth-child(4):last-child) > .hp-footer-col:nth-child(3) ul {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 4px 20px !important;
+    }
+
+    .hp-footer-brand-title,
+    .hp-footer-brand h4 {
+        font-size: 1rem !important;
+        margin: 0 0 2px !important;
+        text-align: left !important;
+    }
+
+    .hp-footer-brand-sub {
+        font-size: 0.76rem !important;
+        line-height: 1.35 !important;
+        margin: 0 !important;
+        text-align: left !important;
+    }
+
+    .hp-footer-column-title,
+    .hp-footer-col h4,
+    .hp-footer-col h5 {
+        font-size: 0.65rem !important;
+        letter-spacing: 0.16em !important;
+        text-transform: uppercase !important;
+        color: var(--text-muted) !important;
+        margin: 0 0 4px !important;
+        text-align: left !important;
+    }
+
+    .hp-footer ul {
+        list-style: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        text-align: left !important;
+    }
+
+    .hp-footer li,
     footer li {
-        margin: 2px 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        line-height: 1.25 !important;
+        text-align: left !important;
     }
 
-    footer a,
-    footer .footer-cookie-btn {
-        font-size: 13px !important;
+    .hp-footer a,
+    .hp-footer .footer-cookie-btn {
+        font-size: 0.8rem !important;
         color: var(--text-secondary) !important;
         padding: 2px 0 !important;
-        display: inline-block !important;
-        line-height: 1.4 !important;
-        transition: transform 0.2s ease, color 0.2s ease !important;
+        min-height: 24px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        line-height: 1.25 !important;
+        text-align: left !important;
+        transition: color 0.2s ease !important;
     }
 
-    footer a:hover,
-    footer a:active,
-    footer .footer-cookie-btn:hover,
-    footer .footer-cookie-btn:active {
+    .hp-footer a:hover,
+    .hp-footer a:active,
+    .hp-footer .footer-cookie-btn:hover,
+    .hp-footer .footer-cookie-btn:active {
         color: var(--accent) !important;
-        transform: scale(1.08) !important;
+        transform: none !important;
         text-decoration: none !important;
     }
 
-    footer p {
-        font-size: 11px !important;
-        color: var(--text-muted) !important;
-    }
-
-    /* Divider */
-    footer div[style*="height:1px"] {
-        margin: 16px 0 !important;
-        background: var(--border) !important;
-    }
-
-    /* Bottom footer */
-    footer>div>div:last-child {
+    .hp-footer-bottom {
+        margin-top: 10px !important;
+        padding-top: 12px !important;
+        border-top: 1px solid var(--border) !important;
+        display: flex !important;
         flex-direction: column !important;
         align-items: center !important;
+        justify-content: center !important;
         text-align: center !important;
         gap: 10px !important;
     }
 
-    /* Footer trust badges */
-    footer>div>div:last-child>div {
-        display: flex !important;
-        gap: 8px !important;
-        flex-wrap: wrap !important;
-        justify-content: center !important;
+    .hp-footer-copy {
+        font-size: 0.74rem !important;
+        color: var(--text-muted) !important;
+        margin: 0 !important;
+        text-align: center !important;
     }
 
-    footer span[style*="border-radius:20px"] {
-        font-size: 10px !important;
-        padding: 4px 10px !important;
+    .hp-footer-socials {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 14px !important;
+        width: auto !important;
+    }
+
+    .hp-footer-socials a {
+        width: 38px !important;
+        height: 38px !important;
+        min-height: 38px !important;
+        padding: 0 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        border-radius: 50% !important;
+        border: 1px solid var(--border) !important;
+        color: var(--text-secondary) !important;
+    }
+
+    .hp-footer-socials svg {
+        width: 17px !important;
+        height: 17px !important;
     }
 
 
@@ -830,16 +698,15 @@
         height: auto !important;
     }
 
-    /* Touch targets (except footer where we override) */
-    a,
-    button:not(.pdf-text-hit),
+    /* Scoped touch targets — never stretch inline prose links or compact footer/menu links */
+    button:not(.pdf-text-hit):not(.footer-cookie-btn),
     input[type="submit"],
     select {
-        min-height: 44px !important;
+        min-height: 40px;
     }
 
     /* Prevent iOS zoom on inputs */
-    input,
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
     select,
     textarea {
         font-size: 16px !important;
@@ -853,6 +720,41 @@
         box-sizing: border-box !important;
     }
 
+    /* Tool workspace mobile polish */
+    .upload-zone {
+        padding: 28px 16px !important;
+    }
+
+    .upload-text {
+        font-size: 1.05rem !important;
+    }
+
+    .upload-hint {
+        font-size: 0.82rem !important;
+        margin-bottom: 16px !important;
+    }
+
+    .options-panel,
+    .results-section,
+    .tool-section-card {
+        padding: 18px 14px !important;
+    }
+
+    .file-item {
+        padding: 12px 14px !important;
+        gap: 10px !important;
+        flex-wrap: wrap !important;
+    }
+
+    .action-buttons {
+        gap: 8px !important;
+    }
+
+    .action-buttons button,
+    .action-buttons a {
+        flex: 1 1 140px;
+    }
+
     /* Smooth scrolling feel */
     * {
         -webkit-tap-highlight-color: transparent !important;
@@ -861,60 +763,6 @@
     /* main padding adjustment */
     main {
         padding-top: 0 !important;
-    }
-
-    /* Shared footer: keep the real footer grid intact on mobile. */
-    .hp-footer {
-        margin-top: 32px !important;
-        padding: 32px 16px 20px !important;
-    }
-
-    .hp-footer-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        gap: 24px 16px !important;
-    }
-
-    .hp-footer-brand {
-        grid-column: 1 / -1 !important;
-        text-align: center !important;
-    }
-
-    .hp-footer-brand-title,
-    .hp-footer-column-title {
-        margin-bottom: 8px !important;
-    }
-
-    .hp-footer-brand-sub,
-    .hp-footer-copy,
-    .hp-footer a,
-    .hp-footer .footer-cookie-btn {
-        font-size: 0.8rem !important;
-    }
-
-    .hp-footer li {
-        margin: 0 !important;
-    }
-
-    .hp-footer a,
-    .hp-footer .footer-cookie-btn {
-        min-height: 44px !important;
-        display: flex !important;
-        align-items: center !important;
-    }
-
-    .hp-footer-bottom {
-        margin-top: 24px !important;
-        padding-top: 16px !important;
-        flex-direction: column !important;
-        align-items: center !important;
-        text-align: center !important;
-        gap: 14px !important;
-    }
-
-    .hp-footer-socials a {
-        width: 44px !important;
-        height: 44px !important;
-        min-height: 44px !important;
     }
 
     /* Prevent controls and notices from being clipped by narrow tool cards. */
@@ -991,115 +839,6 @@
         line-height: 1.2 !important;
     }
 
-     /* ══════════════════════════════════════════
-         WHY I BUILT THIS — Short on mobile
-         ══════════════════════════════════════════ */
-    .why-story-section {
-        margin: 32px 0 0 !important;
-        padding: 0 16px !important;
-        max-width: 100% !important;
-        width: 100% !important;
-    }
-
-    .why-story {
-        padding: 24px !important;
-        border-radius: 14px !important;
-    }
-
-    .why-story h2 {
-        font-size: 18px !important;
-        margin-bottom: 12px !important;
-    }
-
-    .why-story p {
-        display: none !important;
-        font-size: 14px !important;
-        line-height: 1.7 !important;
-        margin-bottom: 12px !important;
-    }
-
-    .why-story p:first-of-type {
-        display: -webkit-box !important;
-        -webkit-line-clamp: 4 !important;
-        -webkit-box-orient: vertical !important;
-        overflow: hidden !important;
-        margin-bottom: 10px !important;
-    }
-
-    /* Add breathing room after the tools CTA on mobile */
-    div[style*="text-align:center"][style*="margin-top:40px"] > a.btn.btn-secondary[href="tools.html"] {
-        margin-bottom: 14px !important;
-    }
-
-    /* ══════════════════════════════════════════
-       REVIEWS — Compact cards on mobile
-       ══════════════════════════════════════════ */
-    .hp-reviews-container {
-        margin: 36px 0 0 !important;
-        padding: 12px 0 !important;
-    }
-
-    .hp-reviews-container > div[style*="text-align:center"] {
-        margin-bottom: 16px !important;
-        padding: 0 16px !important;
-    }
-
-    .hp-reviews-container h2 {
-        font-size: 20px !important;
-    }
-
-    .hp-reviews-container p {
-        font-size: 13px !important;
-    }
-
-    .hp-reviews-track {
-        gap: 16px !important;
-    }
-
-    .hp-review-card {
-        width: 260px !important;
-        padding: 16px !important;
-        border-radius: 14px !important;
-        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06) !important;
-    }
-
-    .hp-review-stars {
-        font-size: 12px !important;
-        margin-bottom: 8px !important;
-        letter-spacing: 1px !important;
-    }
-
-    .hp-review-text {
-        font-size: 12px !important;
-        line-height: 1.5 !important;
-        margin-bottom: 14px !important;
-    }
-
-    .hp-review-avatar {
-        width: 32px !important;
-        height: 32px !important;
-        font-size: 13px !important;
-    }
-
-    .hp-review-name {
-        font-size: 13px !important;
-    }
-
-    .hp-review-role {
-        font-size: 11px !important;
-    }
-
-    /* ══════════════════════════════════════════
-       FOOTER — Reduce link gaps on mobile
-       ══════════════════════════════════════════ */
-    footer li {
-        margin: 4px 0 !important;
-    }
-
-    footer a,
-    footer .footer-cookie-btn {
-        min-height: 44px !important;
-    }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1126,33 +865,16 @@
         gap: 8px !important;
     }
 
-    .hp-tool-card {
-        padding: 14px 8px 12px !important;
-    }
-
-    .hp-tool-card h3 {
-        font-size: 12px !important;
-    }
-
-    .hp-tool-card p {
-        font-size: 9px !important;
-    }
-
-    .hp-tool-card-icon {
-        font-size: 24px !important;
-    }
-
     .logo {
-        max-width: 100px !important;
+        max-width: 120px !important;
     }
 
     .logo-text {
-        font-size: 0.85rem !important;
+        font-size: 0.86rem !important;
     }
 
-    footer>div>div[style*="grid-template-columns"],
-    footer>div>div:first-child:not(.hp-footer-brand),
     .hp-footer-grid {
-        grid-template-columns: 1fr !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 14px 10px !important;
     }
 }
