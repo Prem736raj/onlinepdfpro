@@ -11,8 +11,6 @@ import io
 import logging
 import os
 import re
-import signal
-import subprocess
 import tempfile
 import time
 import uuid
@@ -106,19 +104,6 @@ def _safe_output_stem(filename: str) -> str:
     stem = re.sub(r'[\x00-\x1f\x7f"\\/:*?<>|]+', "_", stem)
     stem = re.sub(r"[^A-Za-z0-9._() -]", "_", stem).strip(" .")[:120]
     return stem or "output"
-
-
-def _kill_unoserver() -> None:
-    """Kill any running unoserver/soffice processes so supervisor restarts them."""
-    logger.warning("Killing unoserver/soffice processes for restart…")
-    try:
-        subprocess.run(["pkill", "-f", "soffice"], timeout=5)
-    except Exception:
-        pass
-    try:
-        subprocess.run(["pkill", "-f", "unoserver"], timeout=5)
-    except Exception:
-        pass
 
 
 async def _convert(input_path: str, output_path: str) -> None:

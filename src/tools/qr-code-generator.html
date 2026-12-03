@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- Fix: Force scroll to top on page load (prevents blank-page bug) -->
    
- <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://www.googletagmanager.com https://pagead2.googlesyndication.com https://www.clarity.ms; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: blob:; object-src 'none'; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.clarity.ms https://tmpfiles.org https://api.imgbb.com; worker-src 'self' blob:; frame-ancestors 'none';">
+ <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://www.googletagmanager.com https://pagead2.googlesyndication.com https://www.clarity.ms; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: blob:; object-src 'none'; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.clarity.ms https://tmpfiles.org; worker-src 'self' blob:; frame-ancestors 'none';">
 <!-- ===== MUST HAVE SEO META TAGS ===== -->
 <!-- Primary Meta Tags -->
 <title>QR Code Generator Free — Create QR Codes Online | OnlinePDFPro</title>
@@ -330,8 +330,7 @@
  ];
 
 const CONFIG = {
- tmpfiles_url: 'https://tmpfiles.org/api/v1/upload',
- imgbb_url : 'https://api.imgbb.com/1/upload'
+ tmpfiles_url: 'https://tmpfiles.org/api/v1/upload'
  };
  const MAX_QR_UPLOAD_SIZE = 100 * 1024 * 1024;
  const MAX_QR_FILES = 20;
@@ -682,24 +681,6 @@ const CONFIG = {
  });
  }
 
- async function uploadToImgBB(file, apiKey) {
- const form = new FormData();
- form.append('key', apiKey);
- form.append('image', await fileToBase64(file));
- const controller = new AbortController();
- const timeout = setTimeout(() => controller.abort(), 120000);
- let response;
- try {
- response = await fetch(CONFIG.imgbb_url, { method:'POST', body:form, signal: controller.signal });
- } finally {
- clearTimeout(timeout);
- }
- if (!response.ok) throw new Error(`ImgBB upload failed (${response.status})`);
- const r = await response.json();
- if (!r.success) throw new Error(r.error?.message || 'ImgBB upload failed');
- return r.data.url;
- }
-
  /*  UI HELPERS  */
  function addQRWrapper(id, label, outputId) {
  const out = document.getElementById(outputId);
@@ -784,7 +765,6 @@ const CONFIG = {
  function setStatus(m, c) { const s = document.getElementById('statusMsg'); s.textContent = m; s.style.color = c; }
  function showProgress(s) { document.getElementById('progressWrap').style.display = s ? 'block' : 'none'; }
  function setProgress(p, t) { document.getElementById('progressFill').style.width = Math.min(p,100)+'%'; document.getElementById('progressText').textContent = t; }
- function fileToBase64(f) { return new Promise((resolve, reject) => { const rd = new FileReader(); rd.onload = e => resolve(String(e.target.result || '').split(',')[1] || ''); rd.onerror = () => reject(new Error('Could not read image')); rd.readAsDataURL(f); }); }
  function noExt(f) { return f.replace(/\.[^/.]+$/, ''); }
  function safeDownloadStem(value, fallback = 'file') {
  const cleaned = String(value || '').normalize('NFKC').replace(/[\u0000-\u001F\u007F"\\/:*?<>|]/g, '_').replace(/\s+/g, ' ').trim().slice(0, 100);

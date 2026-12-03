@@ -8,7 +8,6 @@ Features: per-IP rate limiting, max file size, request IDs, structured JSON logs
            clear error classification.
 """
 
-import asyncio
 import hmac
 import io
 import json
@@ -20,7 +19,6 @@ import uuid
 import zipfile
 from collections import defaultdict
 from pathlib import Path
-from typing import Optional
 
 import httpx
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile

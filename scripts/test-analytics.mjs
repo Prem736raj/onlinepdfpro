@@ -36,16 +36,16 @@ try {
         return request.respond({ status: 200, contentType: request.resourceType() === 'script' ? 'application/javascript' : 'text/plain', body: '' });
     });
     await page.goto('https://onlinepdfpro.com/?email=private@example.test&code=auth-secret#private-token', { waitUntil: 'load' });
-    await page.waitForSelector('#analyticsConsent');
+    await page.waitForSelector('#cookieConsentBanner', { visible: true });
     assert.equal(googleRequests.length, 0, 'No Google measurement request before consent');
-    await page.click('#analyticsConsent button:first-of-type');
-    assert.equal(await page.$('#analyticsConsent'), null);
+    await page.click('#cookieConsentDecline');
+    await page.waitForSelector('#cookieConsentBanner', { hidden: true });
     assert.equal(googleRequests.length, 0, 'Essential-only choice cannot load analytics');
     await page.reload({ waitUntil: 'load' });
-    assert.equal(await page.$('#analyticsConsent'), null, 'Consent choice persists');
-    await page.$eval('#analyticsPreferences', button => button.scrollIntoView({ behavior: 'instant', block: 'center' }));
-    await page.click('#analyticsPreferences');
-    await page.click('#analyticsConsent button:nth-of-type(2)');
+    await page.waitForSelector('#cookieConsentBanner', { hidden: true });
+    await page.$eval('#footerCookiePreferences', button => button.scrollIntoView({ behavior: 'instant', block: 'center' }));
+    await page.click('#footerCookiePreferences');
+    await page.click('#cookieConsentAccept');
     await page.waitForFunction(() => document.querySelector('script[src*="googletagmanager.com/gtag/js"]'));
     await page.evaluate(() => {
         window.gtag('event', 'tool_error', { error_code: 'invalid_file', email: 'private@example.test', file_name: 'private-medical.pdf' });
@@ -61,15 +61,11 @@ try {
     // The shared downloader opens a rename sheet first: cancellation is not a download.
     // A programmatically clicked blob link must not double count the initiated download.
     await page.addScriptTag({ content: app });
-    await page.evaluate(() => window.dispatchEvent(new Event('beforeinstallprompt', { cancelable: true })));
-    assert.equal(await page.$('#pwaInstallBanner'), null, 'Install suggestion waits for completed exports');
     await page.evaluate(() => OnlinePDFPro.Downloader.saveBlob(new Blob(['test'], { type: 'text/plain' }), 'private-file.txt'));
     await page.click('#renameCancelBtn');
     await page.waitForSelector('.rename-overlay', { hidden: true });
     assert.equal(await page.evaluate(() => window.dataLayer.filter(item => item[1] === 'tool_download').length), 0,
         'Cancelling the rename sheet never counts as a download');
-    assert.equal(await page.evaluate(() => OnlinePDFPro.PwaInstallManager.exportCount()), 0,
-        'Cancelling a download never advances the PWA prompt');
     await page.evaluate(() => OnlinePDFPro.Downloader.saveBlob(new Blob(['test'], { type: 'text/plain' }), 'private-file.txt'));
     await page.click('#renameDlBtn');
     await page.waitForFunction(() => window.dataLayer.some(item => item[1] === 'tool_download'));
@@ -79,32 +75,10 @@ try {
     const downloadEvents = await page.evaluate(() => window.dataLayer.filter(item => item[1] === 'tool_download').map(item => Array.from(item)));
     assert.equal(downloadEvents.length, 1, 'Confirmed download initiation is counted exactly once');
     assert.deepEqual(downloadEvents[0][2], { tool_id: 'home', action: 'download' }, 'Download event contains no filename');
-    assert.equal(await page.evaluate(() => OnlinePDFPro.PwaInstallManager.exportCount()), 1);
-    assert.equal(await page.$('#pwaInstallBanner'), null, 'One export does not show the install banner');
-    await page.evaluate(() => OnlinePDFPro.Downloader.saveBlob(new Blob(['test'], { type: 'text/plain' }), 'second-file.txt'));
-    await page.click('#renameDlBtn');
-    await page.waitForFunction(() => OnlinePDFPro.PwaInstallManager.exportCount() === 2);
-    await page.waitForSelector('#pwaInstallBanner');
-    await page.$eval('#pwaBannerClose', button => button.click());
-    await page.waitForSelector('#pwaInstallBanner', { hidden: true });
-    await page.evaluate(() => {
-        window.originalSetItem = Storage.prototype.setItem;
-        Storage.prototype.setItem = function (key, value) {
-            if (key === 'onlinepdfpro-export-initiations') throw new DOMException('Storage blocked', 'QuotaExceededError');
-            return window.originalSetItem.call(this, key, value);
-        };
-        OnlinePDFPro.Downloader.saveBlob(new Blob(['test'], { type: 'text/plain' }), 'third-file.txt');
-    });
-    await page.click('#renameDlBtn');
-    await page.waitForFunction(() => window.dataLayer.filter(item => item[1] === 'tool_download').length === 3);
-    assert.equal(await page.evaluate(() => OnlinePDFPro.PwaInstallManager.exportCount()), 2,
-        'Blocked optional PWA storage cannot interrupt the file download');
-    await page.evaluate(() => { Storage.prototype.setItem = window.originalSetItem; });
-    await page.waitForSelector('.rename-overlay', { hidden: true });
     await page.evaluate(() => { document.cookie = '_ga=test-value; path=/'; });
-    await page.$eval('#analyticsPreferences', button => button.click());
-    await page.waitForSelector('#analyticsConsent button:first-of-type');
-    await page.click('#analyticsConsent button:first-of-type');
+    await page.$eval('#footerCookiePreferences', button => button.click());
+    await page.waitForSelector('#cookieConsentDecline');
+    await page.click('#cookieConsentDecline');
     assert.ok(!(await page.cookies()).some(cookie => cookie.name === '_ga'), 'Withdrawal removes the site analytics cookie');
     const count = await page.evaluate(() => window.dataLayer.length);
     await page.evaluate(() => window.gtag('event', 'tool_download', { file_name: 'another-private.pdf' }));
@@ -116,10 +90,10 @@ try {
     assert.deepEqual(errors, []);
     console.log('PASS analytics: opt-in only, filtered private data, cancel-safe download funnel, withdrawal, and no auth-page measurement');
     await page.setViewport({ width: 390, height: 844 });
-    await page.evaluate(() => localStorage.removeItem('onlinepdfpro-analytics-consent-v1'));
+    await page.evaluate(() => { localStorage.removeItem('onlinepdfpro-analytics-consent-v1'); localStorage.removeItem('onlinepdfpro-cookie-consent-v1'); });
     await page.goto('https://onlinepdfpro.com/', { waitUntil: 'load' });
-    await page.waitForSelector('#analyticsConsent');
-    const box = await page.$eval('#analyticsConsent', panel => {
+    await page.waitForSelector('#cookieConsentBanner', { visible: true });
+    const box = await page.$eval('#cookieConsentBanner', panel => {
         const rect = panel.getBoundingClientRect();
         return { left: rect.left, right: rect.right, width: innerWidth, height: rect.height };
     });

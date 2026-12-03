@@ -19,7 +19,10 @@ module.exports = async function(eleventyConfig) {
   // Passthrough copies for all static assets
   eleventyConfig.addPassthroughCopy('src/**/*.html');
   eleventyConfig.addPassthroughCopy('src/**/*.css');
-  eleventyConfig.addPassthroughCopy('src/**/*.js');
+  // Publish browser scripts, keeping Eleventy data modules out of the site.
+  eleventyConfig.addPassthroughCopy('src/js/**/*.js');
+  eleventyConfig.addPassthroughCopy('src/counter.js');
+  eleventyConfig.addPassthroughCopy('src/sw.js');
   eleventyConfig.addPassthroughCopy('src/**/*.png');
   eleventyConfig.addPassthroughCopy('src/**/*.webp');
   eleventyConfig.addPassthroughCopy('src/**/*.jpg');
@@ -43,7 +46,7 @@ module.exports = async function(eleventyConfig) {
   // would publish the HTML without the libraries its tools load. The two
   // fontkit files are sourced from src/js/vendor so they are not copied twice.
   [
-    'docx', 'download', 'file-saver', 'heic2any', 'html2canvas', 'jspdf',
+    'docx', 'file-saver', 'heic2any', 'html2canvas', 'jspdf',
     'jszip', 'pdf-decrypt', 'pdf-encrypt',
     'pdfjs', 'pdflib', 'pptxgenjs', 'qr-code-styling', 'tesseract'
   ].forEach(name => eleventyConfig.addPassthroughCopy({ [`js/vendor/${name}`]: `js/vendor/${name}` }));

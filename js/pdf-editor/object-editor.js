@@ -127,24 +127,6 @@ export function createDrawObject(page, points, values = {}) {
   return object;
 }
 
-export function createHighlightFromText(object, color = '#FFE45C', opacity = 0.38) {
-  if (!object || !['text', 'new-text', 'ocr-text'].includes(object.type)) return null;
-  const highlight = createShapeObject(object.page, [object.x, object.y - Math.max(1, object.height * 0.22)], 'highlight', {
-    width: Math.max(object.width, object.fontSize * 0.4),
-    height: Math.max(object.height, object.fontSize),
-    fillColor: color,
-    opacity
-  });
-  highlight.isNew = true;
-  return highlight;
-}
-
-export function addExistingObject(object) {
-  if (!object || editorState.objects.some((entry) => entry.id === object.id)) return null;
-  editorState.objects.push(object);
-  return object;
-}
-
 export function createObjectCopy(object) {
   if (!object) return null;
   const copy = {
