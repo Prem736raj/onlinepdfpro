@@ -76,7 +76,6 @@ const MobileMenu = {
                 menuToggle.setAttribute('aria-expanded', 'false');
                 menuToggle.setAttribute('aria-label', 'Open menu');
             };
-            this.close = closeMenu;
             menuToggle.addEventListener('click', (e) => {
                 e.stopPropagation();
                 const isOpen = nav.classList.toggle('active');
@@ -115,27 +114,6 @@ const MobileMenu = {
         }
 
 
-        // FAQ Accordion
-        const faqItems = document.querySelectorAll('.faq-item');
-        if (faqItems.length > 0) {
-            faqItems.forEach(item => {
-                const question = item.querySelector('.faq-question');
-                if (question) {
-                    question.addEventListener('click', () => {
-                        const isActive = item.classList.contains('active');
-
-                        // Close all others
-                        faqItems.forEach(i => i.classList.remove('active'));
-
-                        // Toggle current
-                        if (!isActive) {
-                            item.classList.add('active');
-                        }
-                    });
-                }
-            });
-        }
-
         // Global Search Setup
         const globalSearch = document.getElementById('globalToolSearch');
         if (globalSearch) {
@@ -150,48 +128,7 @@ const targetUrl = `/tools?q=${encodeURIComponent(q)}`;
             });
         }
 
-        // Mobile Search Toggle
-        const mobileSearchToggle = document.getElementById('mobileSearchToggle');
-        const mobileSearchBar = document.getElementById('mobileSearchBar');
-        const mobileSearchClose = document.getElementById('mobileSearchClose');
-        const mobileToolSearch = document.getElementById('mobileToolSearch');
 
-        if (mobileSearchToggle && mobileSearchBar) {
-            mobileSearchToggle.addEventListener('click', (e) => {
-                e.stopPropagation();
-                mobileSearchBar.classList.toggle('active');
-                if (mobileSearchBar.classList.contains('active') && mobileToolSearch) {
-                    setTimeout(() => mobileToolSearch.focus(), 100);
-                }
-            });
-
-            if (mobileSearchClose) {
-                mobileSearchClose.addEventListener('click', () => {
-                    mobileSearchBar.classList.remove('active');
-                });
-            }
-
-            if (mobileToolSearch) {
-                mobileToolSearch.addEventListener('keydown', (e) => {
-                    if (e.key === 'Enter') {
-                        const q = e.target.value.trim();
-                        if (q) {
-const targetUrl = `/tools?q=${encodeURIComponent(q)}`;
-                            window.location.href = targetUrl;
-                        }
-                    }
-                });
-            }
-
-            // Close search bar when clicking outside
-            document.addEventListener('click', (e) => {
-                if (mobileSearchBar.classList.contains('active') &&
-                    !mobileSearchBar.contains(e.target) &&
-                    !mobileSearchToggle.contains(e.target)) {
-                    mobileSearchBar.classList.remove('active');
-                }
-            });
-        }
     }
 };
 
@@ -633,8 +570,6 @@ const Downloader = {
             used.add(name.toLowerCase()); zip.file(name,result.blob);
         }
     },
-    _lastBlob: null,
-    _lastName: null,
     _cssInjected: false,
     _injectCSS() {
         if (this._cssInjected) return;
@@ -756,9 +691,7 @@ const Utils = {
         const sizes = ['Bytes', 'KB', 'MB', 'GB'];
         const i = Math.floor(Math.log(bytes) / Math.log(k));
         return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-    },
-    getFileExtension(f) { return f.slice((f.lastIndexOf('.') - 1 >>> 0) + 2).toLowerCase(); },
-    debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
+    }
 };
 
 // =========================================
@@ -807,10 +740,9 @@ const Toast = {
 // Service Worker Registration
 // =========================================
 
-let swRegistrationPromise = null;
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        swRegistrationPromise = navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
+        navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
             .then((reg) => {
                 if (reg.waiting) {
                     reg.waiting.postMessage({ type: 'SKIP_WAITING' });
@@ -833,9 +765,7 @@ document.addEventListener('DOMContentLoaded', () => {
     MobileMenu.init();
     ProcessingInfo.init();
     AccessibilityEnhancements.init();
-    RecentlyUsedUI.render();
     ToolRegistryUI.init();
-    ToolReset.init();
 
     // Set page body class based on path for CSS overrides
     const filename = window.location.pathname.split('/').pop().replace('.html', '') || 'index';
@@ -934,46 +864,8 @@ const ToolRegistryUI = {
     }
 };
 
-const RecentlyUsedUI = {
-    render() {
-        const target = document.getElementById('recentlyUsedTools') || document.querySelector('.recently-used-placeholder');
-        if (!target) return;
-        const recent = RecentlyUsed.get();
-        if (recent.length === 0) return;
-        const wrap = document.createElement('div');
-        wrap.style.cssText = 'display:flex;gap:10px;flex-wrap:wrap;';
-        recent.forEach(item => {
-            const id = typeof item?.id === 'string' && /^[a-z0-9-]+$/i.test(item.id) ? item.id : null;
-            if (!id) return;
-            const link = document.createElement('a');
-            link.href = `/tools/${id}`;
-            link.style.cssText = 'padding:10px 15px;background:var(--surface-1);border:1px solid var(--border);border-radius:10px;text-decoration:none;color:var(--text-primary);font-size:14px;font-weight:600;';
-            link.textContent = String(item.name || id);
-            wrap.appendChild(link);
-        });
-        target.replaceChildren(wrap);
-    }
-};
-
-const ToolReset = {
-    init() {
-        if (!document.querySelector('.tool-page')) return;
-        window.onpopstate = (e) => { if (e.state && e.state.snapshot) this._restore(e.state.snapshot); };
-    },
-    pushStep() { history.pushState({ snapshot: this._take() }, ''); },
-    _take() {
-        const snap = {};
-        document.querySelectorAll('.tool-page [id]').forEach(el => snap[el.id] = el.style.display);
-        return snap;
-    },
-    _restore(snap) {
-        Object.keys(snap).forEach(id => { const el = document.getElementById(id); if (el) el.style.display = snap[id]; });
-    }
-};
-
 const Analytics = {
-    track(name, p = {}) { if (typeof gtag === 'function') gtag('event', name, p); console.log('[Analytics]', name, p); },
-    trackTool(n) { this.track('tool_use', { name: n }); }
+    track(name, p = {}) { if (typeof gtag === 'function') gtag('event', name, p); console.log('[Analytics]', name, p); }
 };
 
 const FileSharer = {
@@ -990,7 +882,7 @@ const FileSharer = {
 // =========================================
 
 const _exports = {
-    ThemeManager, MobileMenu, FileUploader, ProcessingInfo, AccessibilityEnhancements, ProgressHandler, RecentlyUsed, RecentlyUsedUI, AutoClear, Downloader, Utils, LoadingSpinner, Toast, Analytics, ToolReset, FileSharer, HistoryDB
+    ThemeManager, MobileMenu, FileUploader, ProcessingInfo, AccessibilityEnhancements, ProgressHandler, RecentlyUsed, AutoClear, Downloader, Utils, LoadingSpinner, Toast, Analytics, FileSharer, HistoryDB
 };
 window.OnlinePDFPro = _exports;
 window.DocTools = _exports;

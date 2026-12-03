@@ -76,15 +76,6 @@ export function prepareHtml(html, { canonicalPath, routes, aliases = new Map(), 
         }
         if (node.tagName === 'script' && attribute(node, 'src')?.startsWith('/js/analytics.js')) hasAnalytics = true;
         if (node.tagName === 'script' && (attribute(node, 'src') || '').includes('pagead2.googlesyndication.com')) hasAdSenseScript = true;
-        if (node.tagName === 'script') {
-            const source = attribute(node, 'src') || '';
-            const isSupabase = /^https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2(?:\.|$)/.test(source);
-            if (isSupabase) change(node, 'src', 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1');
-            if ((isSupabase || /^\/js\/auth\.js(?:\?|$)/.test(source)) && attribute(node, 'defer') === undefined) {
-                const location = node.sourceCodeLocation?.startTag;
-                if (location) edits.push({ start: location.endOffset - 1, end: location.endOffset - 1, text: ' defer' });
-            }
-        }
         if (node.tagName === 'a' || node.tagName === 'link') {
             const href = attribute(node, 'href');
             if (href) change(node, 'href', normalizeUrl(href));

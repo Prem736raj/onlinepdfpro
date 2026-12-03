@@ -25,7 +25,6 @@ export const root = path.resolve(
 export const scratch = path.join(root, ".tmp_tool_audit");
 fs.mkdirSync(scratch, { recursive: true });
 export const fixtures = {};
-fixtures.sampleWord = path.join(root, 'src/assets/examples/sample-assignment.docx');
 const write = (name, bytes) => {
   const target = path.join(scratch, name);
   fs.writeFileSync(target, bytes);
@@ -528,5 +527,6 @@ export async function renderPdf(page, bytes, name) {
 }
 export async function finish() {
   await browser.close();
+  server.closeAllConnections();
   await new Promise((resolve) => server.close(resolve));
 }

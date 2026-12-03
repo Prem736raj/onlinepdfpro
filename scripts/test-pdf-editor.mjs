@@ -282,10 +282,7 @@ async function run() {
     await page.goto(`${base}/tools/pdf-editor.html`, { waitUntil: 'domcontentloaded' });
     check(!await page.$('script[src*="tesseract"]'), 'Tesseract is not eagerly loaded for normal PDFs');
     check(!await page.$('script[src*="fontkit"]'), 'Fontkit is not eagerly loaded before custom-font work');
-    check(Boolean(await page.$('#pdf-editor-sample-button')), 'PDF editor exposes a local sample PDF entry point');
-    await page.click('#pdf-editor-sample-button');
-    await page.waitForFunction(() => Array.from(document.querySelectorAll('.pdf-text-hit')).some((node) => node.getAttribute('aria-label')?.includes('1234')), { timeout: 20000 });
-    pass('Sample PDF opens locally and exposes editable existing text');
+    check(Boolean(await page.$('#pdf-file-input')), 'PDF editor exposes its local PDF upload entry point');
 
     await page.goto(`${base}/tools/pdf-editor.html`, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => Boolean(window.OnlinePDFPro?.Analytics?.track), { timeout: 10000 });

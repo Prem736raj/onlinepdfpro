@@ -11,8 +11,7 @@
     "@pdfsmaller/pdf-decrypt": "^1.0.1",
     "@pdfsmaller/pdf-encrypt": "^1.2.0",
     "express": "^4.21.2",
-    "pdf-lib": "^1.17.1",
-    "regenerator-runtime": "^0.14.1"
+    "pdf-lib": "^1.17.1"
   },
   "devDependencies": {
     "@11ty/eleventy": "^3.0.0",
@@ -28,7 +27,7 @@
   "scripts": {
     "build": "node scripts/clean-site.js && npx @11ty/eleventy && node scripts/write-release.js && node scripts/version-sw.js && node scripts/sync-to-root.js",
     "build:production": "node scripts/preflight-production.mjs && npm run build",
-    "test": "node scripts/test-pdfjs-safety.mjs && node scripts/test-history-safety.mjs && node scripts/test-counter.mjs && node scripts/test-site.mjs && node scripts/test-public-indexability.mjs && node scripts/test-audit.mjs && node scripts/test-worker.mjs && node scripts/test-regression.mjs",
+    "test": "node scripts/test-pdfjs-safety.mjs && node scripts/test-history-safety.mjs && node scripts/test-counter.mjs && node scripts/test-site.mjs && node scripts/test-site-assets.mjs && node scripts/test-offline-pwa.mjs && node scripts/test-public-indexability.mjs && node scripts/test-audit.mjs && node scripts/test-worker.mjs && node scripts/test-regression.mjs",
     "test:watchers": "node scripts/test-watchers.mjs",
     "test:tools": "node scripts/test-tool-workflows.mjs",
     "test:mobile": "node scripts/test-mobile.mjs",

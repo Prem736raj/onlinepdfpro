@@ -51,7 +51,7 @@ const qr = read('src/tools/qr-code-generator.html');
 check(!/\binnerHTML\s*=/.test(qr), 'QR generator does not assign innerHTML');
 check(!/escapeHTML|&times;/.test(qr), 'QR generator has no legacy HTML escaping/interpolation');
 check(/textContent\s*=/.test(qr) && /createElement\(/.test(qr), 'QR generator builds user-visible output with DOM APIs');
-check(/tmpfiles\.org/.test(qr) && /api\.imgbb\.com/.test(qr), 'QR upload providers are present in CSP and implementation');
+check(/tmpfiles\.org/.test(qr) && /xhr\.open\('POST', CONFIG\.tmpfiles_url\)/.test(qr), 'QR upload provider is present in CSP and the active upload implementation');
 check(/MAX_QR_UPLOAD_SIZE\s*=\s*100\s*\*/.test(qr), 'QR uploads enforce a 100 MB limit');
 const sharedStyles = read('src/css/style.css');
 check(/html\[data-theme="dark"\] \.upload-zone/.test(sharedStyles), 'Dark mode overrides the shared upload surface');
@@ -259,7 +259,19 @@ async function browserSmoke() {
         // serve a stale cached stylesheet or script while a page is reloaded.
         await page.setBypassServiceWorker(true);
         const pageErrors = [];
-        page.on('pageerror', error => pageErrors.push(String(error)));
+        page.on('pageerror', error => pageErrors.push(`${page.url()}: ${error.stack || error}`));
+        // Isolate ads and external providers before any page loads.
+        await page.setRequestInterception(true);
+        page.on('request', request => {
+            if (request.url().startsWith('https://tmpfiles.org/api/v1/upload')) {
+                if (request.method() === 'OPTIONS') {
+                    request.respond({ status: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': '*' } }).catch(() => {});
+                } else {
+                    request.respond({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ status: 'success', data: { url: 'https://tmpfiles.org/qr-test' } }) }).catch(() => {});
+                }
+            } else if (request.url().startsWith(base) || /^(data|blob):/.test(request.url())) request.continue().catch(() => {});
+            else request.abort().catch(() => {});
+        });
 
         await page.goto(`${base}/tools/html-to-pdf.html`, { waitUntil: 'domcontentloaded' });
         await page.evaluate(() => {
@@ -401,17 +413,6 @@ async function browserSmoke() {
         check(!qrResult.xss && qrResult.labels.some(label => label.includes('<img')), 'QR text payload remains text and cannot execute');
         check(qrResult.cardBackground !== 'rgb(255, 255, 255)', 'QR result cards use a dark surface in dark mode');
 
-        await page.setRequestInterception(true);
-        page.on('request', request => {
-            if (request.url().includes('tmpfiles.org')) {
-                if (request.method() === 'OPTIONS') {
-                    request.respond({ status: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': '*' } }).catch(() => {});
-                } else {
-                    request.respond({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ status: 'success', data: { url: 'https://tmpfiles.org/qr-test' } }) }).catch(() => {});
-                }
-            } else if (request.isNavigationRequest() || request.url().startsWith(base)) request.continue().catch(() => {});
-            else request.abort().catch(() => {});
-        });
         const switched = await page.evaluate(() => {
             try {
                 window.switchTab('file');

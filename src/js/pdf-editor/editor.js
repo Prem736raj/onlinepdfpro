@@ -9,7 +9,7 @@ import { resetHistory, recordHistory, undo, redo, canUndo, canRedo, rememberObje
 import { exportEditedPdf } from './exporter.js';
 import { descriptorForFamily, getFontMatchLabel, getFontMatchDescription } from './font-resolver.js';
 import { checkGlyphCoverage, formatUnsupportedGlyphs } from './font-runtime.js';
-import { pagePointFromClient, createTextObject, createShapeObject, createImageObject, createDrawObject, createHighlightFromText, createObjectCopy } from './object-editor.js';
+import { pagePointFromClient, createTextObject, createShapeObject, createImageObject, createDrawObject, createObjectCopy } from './object-editor.js';
 import { recognizePageText } from './ocr-editor.js';
 import { rotatePage as rotatePdfPage, movePage as reorderPdfPage, duplicatePage as duplicatePdfPage, insertBlankPageAfter, deletePage as removePdfPage } from './page-manager.js';
 import { InlineTextEditor } from './inline-text-editor.js';
@@ -18,7 +18,6 @@ const byId = (id) => document.getElementById(id);
 const refs = {
   uploadCard: byId('pdf-upload-card'),
   fileInput: byId('pdf-file-input'),
-  samplePdf: byId('pdf-editor-sample-button'),
   uploadStatus: byId('pdf-load-status'),
   uploadError: byId('pdf-upload-error'),
   workspace: byId('pdf-editor-workspace'),
@@ -57,15 +56,7 @@ const refs = {
   applyObjectProperties: byId('apply-object-properties-button'),
   duplicateObject: byId('duplicate-object-button'),
   deleteObject: byId('delete-object-button'),
-  imageInput: byId('image-file-input'),
   shapeType: byId('shape-type-select'),
-  signatureDialog: byId('pdf-signature-dialog'),
-  signatureText: byId('signature-text-input'),
-  signatureCanvas: byId('signature-canvas'),
-  signatureFile: byId('signature-file-input'),
-  signatureClear: byId('clear-signature-button'),
-  signatureUse: byId('use-signature-button'),
-  signatureClose: byId('close-signature-button'),
   textValue: byId('selected-text-value'),
   originalText: byId('original-text-display'),
   fontFamily: byId('font-family-input'),
@@ -139,7 +130,6 @@ let findTimer = 0;
 let dragSession = null;
 let stageSession = null;
 let pendingImage = null;
-let signatureHasInk = false;
 let editorClipboard = null;
 let passwordWasCancelled = false;
 let loading = false;
@@ -614,21 +604,6 @@ function beginInlineTextEdit(id, point = null) {
   if (inlineTextEditor.start(object, layer, viewport, point)) trackEditorEvent('inline_edit_started');
 }
 
-async function createSamplePdfFile() {
-  const PDFLib = window.PDFLib;
-  if (!PDFLib) throw new Error('The local PDF library is still loading. Try again in a moment.');
-  const pdfDocument = await PDFLib.PDFDocument.create();
-  const page = pdfDocument.addPage([612, 792]);
-  const regular = await pdfDocument.embedFont(PDFLib.StandardFonts.Helvetica);
-  const bold = await pdfDocument.embedFont(PDFLib.StandardFonts.HelveticaBold);
-  page.drawText('OnlinePDFPro editable sample', { x: 72, y: 710, size: 24, font: bold, color: PDFLib.rgb(0.12, 0.12, 0.12) });
-  page.drawText('Invoice Number:', { x: 72, y: 650, size: 18, font: regular, color: PDFLib.rgb(0.12, 0.12, 0.12) });
-  page.drawText('1234', { x: 215, y: 650, size: 18, font: bold, color: PDFLib.rgb(0.08, 0.08, 0.08) });
-  page.drawText('Click existing text to edit it directly on the page.', { x: 72, y: 610, size: 12, font: regular, color: PDFLib.rgb(0.28, 0.28, 0.28) });
-  const bytes = await pdfDocument.save({ useObjectStreams: false });
-  return new File([bytes], 'onlinepdfpro-sample.pdf', { type: 'application/pdf' });
-}
-
 async function commitSelectedText(event) {
   if (event) event.preventDefault();
   const object = getTextObject(editorState.selectedObjectId);
@@ -729,17 +704,6 @@ function duplicateSelectedObject() {
   recordHistory();
   renderer && renderer.refreshTextLayers();
   selectTextObject(copy.id);
-  updateDirtyUi();
-}
-
-function highlightSelectedText() {
-  const object = getTextObject(editorState.selectedObjectId);
-  if (!object || !isTextObject(object)) return;
-  const highlight = createHighlightFromText(object, '#FFE45C', 0.38);
-  if (!highlight) return;
-  recordHistory();
-  renderer && renderer.refreshTextLayers();
-  selectTextObject(highlight.id);
   updateDirtyUi();
 }
 
@@ -910,63 +874,6 @@ function onStageClick(event, pageNumber, viewport, layer) {
     refs.stageStatus.textContent = 'Object added. Drag to move it or use the properties panel to size it.';
     refs.stageStatus.hidden = false;
   }
-}
-
-async function decodeLocalImage(file) {
-  if (!file || !/^image\/(png|jpeg|webp)$/i.test(file.type)) throw new Error('Choose a PNG, JPG, or WebP image.');
-  if (file.size > 20 * 1024 * 1024) throw new Error('Image files must be smaller than 20 MB.');
-  const bitmap = await createImageBitmap(file);
-  try {
-    if (bitmap.width > 6000 || bitmap.height > 6000 || bitmap.width * bitmap.height > 32000000) throw new Error('This image is too large to place safely. Resize it to 6,000 pixels or less on each side.');
-    const canvas = document.createElement('canvas');
-    canvas.width = bitmap.width;
-    canvas.height = bitmap.height;
-    const context = canvas.getContext('2d');
-    if (!context) throw new Error('This image could not be decoded in the current browser.');
-    context.drawImage(bitmap, 0, 0);
-    return { data: canvas.toDataURL('image/png'), width: bitmap.width, height: bitmap.height };
-  } finally {
-    if (typeof bitmap.close === 'function') bitmap.close();
-  }
-}
-
-function openSignatureDialog() {
-  pendingImage = null;
-  if (!refs.signatureDialog.open) refs.signatureDialog.showModal();
-  refs.signatureText.value = '';
-  signatureHasInk = false;
-  const context = refs.signatureCanvas.getContext('2d');
-  if (context) context.clearRect(0, 0, refs.signatureCanvas.width, refs.signatureCanvas.height);
-  refs.signatureFile.value = '';
-}
-
-function useSignature() {
-  const context = refs.signatureCanvas.getContext('2d');
-  const typedName = refs.signatureText.value.trim();
-  if (typedName) {
-    context.clearRect(0, 0, refs.signatureCanvas.width, refs.signatureCanvas.height);
-    context.fillStyle = '#172554';
-    context.font = 'italic 58px cursive';
-    context.textBaseline = 'middle';
-    context.fillText(typedName, 28, 92, 540);
-    signatureHasInk = true;
-  }
-  if (!pendingImage && signatureHasInk) {
-    pendingImage = {
-      data: refs.signatureCanvas.toDataURL('image/png'),
-      width: refs.signatureCanvas.width,
-      height: refs.signatureCanvas.height
-    };
-  }
-  if (!pendingImage) {
-    refs.stageStatus.textContent = 'Draw or type a signature, or choose an image, before placing it.';
-    refs.stageStatus.hidden = false;
-    return;
-  }
-  if (refs.signatureDialog.open) refs.signatureDialog.close();
-  setMode('signature');
-  refs.stageStatus.textContent = 'Click a page to place the signature.';
-  refs.stageStatus.hidden = false;
 }
 
 function copySelectedObject() {
@@ -1631,15 +1538,6 @@ function onKeyDown(event) {
 }
 
 refs.fileInput.addEventListener('change', (event) => loadFile(event.target.files && event.target.files[0]));
-refs.samplePdf?.addEventListener('click', async () => {
-  if (loading) return;
-  try {
-    setUploadStatus('Preparing sample PDF locally…');
-    await loadFile(await createSamplePdfFile());
-  } catch (error) {
-    showUploadError((error && error.message) || 'The sample PDF could not be created.');
-  }
-});
 refs.uploadCard.addEventListener('dragover', (event) => {
   event.preventDefault();
   refs.uploadCard.classList.add('is-dragging');
