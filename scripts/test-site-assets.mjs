@@ -53,6 +53,26 @@ test('local CSS assets and browser module imports resolve in the built site', ()
     }
 });
 
+test('every public page loads the shared runtime once without a second worker registration', () => {
+    for (const file of builtFiles.filter(file => file.endsWith('.html') && !/^google[0-9a-f]+\.html$/.test(path.basename(file)))) {
+        let runtimeCount = 0;
+        const visit = node => {
+            if (node.tagName === 'script') {
+                const src = node.attrs.find(attr => attr.name === 'src')?.value;
+                if (src && new URL(src, origin).pathname === '/js/app.js') runtimeCount++;
+                if (!src) {
+                    const source = node.childNodes.map(child => child.value || '').join('');
+                    assert.doesNotMatch(source, /navigator\s*\.\s*serviceWorker\s*\.\s*register\b/,
+                        `Duplicate worker registration in ${path.relative(site, file)}`);
+                }
+            }
+            node.childNodes?.forEach(visit);
+        };
+        visit(parse(fs.readFileSync(file, 'utf8')));
+        assert.equal(runtimeCount, 1, `Shared runtime must load once in ${path.relative(site, file)}`);
+    }
+});
+
 test('PWA icons and shortcut routes exist, and internal build modules stay private', () => {
     const manifestFile = path.join(site, 'site.webmanifest');
     const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));

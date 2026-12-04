@@ -1164,13 +1164,7 @@
 
  elements.resetBtn.addEventListener('click', resetAll);
 
- if ('serviceWorker' in navigator) {
- window.addEventListener('load', function () {
- navigator.serviceWorker.register('/sw.js').catch(function (err) {
- console.log('SW Reg Failed', err);
- });
- });
- }
+
 
  updateStats();
  </script>

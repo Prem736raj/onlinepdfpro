@@ -151,10 +151,32 @@ test('Chromium renders accessible navigation and uses the actual Service Worker 
         await page.setRequestInterception(true);
         page.on('request', request => request.url().startsWith(origin) || request.url().startsWith('data:') || request.url().startsWith('blob:')
             ? request.continue() : request.respond({ status: 200, contentType: 'application/javascript', body: '' }));
-        await page.evaluateOnNewDocument(() => localStorage.setItem('onlinepdfpro-analytics-consent-v1', 'denied'));
+        await page.evaluateOnNewDocument(() => {
+            localStorage.setItem('onlinepdfpro-analytics-consent-v1', 'denied');
+            const register = navigator.serviceWorker.register.bind(navigator.serviceWorker);
+            window.__workerRegistrations = [];
+            navigator.serviceWorker.register = (...args) => {
+                window.__workerRegistrations.push(args[0]);
+                return register(...args);
+            };
+        });
         await page.goto(origin, { waitUntil: 'load' });
         await page.evaluate(() => navigator.serviceWorker.ready);
         await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+        assert.deepEqual(await page.evaluate(() => window.__workerRegistrations), ['/sw.js'],
+            'A page should register its worker once');
+        const sizes = await page.evaluate(() => [0, 1, 1024, 1536, 1048576].map(bytes => [
+            OnlinePDFPro.FileUploader.formatSize(bytes), OnlinePDFPro.Utils.formatFileSize(bytes)
+        ]));
+        assert.deepEqual(sizes, ['0 Bytes', '1 Bytes', '1 KB', '1.5 KB', '1 MB'].map(size => [size, size]));
+        assert.deepEqual(await page.evaluate(async () => {
+            const file = new File([new Uint8Array([0, 127, 128, 255])], 'binary.pdf');
+            return Array.from(new Uint8Array(await OnlinePDFPro.Utils.readFileAsArrayBuffer(file)));
+        }), [0, 127, 128, 255], 'Shared file reads must preserve binary bytes');
+        assert.equal(await page.evaluate(async () => {
+            try { await OnlinePDFPro.Utils.readFileAsArrayBuffer({}); return false; }
+            catch (error) { return error instanceof TypeError; }
+        }), true, 'An invalid file must reject instead of leaving processing pending');
         assert.equal(await page.$('#logoutBtn'), null);
         for (const removed of ['.hp-hero-ctas', '.hp-search-wrap', '#security-architecture', '#capabilities', '#how-it-works', '#faq']) {
             assert.equal(await page.$(removed), null, `Removed homepage element still present: ${removed}`);

@@ -584,14 +584,7 @@
  }
  }
 
- function readFileAsArrayBuffer(file) {
- return new Promise((resolve, reject) => {
- const reader = new FileReader();
- reader.onload = () => resolve(reader.result);
- reader.onerror = reject;
- reader.readAsArrayBuffer(file);
- });
- }
+ function readFileAsArrayBuffer(file) { return OnlinePDFPro.Utils.readFileAsArrayBuffer(file); }
 
  downloadBtn.addEventListener('click', () => {
  if (!mergedPdfBytes) return;
@@ -642,13 +635,7 @@
  }
 }
 </script>
- <script>
- if ('serviceWorker' in navigator) {
- window.addEventListener('load', () => {
- navigator.serviceWorker.register('/sw.js').catch(err => console.log('SW Reg Failed', err));
- });
- }
- </script>
+
 
  <!-- GA4 Event Tracking -->
  <script>

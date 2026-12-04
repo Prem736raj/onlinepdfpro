@@ -685,14 +685,7 @@
                 if (uploadInput) uploadInput.value = '';
             }
 
-            function readFile(file) {
-                return new Promise((resolve, reject) => {
-                    const reader = new FileReader();
-                    reader.onload = () => resolve(reader.result);
-                    reader.onerror = reject;
-                    reader.readAsArrayBuffer(file);
-                });
-            }
+            function readFile(file) { return OnlinePDFPro.Utils.readFileAsArrayBuffer(file); }
 
             window.addEventListener('resize', () => {
                 if (optionsSection.style.display !== 'none') renderPreview();
@@ -702,13 +695,7 @@
 
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Add Watermark to PDF","description":"Add text watermarks to PDF documents with customizable opacity, position, and rotation.","url":"https://onlinepdfpro.com/tools/pdf-watermark","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires HTML5 support","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Organization","name":"OnlinePDFPro","url":"https://onlinepdfpro.com/"}}</script>
 
-    <script>
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/sw.js').catch(err => console.log('SW Reg Failed', err));
-            });
-        }
-    </script>
+
 <aside id="cookieConsentBanner" class="cookie-consent-banner" role="region" aria-label="Cookie Consent &amp; Privacy Choices" style="display:none;"><div class="cookie-consent-container"><div class="cookie-consent-text"><p><strong>Cookie &amp; Privacy Notice:</strong> OnlinePDFPro uses cookies to analyze site traffic, personalize content, and serve relevant advertisements via Google AdSense. Learn more in our <a href="/privacy">Privacy &amp; Cookie Policy</a>.</p></div><div class="cookie-consent-actions"><button type="button" id="cookieConsentAccept" class="cookie-btn cookie-btn-accept">Accept All Cookies</button><button type="button" id="cookieConsentDecline" class="cookie-btn cookie-btn-decline">Essential Only</button></div></div></aside></body>
 
 </html>
