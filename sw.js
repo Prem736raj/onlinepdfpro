@@ -111,8 +111,11 @@ self.addEventListener('fetch', (event) => {
     const { request } = event;
     const url = new URL(request.url);
 
-    // Ignore blob: and chrome-extension: URLs
-    if (url.protocol === 'blob:' || url.protocol === 'chrome-extension:') return;
+    // Only manage our own origin. Re-fetching third-party styles/fonts here
+    // subjects them to the worker's connect-src policy, even when the page's
+    // style-src/font-src allows them. Leave them to the browser so normal
+    // navigation loads the same resources as a hard refresh.
+    if (!/^https?:$/.test(url.protocol) || url.origin !== self.location.origin) return;
 
     // Ignore non-GET requests
     if (request.method !== 'GET') return;
@@ -160,11 +163,6 @@ self.addEventListener('fetch', (event) => {
     }
 
     // --- Strategy 4: Cache-first for known same-origin static assets ---
-    if (url.origin !== self.location.origin) {
-        event.respondWith(fetch(request));
-        return;
-    }
-
     // Never turn arbitrary same-origin GET responses (API payloads, user
     // documents, error pages, or future dynamic routes) into long-lived cache
     // entries. Only the known static asset set and static asset directories
