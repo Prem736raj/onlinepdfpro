@@ -83,9 +83,25 @@ function workerFixture() {
         async fetch(request) { if (offline) throw new Error('offline'); return new Response(`network:${key(request)}`); }
     });
     vm.runInContext(read('_site/sw.js'), context);
-    return { entries, context, setOffline: () => { offline = true; }, async install() { let pending; handlers.install({ waitUntil: value => { pending = value; } }); await pending; },
+    return { entries, context, handlers, setOffline: () => { offline = true; }, async install() { let pending; handlers.install({ waitUntil: value => { pending = value; } }); await pending; },
         async navigate(pathname) { let result; const pending = []; handlers.fetch({ request: new Request(origin + pathname, { headers: { accept: 'text/html' } }), respondWith: value => { result = value; }, waitUntil: value => pending.push(value) }); const response = await result; await Promise.all(pending); return response; } };
 }
+
+test('the worker leaves third-party resources to the browser without requiring worker connect-src permission', () => {
+    const fixture = workerFixture();
+    for (const url of [
+        'https://fonts.googleapis.com/css2?family=Playfair+Display&display=swap',
+        'https://fonts.gstatic.com/example.woff2',
+        'https://cdn.jsdelivr.net/example.js',
+        'https://example.com/image.png',
+        'https://example.com/api',
+        'blob:https://onlinepdfpro.com/example'
+    ]) {
+        let intercepted = false;
+        fixture.handlers.fetch({ request: new Request(url), respondWith: () => { intercepted = true; }, waitUntil() {} });
+        assert.equal(intercepted, false, `Worker unexpectedly intercepted ${url}`);
+    }
+});
 
 test('offline core pages share cache entries across clean, .html, query, and support aliases', async () => {
     const fixture = workerFixture(); await fixture.install(); fixture.setOffline();
@@ -114,6 +130,95 @@ test('every explicit redirect has the same offline destination', () => {
         const [from, to] = line.split(/\s+/);
         const request = vm.runInContext(`pageCacheKey(new URL(${JSON.stringify(`https://onlinepdfpro.com${from}`)}))`, fixture.context);
         assert.equal(new URL(request.url).pathname, to, from);
+    }
+});
+
+test('external fonts and styles load on cold, worker-controlled navigations under production CSP', async (t) => {
+    let puppeteer;
+    try { ({ default: puppeteer } = await import('puppeteer')); }
+    catch { t.skip('Puppeteer unavailable'); return; }
+
+    // Two real origins reproduce the Google Fonts loading path without an
+    // internet dependency: styles/fonts are allowed, worker fetch() is not.
+    const font = fs.readFileSync(path.join(root, '_site/fonts/pdf-editor/Tinos-Italic.ttf'));
+    const fontServer = http.createServer((request, response) => {
+        response.setHeader('Access-Control-Allow-Origin', '*');
+        response.setHeader('Cache-Control', 'no-store');
+        if (request.url === '/font.ttf') {
+            response.writeHead(200, { 'Content-Type': 'font/ttf' }); response.end(font);
+        } else {
+            const family = request.url === '/imported.css' ? 'ImportedFont' : 'LinkedFont';
+            response.writeHead(200, { 'Content-Type': 'text/css' });
+            response.end(`@font-face{font-family:${family};src:url('/font.ttf');font-style:italic;font-weight:400}`);
+        }
+    });
+    await new Promise(resolve => fontServer.listen(0, '127.0.0.1', resolve));
+    const fontOrigin = `http://127.0.0.1:${fontServer.address().port}`;
+    const csp = read('src/_headers').match(/^\s+Content-Security-Policy: (.+)$/m)[1]
+        .replaceAll('https://fonts.googleapis.com', fontOrigin).replaceAll('https://fonts.gstatic.com', fontOrigin);
+    const server = http.createServer((request, response) => {
+        const url = new URL(request.url, 'http://localhost');
+        response.setHeader('Content-Security-Policy', csp);
+        response.setHeader('Cache-Control', 'no-store');
+        if (url.pathname === '/font-test.css') {
+            response.writeHead(200, { 'Content-Type': 'text/css' });
+            response.end(`@import url('${fontOrigin}/imported.css');`); return;
+        }
+        if (url.pathname.startsWith('/font-test/')) {
+            response.writeHead(200, { 'Content-Type': 'text/html' });
+            response.end(`<!doctype html><html><head><link rel="stylesheet" href="/font-test.css"><link rel="stylesheet" href="${fontOrigin}/linked.css"></head><body>
+                <h1 style="font-family:ImportedFont,serif;font-style:italic">Free PDF Tools</h1>
+                <p style="font-family:LinkedFont,serif;font-style:italic">Simple Document Tasks</p>
+                <script>navigator.serviceWorker.register('/sw.js')</script></body></html>`); return;
+        }
+        // Serve the actual built worker and its precache assets.
+        let file = path.resolve(root, '_site', '.' + url.pathname);
+        const site = path.join(root, '_site');
+        if (!file.startsWith(site + path.sep) && file !== site) { response.writeHead(403); response.end(); return; }
+        if (fs.existsSync(file + '.html')) file += '.html';
+        else if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
+        if (!fs.existsSync(file)) { response.writeHead(404); response.end(); return; }
+        const type = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.json': 'application/json' }[path.extname(file)] || 'application/octet-stream';
+        response.writeHead(200, { 'Content-Type': type }); response.end(fs.readFileSync(file));
+    });
+    let browser;
+    try {
+        await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+        const origin = `http://127.0.0.1:${server.address().port}`;
+        browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+        const page = await browser.newPage();
+        const session = await page.createCDPSession();
+        await session.send('DOM.enable'); await session.send('CSS.enable');
+        const checkFonts = async label => {
+            await page.evaluate(() => document.fonts.ready);
+            for (const selector of ['h1', 'p']) {
+                const { root: document } = await session.send('DOM.getDocument');
+                const { nodeId } = await session.send('DOM.querySelector', { nodeId: document.nodeId, selector });
+                const { fonts } = await session.send('CSS.getPlatformFontsForNode', { nodeId });
+                assert.ok(fonts.length && fonts.every(font => font.isCustomFont), `${label}: ${selector} fell back to a system font`);
+            }
+        };
+        await page.goto(origin + '/font-test/first', { waitUntil: 'load' });
+        await checkFonts('first visit');
+        await page.evaluate(() => navigator.serviceWorker.ready);
+        await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+        // Native font loading must work with a cold HTTP cache on every page,
+        // including CSS @imports, after the worker has taken control.
+        for (const route of ['second', 'third']) {
+            await session.send('Network.clearBrowserCache');
+            await page.goto(origin + '/font-test/' + route, { waitUntil: 'load' });
+            assert.equal(await page.evaluate(() => !!navigator.serviceWorker.controller), true);
+            await checkFonts(route);
+        }
+        await session.send('Network.clearBrowserCache');
+        await page.reload({ waitUntil: 'load' }); await checkFonts('normal reload');
+        await page.setBypassServiceWorker(true);
+        await session.send('Network.clearBrowserCache');
+        await page.reload({ waitUntil: 'load' }); await checkFonts('hard reload');
+    } finally {
+        if (browser) await browser.close();
+        server.closeAllConnections(); fontServer.closeAllConnections();
+        await Promise.all([new Promise(resolve => server.close(resolve)), new Promise(resolve => fontServer.close(resolve))]);
     }
 });
 
