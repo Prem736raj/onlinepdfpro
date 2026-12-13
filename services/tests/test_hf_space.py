@@ -63,12 +63,14 @@ def test_pdf_worker_fast_path_skips_rewrite_when_no_annots(tmp_path: Path):
             pass
 
     seen_sources = []
+    seen_kwargs = []
 
     class FakeConverter:
         def __init__(self, source):
             seen_sources.append(source)
 
-        def convert(self, output_path):
+        def convert(self, output_path, **kwargs):
+            seen_kwargs.append(kwargs)
             Path(output_path).write_bytes(_make_valid_docx_bytes())
 
         def close(self):
@@ -86,6 +88,7 @@ def test_pdf_worker_fast_path_skips_rewrite_when_no_annots(tmp_path: Path):
         },
     )
     assert seen_sources == [str(inp)]
+    assert seen_kwargs == [{"line_overlap_threshold": 0.99}]
     assert not cleaned.exists()
     assert zipfile.is_zipfile(out)
 
@@ -137,7 +140,7 @@ def test_pdf_worker_cleans_annots_and_rejects_encrypted(tmp_path: Path):
         def __init__(self, source):
             seen_sources.append(source)
 
-        def convert(self, output_path):
+        def convert(self, output_path, **_kwargs):
             Path(output_path).write_bytes(_make_valid_docx_bytes())
 
         def close(self):
@@ -326,4 +329,84 @@ def test_low_memory_mode_env_and_memory_gate(monkeypatch):
     assert app_mod.uno_pool.size == 0
     assert app_mod.uno_pool.status()["mode"] == "on-demand-soffice"
     assert app_mod._conversion_gate is not None
+
+
+def test_pdf_worker_relaxes_exact_row_and_line_heights(tmp_path: Path):
+    pdf_worker = _load_module("hf_pdf_worker", HF_SPACE_DIR / "pdf_worker.py")
+    inp = tmp_path / "in.pdf"
+    cleaned = tmp_path / "cleaned.pdf"
+    out = tmp_path / "out.docx"
+    inp.write_bytes(b"%PDF-1.7\n1 0 obj\n<<>>\nendobj\n")
+
+    class FakePage:
+        first_annot = None
+        first_widget = None
+
+    class FakeDoc:
+        is_encrypted = False
+
+        def __len__(self):
+            return 1
+
+        def __iter__(self):
+            return iter([FakePage()])
+
+        def close(self):
+            pass
+
+    doc_xml = (
+        b'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+        b'<w:body><w:tbl><w:tr>'
+        b'<w:trPr><w:trHeight w:val="1366" w:hRule="exact"/></w:trPr>'
+        b'<w:tc><w:p><w:pPr>'
+        b'<w:spacing w:line="200" w:lineRule="exact"/>'
+        b'<w:framePr w:hRule=\'exact\' w:h="300"/>'
+        b'</w:pPr><w:r><w:t>&lt;w:trHeight w:hRule="exact"/&gt;</w:t></w:r></w:p></w:tc>'
+        b'</w:tr></w:tbl>'
+        b'<w:other w:hRule="exact"/></w:body></w:document>'
+    )
+    header_xml = b'<w:hdr><w:tbl><w:tr><w:trPr><w:trHeight w:hRule="exact" w:val="400"/></w:trPr></w:tr></w:tbl></w:hdr>'
+    unrelated_xml = b'<Properties><w:trHeight w:hRule="exact"/></Properties>'
+
+    class FakeConverter:
+        def __init__(self, _source):
+            pass
+
+        def convert(self, output_path, **_kwargs):
+            buf = io.BytesIO()
+            with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+                zf.writestr("[Content_Types].xml", "<Types></Types>")
+                zf.writestr("word/document.xml", doc_xml)
+                zf.writestr("word/header1.xml", header_xml)
+                zf.writestr("docProps/custom.xml", unrelated_xml)
+            Path(output_path).write_bytes(buf.getvalue())
+
+        def close(self):
+            pass
+
+    pdf_worker.convert_one(
+        SimpleNamespace(open=lambda _p: FakeDoc()),
+        FakeConverter,
+        {
+            "input": str(inp),
+            "output": str(out),
+            "cleaned": str(cleaned),
+            "max_output_size": 10 * 1024 * 1024,
+        },
+    )
+
+    assert not out.with_suffix(".post.tmp").exists()
+    with zipfile.ZipFile(out, "r") as zf:
+        assert zf.testzip() is None
+        updated_doc = zf.read("word/document.xml")
+        updated_hdr = zf.read("word/header1.xml")
+        untouched = zf.read("docProps/custom.xml")
+
+    assert b'<w:trHeight w:val="1366" w:hRule="atLeast"/>' in updated_doc
+    assert b'<w:spacing w:line="200" w:lineRule="atLeast"/>' in updated_doc
+    assert b'<w:framePr w:hRule=\'atLeast\' w:h="300"/>' in updated_doc
+    assert b'&lt;w:trHeight w:hRule="exact"/&gt;' in updated_doc
+    assert b'<w:other w:hRule="exact"/>' in updated_doc
+    assert b'<w:trHeight w:hRule="atLeast" w:val="400"/>' in updated_hdr
+    assert untouched == unrelated_xml
 
