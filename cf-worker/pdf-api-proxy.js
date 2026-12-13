@@ -460,8 +460,8 @@ function parseUpstreamUrls(raw, fallback) {
 
 async function handleConversion(request, env, pathname, corsHeaders) {
     const upstreams = pathname === '/convert/pdf-to-word'
-        ? parseUpstreamUrls(env.PDF_TO_WORD_URL, 'https://prem736raj--pdf2docx-convert.modal.run')
-        : parseUpstreamUrls(env.WORD_TO_PDF_URL, 'https://prem736raj--docx2pdf-convert.modal.run');
+        ? parseUpstreamUrls(env.PDF_TO_WORD_URL, 'https://onlinepdfpro-converter.onrender.com/convert/pdf-to-word')
+        : parseUpstreamUrls(env.WORD_TO_PDF_URL, 'https://onlinepdfpro-converter.onrender.com/convert/word-to-pdf');
     const production = (env.ENVIRONMENT || 'production') === 'production';
     // Upstream endpoints must be protected independently. Requiring the Worker
     // secret in production prevents a silent fallback to a public conversion
