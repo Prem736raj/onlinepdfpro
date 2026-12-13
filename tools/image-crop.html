@@ -17,7 +17,7 @@
  <link rel="preconnect" href="https://unpkg.com">
  <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
 
-<meta name="description" content="Crop images free online. Trim and cut photos to exact dimensions. Drag to select crop area. Supports JPG, PNG, WEBP. Review the processing details before uploading.">
+<meta name="description" content="Crop JPG, PNG, and WebP images locally in your browser with drag selection and aspect-ratio presets (1:1, 4:3, 16:9, 3:2, 2:3).">
 <meta name="author" content="OnlinePDFPro">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
 <link rel="canonical" href="https://onlinepdfpro.com/tools/image-crop">
@@ -26,7 +26,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://onlinepdfpro.com/tools/image-crop">
 <meta property="og:title" content="Crop Images Free Online — Trim Photos Precisely | OnlinePDFPro">
-<meta property="og:description" content="Crop images free online. Trim and cut photos to exact dimensions. Drag to select crop area. Supports JPG, PNG, WEBP. Review the processing details before uploading.">
+<meta property="og:description" content="Crop JPG, PNG, and WebP images locally in your browser with drag selection and aspect-ratio presets.">
 <meta property="og:image" content="https://onlinepdfpro.com/og-image.jpg">
 <meta property="og:site_name" content="OnlinePDFPro">
 <meta property="og:locale" content="en_US">
@@ -35,7 +35,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:url" content="https://onlinepdfpro.com/tools/image-crop">
 <meta name="twitter:title" content="Crop Images Free Online — Trim Photos Precisely | OnlinePDFPro">
-<meta name="twitter:description" content="Crop images free online. Trim and cut photos to exact dimensions. Drag to select crop area. Supports JPG, PNG, WEBP. Review the processing details before uploading.">
+<meta name="twitter:description" content="Crop JPG, PNG, and WebP images locally in your browser with drag selection and aspect-ratio presets.">
 <meta name="twitter:image" content="https://onlinepdfpro.com/og-image.jpg">
 
 <!-- Favicons -->
@@ -113,8 +113,8 @@
  </div>
 
  <div class="upload-zone glass-card fade-in" id="uploadZone" style="animation-delay: 0.2s;">
- <p class="upload-text">Select image to refactor</p>
- <p class="upload-hint" style="display: flex; gap: 12px; justify-content: center; align-items: center;"><span style="display: flex; align-items: center; gap: 4px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg> Fast</span> <span>•</span> <span>Max: 100MB</span> <span>•</span> <span style="display: flex; align-items: center; gap: 4px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> Instant</span></p>
+ <p class="upload-text">Drop a JPG, PNG, or WebP image here to crop</p>
+ <p class="upload-hint" style="display: flex; gap: 12px; justify-content: center; align-items: center;"><span>Processed in your browser</span> <span>•</span> <span>Max: 100 MB</span> <span>•</span> <span>JPG, PNG, WebP</span></p>
  <button class="btn btn-primary upload-btn">Choose Image</button>
  </div>
  <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" style="display:none">
@@ -176,9 +176,31 @@
 
  <div class="privacy-reminder fade-in" style="animation-delay: 0.3s; margin-top: 20px;">
  <span class="privacy-reminder-icon"></span>
- <span>Free processing with details shown before upload.</span>
+ <span>Cropping runs locally in your browser via HTML5 Canvas—images are never uploaded to a server.</span>
  </div>
  </div>
+
+ <section class="related-tools" data-generated-related-tools="true" aria-labelledby="relatedToolsHeading">
+  <h2 id="relatedToolsHeading">Related tools</h2>
+  <div class="related-tools-grid">
+   <a class="related-tool-card" href="/tools/image-resize">
+    <h3>Image Resize</h3>
+    <p>Resize cropped images to exact pixels, DPI, or under 50 KB</p>
+   </a>
+   <a class="related-tool-card" href="/tools/image-compressor">
+    <h3>Image Compressor</h3>
+    <p>Shrink JPG, PNG, and WebP file sizes in your browser</p>
+   </a>
+   <a class="related-tool-card" href="/tools/image-format-converter">
+    <h3>Image Format Converter</h3>
+    <p>Convert images between JPG, PNG, and WebP formats</p>
+   </a>
+   <a class="related-tool-card" href="/tools/jpg-to-pdf">
+    <h3>JPG to PDF</h3>
+    <p>Combine cropped photos into a clean PDF document</p>
+   </a>
+  </div>
+ </section>
 
 </main>
 

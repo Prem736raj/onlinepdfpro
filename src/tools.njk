@@ -1,6 +1,6 @@
 ---
-title: "Free Online PDF Tools"
-description: "44 Online Tools for PDF, image, conversion, OCR, and document workflows."
+title: "Free Online PDF, Image & Document Tools"
+description: "Browse 44 OnlinePDFPro tools across PDF editing, conversion, image resizing and compression, security, and document productivity."
 permalink: /tools.html
 bodyClass: tp-body
 ---
@@ -28,8 +28,13 @@ body.tp-body .header .nav-link:hover { color: var(--tp-text) !important; }
 .tp-search-wrap input::placeholder { color: var(--tp-text-muted); }
 .tp-search-icon { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); color: var(--tp-text-muted); pointer-events: none; }
 .tp-search-icon svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; }
+.tp-group-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 900px; margin: 20px auto 0; }
+.tp-group-link { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border: 1px solid var(--tp-border); border-radius: 6px; background: rgba(255,253,249,0.65); color: var(--tp-text); font-family: var(--tp-sans); font-size: 0.8rem; font-weight: 500; text-decoration: none; transition: border-color 0.2s, color 0.2s, background-color 0.2s; }
+[data-theme="dark"] .tp-group-link { background: var(--tp-card-bg); }
+.tp-group-link:hover, .tp-group-link:focus-visible { border-color: var(--tp-accent); color: var(--tp-accent); outline: none; }
+.tp-group-count { font-size: 0.72rem; color: var(--tp-text-muted); font-variant-numeric: tabular-nums; }
 .tp-main { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
-.tp-category { padding: 56px 0 0; }
+.tp-category { padding: 56px 0 0; scroll-margin-top: 96px; }
 .tp-category-header { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
 .tp-category-title { font-family: var(--tp-serif); font-size: 1.25rem; font-weight: 500; color: var(--tp-text); white-space: nowrap; }
 .tp-category-line { flex: 1; height: 1px; background: var(--tp-border); }
@@ -69,20 +74,25 @@ body.tp-body .header .nav-link:hover { color: var(--tp-text) !important; }
 <!-- ═══════ HERO ═══════ -->
 <section class="tp-hero">
     <h1 class="tp-hero-heading">All Your PDF Tools <em>in One Place</em></h1>
-    <p class="tp-hero-subtitle">Merge, compress, convert, sign, and edit your documents.</p>
+    <p class="tp-hero-subtitle">Merge, compress, convert, sign, and edit PDFs—plus image and document productivity tools.</p>
     <div class="tp-search-wrap">
         <div class="tp-search-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
-        <input type="text" id="toolSearch" placeholder="Search tools..." autocomplete="off"/>
+        <input type="text" id="toolSearch" placeholder="Search tools..." aria-label="Search tools" autocomplete="off"/>
     </div>
+    <nav class="tp-group-nav" aria-label="Tool categories">
+        {% for category in toolRegistry.categories %}
+        <a class="tp-group-link" href="#cat-{{ category.name | lower | replace(' ', '-') }}">{{ category.name }} <span class="tp-group-count">({{ category.tools.length }})</span></a>
+        {% endfor %}
+    </nav>
 </section>
 
 <!-- ═══════ TOOLS ═══════ -->
 <div class="tp-main" id="tools-section">
 
 {% for category in toolRegistry.categories %}
-<div class="tp-category tp-fade-up">
+<section class="tp-category tp-fade-up" id="cat-{{ category.name | lower | replace(' ', '-') }}" aria-labelledby="heading-{{ category.name | lower | replace(' ', '-') }}">
     <div class="tp-category-header">
-        <h2 class="tp-category-title">{{ category.name }}</h2>
+        <h2 class="tp-category-title" id="heading-{{ category.name | lower | replace(' ', '-') }}">{{ category.name }}</h2>
         <div class="tp-category-line"></div>
     </div>
     <div class="tp-grid">
@@ -92,8 +102,8 @@ body.tp-body .header .nav-link:hover { color: var(--tp-text) !important; }
             <div><h3 class="tp-card-name">{{ tool.name }}</h3><div class="tp-card-desc">{{ tool.desc }}</div></div>
         </a>
         {% endfor %}
-</div>
-</div>
+    </div>
+</section>
 {% endfor %}
 
 </div><!-- end tp-main -->
@@ -110,12 +120,12 @@ body.tp-body .header .nav-link:hover { color: var(--tp-text) !important; }
 </div>
 
 <script>
-// Search filtering
+// Search filtering (including ?q= URL parameter support for SearchAction)
 (function() {
     var input = document.getElementById('toolSearch');
     if (!input) return;
-    input.addEventListener('input', function() {
-        var q = this.value.toLowerCase().trim();
+    function applyFilter(rawQuery) {
+        var q = (rawQuery || '').toLowerCase().trim();
         var cards = document.querySelectorAll('.tp-card');
         var categories = document.querySelectorAll('.tp-category');
         cards.forEach(function(card) {
@@ -125,12 +135,22 @@ body.tp-body .header .nav-link:hover { color: var(--tp-text) !important; }
             card.style.display = text.toLowerCase().includes(q) || q === '' ? 'flex' : 'none';
         });
         categories.forEach(function(cat) {
-            var visible = cat.querySelectorAll('.tp-card[style*="flex"], .tp-card:not([style])');
+            var visible = cat.querySelectorAll('.tp-card');
             var hasVisible = false;
             visible.forEach(function(c) { if (c.style.display !== 'none') hasVisible = true; });
             cat.style.display = hasVisible || q === '' ? 'block' : 'none';
+            if (hasVisible) cat.classList.add('visible');
         });
-    });
+    }
+    input.addEventListener('input', function() { applyFilter(this.value); });
+    try {
+        var params = new URLSearchParams(window.location.search);
+        var initialQ = params.get('q');
+        if (initialQ) {
+            input.value = initialQ;
+            applyFilter(initialQ);
+        }
+    } catch (_) {}
 })();
 // Fade-up animations
 (function() {

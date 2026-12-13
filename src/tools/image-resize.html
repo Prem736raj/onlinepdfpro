@@ -11,7 +11,7 @@
  <link rel="preconnect" href="https://fonts.googleapis.com">
  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
- <meta name="description" content="Resize images online free by pixels, percentage, or 200 DPI exam presets (2.5×3.50 CM, 4.5×2 CM). Convert to JPG, PNG, WEBP, or BMP and compress under 50 KB privately in your browser.">
+ <meta name="description" content="Resize JPG, PNG, WEBP, GIF, or BMP images locally in your browser by pixels, percentage, or sample 200 DPI presets. Convert formats and try to fit JPG/WEBP under 50 KB.">
  <meta name="author" content="OnlinePDFPro">
  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
  <link rel="canonical" href="https://onlinepdfpro.com/tools/image-resize">
@@ -20,7 +20,7 @@
  <meta property="og:type" content="website">
  <meta property="og:url" content="https://onlinepdfpro.com/tools/image-resize">
  <meta property="og:title" content="Image Resizer — Resize, Convert &amp; Compress Online Free | OnlinePDFPro">
- <meta property="og:description" content="Resize images by dimensions, percentage, or 200 DPI presets. Convert JPG, PNG, WEBP, BMP and target under 50 KB in your browser.">
+ <meta property="og:description" content="Resize images locally in your browser by pixel dimensions, percentage, or sample 200 DPI presets. Export JPG, PNG, WEBP, or BMP and try to target under 50 KB.">
  <meta property="og:image" content="https://onlinepdfpro.com/og-image.jpg">
  <meta property="og:site_name" content="OnlinePDFPro">
  <meta property="og:locale" content="en_US">
@@ -29,7 +29,7 @@
  <meta name="twitter:card" content="summary_large_image">
  <meta name="twitter:url" content="https://onlinepdfpro.com/tools/image-resize">
  <meta name="twitter:title" content="Image Resizer — Resize, Convert &amp; Compress Online Free | OnlinePDFPro">
- <meta name="twitter:description" content="Resize images by dimensions, percentage, or 200 DPI presets. Convert JPG, PNG, WEBP, BMP and target under 50 KB in your browser.">
+ <meta name="twitter:description" content="Resize images locally in your browser by pixel dimensions, percentage, or sample 200 DPI presets. Export JPG, PNG, WEBP, or BMP and try to target under 50 KB.">
  <meta name="twitter:image" content="https://onlinepdfpro.com/og-image.jpg">
 
  <!-- Favicons -->
@@ -56,8 +56,8 @@
   "@type": "BreadcrumbList",
   "itemListElement": [
    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://onlinepdfpro.com/" },
-   { "@type": "ListItem", "position": 2, "name": "Tools", "item": "https://onlinepdfpro.com/tools.html" },
-   { "@type": "ListItem", "position": 3, "name": "Image Resize", "item": "https://onlinepdfpro.com/tools/image-resize.html" }
+   { "@type": "ListItem", "position": 2, "name": "Tools", "item": "https://onlinepdfpro.com/tools" },
+   { "@type": "ListItem", "position": 3, "name": "Image Resizer", "item": "https://onlinepdfpro.com/tools/image-resize" }
   ]
  }
  </script>
@@ -831,6 +831,90 @@
     width: 100%;
    }
   }
+
+  /* Pilot Guide Section (below upload controls & workspace) */
+  .ir-guide {
+   max-width: 960px;
+   margin: 40px auto 0;
+   padding: 28px;
+   background: var(--ir-panel);
+   border: 1px solid var(--ir-line);
+   border-radius: 16px;
+   color: var(--text-primary);
+  }
+  .ir-guide h2 {
+   margin: 0 0 10px;
+   font-size: 1.25rem;
+   font-weight: 700;
+   color: var(--text-primary);
+  }
+  .ir-guide-lead {
+   margin: 0 0 20px;
+   font-size: 0.92rem;
+   line-height: 1.6;
+   color: var(--text-secondary);
+  }
+  .ir-guide-grid {
+   display: grid;
+   grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+   gap: 16px;
+  }
+  .ir-guide-card {
+   background: var(--ir-panel-alt);
+   border: 1px solid var(--ir-line);
+   border-radius: 12px;
+   padding: 18px;
+   min-width: 0;
+  }
+  .ir-guide-card h3 {
+   margin: 0 0 8px;
+   font-size: 0.98rem;
+   font-weight: 700;
+   color: var(--text-primary);
+  }
+  .ir-guide-card p,
+  .ir-guide-card li {
+   font-size: 0.86rem;
+   line-height: 1.55;
+   color: var(--text-secondary);
+   overflow-wrap: anywhere;
+  }
+  .ir-guide-card p {
+   margin: 0 0 8px;
+  }
+  .ir-guide-card p:last-child,
+  .ir-guide-card ul:last-child {
+   margin-bottom: 0;
+  }
+  .ir-guide-card ul {
+   margin: 0 0 8px;
+   padding-left: 18px;
+  }
+  .ir-guide-card li {
+   margin-bottom: 6px;
+  }
+  .ir-guide-card a {
+   color: var(--ir-gold);
+   text-decoration: underline;
+   text-underline-offset: 2px;
+  }
+  .ir-guide-note {
+   margin: 16px 0 0;
+   padding-top: 14px;
+   border-top: 1px solid var(--ir-line);
+   font-size: 0.83rem;
+   line-height: 1.55;
+   color: var(--text-secondary);
+  }
+  @media (max-width: 768px) {
+   .ir-guide {
+    margin-top: 28px;
+    padding: 20px 16px;
+   }
+   .ir-guide-grid {
+    grid-template-columns: 1fr;
+   }
+  }
  </style>
 </head>
 
@@ -880,9 +964,9 @@
      <p class="upload-hint" style="display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap;">
       <span>JPG, PNG, WEBP, GIF, BMP</span>
       <span>•</span>
-      <span>200 DPI &amp; &lt;50 KB Presets</span>
+      <span>Sample 200 DPI &amp; &lt;50 KB Presets</span>
       <span>•</span>
-      <span>Instant</span>
+      <span>Runs in Your Browser</span>
      </p>
      <button type="button" class="btn btn-primary upload-btn" id="chooseImageBtn">Choose Image</button>
      <input type="file" id="imageFileInput" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp" aria-label="Choose image file">
@@ -1097,6 +1181,59 @@
    </div>
 
    <canvas id="workCanvas" class="ir-hidden-canvas"></canvas>
+
+   <!-- Practical Upload-Limit Guide (always below upload controls & workspace) -->
+   <section class="ir-guide" aria-labelledby="irGuideHeading">
+    <h2 id="irGuideHeading">Prepare an image for a strict size or dimension limit</h2>
+    <p class="ir-guide-lead">All resizing, format conversion, and DPI header updates run locally in your browser with no file upload. Use the controls above to set pixel dimensions, scale by percentage, or test a sample 200 DPI preset, then confirm the exact byte count in the live status strip before downloading.</p>
+
+    <div class="ir-guide-grid">
+     <article class="ir-guide-card">
+      <h3>Worked example (sample file)</h3>
+      <p>Start with a fictional photo <strong>sample-portrait.jpg</strong> (1600 × 2000 px, 840 KB):</p>
+      <ul>
+       <li>Open <strong>Presets</strong> and pick <strong>2.5 × 3.50 CM</strong> (500 × 610 px at 200 DPI), or enter custom width and height under <strong>Dimensions</strong>.</li>
+       <li>Keep output format set to <strong>JPG</strong> and leave <strong>Try under 50 KB</strong> checked.</li>
+       <li>The tool lowers JPEG quality automatically (down to Q5% if needed) to target <strong>≤ 51,200 bytes (50 KiB)</strong>.</li>
+      </ul>
+      <p>Check the exact byte count shown next to the KB readout: 50 KiB equals <strong>51,200 bytes</strong>, while some upload forms enforce a decimal <strong>50,000-byte</strong> limit or round displayed KB differently.</p>
+     </article>
+
+     <article class="ir-guide-card">
+      <h3>If the target-size warning appears</h3>
+      <p>When a detailed or large image still exceeds 50 KiB at minimum quality, the status strip shows a warning to <strong>reduce dimensions to fit under 50 KB</strong>.</p>
+      <ul>
+       <li>Switch output format from <strong>PNG</strong> or <strong>BMP</strong> to <strong>JPG</strong> or <strong>WEBP</strong> (lossless formats cannot use the under-50 KB search).</li>
+       <li>Lower pixel width/height or choose a smaller scale in the <strong>Percentage</strong> tab.</li>
+       <li>Trim extra background margins first in <a href="/tools/image-crop">Image Crop</a>, or use <a href="/tools/image-compressor">Image Compressor</a> for custom target sizes.</li>
+      </ul>
+     </article>
+
+     <article class="ir-guide-card">
+      <h3>Format, DPI &amp; fallback behavior</h3>
+      <ul>
+       <li><strong>Inputs:</strong> Browser-decoded JPG, PNG, WEBP, GIF, and BMP files.</li>
+       <li><strong>JPG:</strong> Supports quality slider, under-50 KB search, and embedded JFIF DPI metadata. Transparent areas fill with white.</li>
+       <li><strong>PNG:</strong> Lossless output with embedded <code>pHYs</code> DPI metadata; does not use the quality slider or under-50 KB search.</li>
+       <li><strong>WEBP:</strong> Supports quality slider and under-50 KB search; does not embed JFIF/<code>pHYs</code> DPI headers.</li>
+       <li><strong>BMP:</strong> Uncompressed 24-bit bitmap with DPI header; fills transparency with white and cannot use under-50 KB compression.</li>
+      </ul>
+     </article>
+    </div>
+
+    <p class="ir-guide-note"><strong>Note:</strong> Built-in <code>2.5 × 3.50 CM</code> and <code>4.5 × 2 CM</code> presets are generic sample print dimensions at 200 DPI—not guaranteed requirements for any specific portal. Always verify pixel size, format, and exact bytes against the receiving form’s current rules before submitting.</p>
+   </section>
+
+   <section class="related-tools" data-generated-related-tools="true" aria-labelledby="relatedToolsHeading">
+    <h2 id="relatedToolsHeading">Related Image &amp; PDF Tools</h2>
+    <div class="related-grid">
+     <a href="/tools/image-crop" class="related-card"><h3>Image Crop</h3><p>Crop framing or margins before resizing to exact dimensions</p></a>
+     <a href="/tools/image-compressor" class="related-card"><h3>Image Compressor</h3><p>Reduce JPG, PNG, or WebP file size with custom target controls</p></a>
+     <a href="/tools/image-format-converter" class="related-card"><h3>Image Format Converter</h3><p>Batch-convert images between JPG, PNG, and WebP locally</p></a>
+     <a href="/tools/jpg-to-pdf" class="related-card"><h3>JPG to PDF</h3><p>Combine resized images into a single PDF document</p></a>
+     <a href="/tools/compress-pdf" class="related-card"><h3>Compress PDF</h3><p>Reduce PDF and document file sizes in your browser</p></a>
+    </div>
+   </section>
   </div>
  </main>
 
@@ -1745,19 +1882,20 @@
     resultDetail.textContent =
      formatInfo.label + ' • ' + targetDPI + ' DPI' + qualitySuffix;
 
+    const exactBytes = out.blob.size.toLocaleString() + ' bytes';
     if (optTarget50.checked && formatInfo.supportsTargetKB) {
      if (out.reachedTarget) {
-      sizeStatus.textContent = 'Under ' + targetKB + ' KB achieved (' + core.formatFileSize(out.blob.size) + ')';
+      sizeStatus.textContent = 'Under ' + targetKB + ' KB achieved (' + core.formatFileSize(out.blob.size) + ' • ' + exactBytes + ')';
       sizeStatus.className = 'ir-size-status is-ok';
      } else {
-      sizeStatus.textContent = core.formatFileSize(out.blob.size) + ' — reduce dimensions to fit under ' + targetKB + ' KB.';
+      sizeStatus.textContent = core.formatFileSize(out.blob.size) + ' (' + exactBytes + ') — target not met; reduce dimensions to fit under ' + targetKB + ' KB.';
       sizeStatus.className = 'ir-size-status is-warn';
      }
     } else if (optTarget50.checked && !formatInfo.supportsTargetKB) {
-     sizeStatus.textContent = core.formatFileSize(out.blob.size) + ' (use JPG or WEBP for < 50 KB target)';
+     sizeStatus.textContent = core.formatFileSize(out.blob.size) + ' (' + exactBytes + ') — use JPG or WEBP for < 50 KB target';
      sizeStatus.className = 'ir-size-status is-neutral';
     } else {
-     sizeStatus.textContent = 'Ready — ' + core.formatFileSize(out.blob.size);
+     sizeStatus.textContent = 'Ready — ' + core.formatFileSize(out.blob.size) + ' (' + exactBytes + ')';
      sizeStatus.className = 'ir-size-status is-ok';
     }
 
@@ -1877,8 +2015,8 @@
   "@context": "https://schema.org",
   "@type": "WebApplication",
   "name": "Image Resizer",
-  "description": "Resize images by custom dimensions, percentage, or 200 DPI document presets. Convert to JPG, PNG, WEBP, or BMP and compress under 50 KB in your browser.",
-  "url": "https://onlinepdfpro.com/tools/image-resize.html",
+  "description": "Resize JPG, PNG, WEBP, GIF, and BMP images locally in your browser by pixel dimensions, percentage, or sample 200 DPI presets, with optional under-50 KB targeting for JPG and WEBP.",
+  "url": "https://onlinepdfpro.com/tools/image-resize",
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "Any",
   "browserRequirements": "Requires HTML5 support",
