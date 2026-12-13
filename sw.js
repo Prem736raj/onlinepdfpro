@@ -1,8 +1,8 @@
-// OnlinePDFPro Service Worker (12995c0ea64954b9)
-// The build step replaces 12995c0ea64954b9 with a content hash of the generated
+// OnlinePDFPro Service Worker (64a733e87edc393c)
+// The build step replaces 64a733e87edc393c with a content hash of the generated
 // site. This invalidates the entire cache whenever a static asset changes.
 
-const CACHE_NAME = 'onlinepdfpro-cache-12995c0ea64954b9';
+const CACHE_NAME = 'onlinepdfpro-cache-64a733e87edc393c';
 
 const STATIC_ASSETS = [
     // Core pages

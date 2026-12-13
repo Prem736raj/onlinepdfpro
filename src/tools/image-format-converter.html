@@ -17,7 +17,7 @@
  <link rel="preconnect" href="https://unpkg.com">
  <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
 
-<meta name="description" content="Convert images between JPG, PNG, and WebP formats online. Batch convert multiple files with real MIME-typed output.">
+<meta name="description" content="Convert browser-supported images to JPG, PNG, or WebP locally in your browser. Batch convert up to 50 files with quality control; exporting to JPG replaces transparency with white.">
 <meta name="author" content="OnlinePDFPro">
  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
  <link rel="canonical" href="https://onlinepdfpro.com/tools/image-format-converter">
@@ -26,7 +26,7 @@
  <meta property="og:type" content="website">
  <meta property="og:url" content="https://onlinepdfpro.com/tools/image-format-converter">
  <meta property="og:title" content="Image Format Converter Online | OnlinePDFPro">
- <meta property="og:description" content="Convert images between JPG, PNG, and WebP formats online with genuine output files.">
+ <meta property="og:description" content="Convert browser-supported images to JPG, PNG, or WebP locally in your browser with batch ZIP export.">
  <meta property="og:image" content="https://onlinepdfpro.com/og-image.jpg">
  <meta property="og:site_name" content="OnlinePDFPro">
  <meta property="og:locale" content="en_US">
@@ -35,7 +35,7 @@
  <meta name="twitter:card" content="summary_large_image">
  <meta name="twitter:url" content="https://onlinepdfpro.com/tools/image-format-converter">
  <meta name="twitter:title" content="Image Format Converter Online | OnlinePDFPro">
- <meta name="twitter:description" content="Convert images between JPG, PNG, and WebP formats online with genuine output files.">
+ <meta name="twitter:description" content="Convert browser-supported images to JPG, PNG, or WebP locally in your browser with batch ZIP export.">
  <meta name="twitter:image" content="https://onlinepdfpro.com/og-image.jpg">
 
  <!-- Favicons -->
@@ -102,15 +102,13 @@
  "price": "0",
  "priceCurrency": "USD"
  },
- "description": "Convert images between JPG, PNG, and WebP formats online for free with genuine MIME-typed output.",
+ "description": "Convert browser-supported images to JPG, PNG, or WebP locally in your browser using HTML5 Canvas. Supports batch export up to 50 files.",
  "featureList": [
- "Convert between JPG, PNG, and WebP",
+ "Export to JPG, PNG, or WebP",
  "Batch conversion up to 50 files",
- "Adjustable output quality",
- "Auto-detect input format",
+ "Adjustable lossy quality for JPG and WebP",
  "ZIP download for multiple files",
- "Batch image conversion",
- "external processing may be used; review the details before uploading"
+ "Local browser Canvas processing with no server upload"
  ]
  }
  </script>
@@ -166,11 +164,11 @@
 
 <div class="container" style="max-width: 800px;">
  <div class="tool-header">
- <h1 class="tool-title fade-in">Image Format Converter — Convert Any Image Free</h1>
+ <h1 class="tool-title fade-in">Image Format Converter — Convert to JPG, PNG &amp; WebP</h1>
  </div>
 
  <div class="upload-zone glass-card fade-in" id="uploadZone" style="animation-delay: 0.2s;">
- <p class="upload-text">Drop any images here</p>
+ <p class="upload-text">Drop JPG, PNG, WebP, or browser-supported images here</p>
  <p class="upload-hint" style="display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap;">
  <span style="display: flex; align-items: center; gap: 4px;"><svg width="14" height="14"
  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -288,28 +286,25 @@
  </div>
 
  <div class="privacy-reminder fade-in" style="animation-delay: 0.3s; margin-top: 20px;">
- 
- <span>Review the processing details before uploading. Your original images are unchanged if conversion fails.</span>
+ <span>Images are converted locally in your browser using HTML5 Canvas and never uploaded to a server. Your original files stay unchanged.</span>
  </div>
  </div>
-
- <!-- How It Works -->
 
  <!-- Why Use This Tool -->
  <section style="margin: 24px auto; padding: 30px; background: var(--surface-1); border-radius: 16px; border: 1px solid var(--border); max-width: 900px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
- <h2 style="font-size: 22px; color: var(--text-primary); margin-bottom: 20px;">Why Use Image Format Converter?</h2>
+ <h2 style="font-size: 22px; color: var(--text-primary); margin-bottom: 20px;">How This Image Converter Works</h2>
  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
  <div style="padding: 20px; background: var(--surface-2); border-radius: 12px; border: 1px solid var(--border);">
- <h3 style="font-size: 16px; color: var(--accent); margin: 0 0 8px;">&#8635; Universal Converter</h3>
- <p style="font-size: 14px; color: var(--text-secondary); margin: 0; line-height: 1.6;">Convert between standard web image formats — JPG, PNG, and WebP — with genuine MIME signatures.</p>
+ <h3 style="font-size: 16px; color: var(--accent); margin: 0 0 8px;">Verified Output Formats</h3>
+ <p style="font-size: 14px; color: var(--text-secondary); margin: 0; line-height: 1.6;">Outputs real JPG, PNG, or WebP files via browser Canvas encoding. Input decoding depends on what your browser supports (for iPhone HEIC files, use the dedicated HEIC to JPG tool).</p>
  </div>
  <div style="padding: 20px; background: var(--surface-2); border-radius: 12px; border: 1px solid var(--border);">
- <h3 style="font-size: 16px; color: var(--accent); margin: 0 0 8px;"> Batch Processing</h3>
- <p style="font-size: 14px; color: var(--text-secondary); margin: 0; line-height: 1.6;">Convert up to 50 images at once. Mix different input formats — the tool auto-detects each file type and converts them all to your chosen output format.</p>
+ <h3 style="font-size: 16px; color: var(--accent); margin: 0 0 8px;">Batch Processing</h3>
+ <p style="font-size: 14px; color: var(--text-secondary); margin: 0; line-height: 1.6;">Convert up to 50 images at once and download them individually or together as a single ZIP archive.</p>
  </div>
  <div style="padding: 20px; background: var(--surface-2); border-radius: 12px; border: 1px solid var(--border);">
- <h3 style="font-size: 16px; color: var(--accent); margin: 0 0 8px;"> Tool-specific processing</h3>
- <p style="font-size: 14px; color: var(--text-secondary); margin: 0; line-height: 1.6;"></p>
+ <h3 style="font-size: 16px; color: var(--accent); margin: 0 0 8px;">Local Browser Processing</h3>
+ <p style="font-size: 14px; color: var(--text-secondary); margin: 0; line-height: 1.6;">All encoding happens inside your browser with no file upload. Because JPG does not support transparency, transparent regions are filled with white when exporting to JPG.</p>
  </div>
  </div>
  </section>
@@ -328,15 +323,35 @@
  </tr>
  </thead>
  <tbody style="color: var(--text-secondary);">
- <tr><td style="padding: 10px 12px; border-bottom: 1px solid var(--border);"><strong style="color: var(--text-primary);">JPG</strong></td><td style="padding: 10px 12px; border-bottom: 1px solid var(--border);">Photos, social media, email</td><td style="padding: 10px 12px; text-align: center; border-bottom: 1px solid var(--border);">×</td><td style="padding: 10px 12px; text-align: center; border-bottom: 1px solid var(--border);">Small</td></tr>
- <tr><td style="padding: 10px 12px; border-bottom: 1px solid var(--border);"><strong style="color: var(--text-primary);">PNG</strong></td><td style="padding: 10px 12px; border-bottom: 1px solid var(--border);">Graphics, logos, screenshots</td><td style="padding: 10px 12px; text-align: center; border-bottom: 1px solid var(--border);"></td><td style="padding: 10px 12px; text-align: center; border-bottom: 1px solid var(--border);">Medium</td></tr>
- <tr><td style="padding: 10px 12px; border-bottom: 1px solid var(--border);"><strong style="color: var(--text-primary);">WebP</strong></td><td style="padding: 10px 12px; border-bottom: 1px solid var(--border);">Web images, modern browsers</td><td style="padding: 10px 12px; text-align: center; border-bottom: 1px solid var(--border);"></td><td style="padding: 10px 12px; text-align: center; border-bottom: 1px solid var(--border);">Smallest</td></tr>
+ <tr><td style="padding: 10px 12px; border-bottom: 1px solid var(--border);"><strong style="color: var(--text-primary);">JPG</strong></td><td style="padding: 10px 12px; border-bottom: 1px solid var(--border);">Photos, forms, email attachments</td><td style="padding: 10px 12px; text-align: center; border-bottom: 1px solid var(--border);">No (white fill)</td><td style="padding: 10px 12px; text-align: center; border-bottom: 1px solid var(--border);">Small</td></tr>
+ <tr><td style="padding: 10px 12px; border-bottom: 1px solid var(--border);"><strong style="color: var(--text-primary);">PNG</strong></td><td style="padding: 10px 12px; border-bottom: 1px solid var(--border);">Graphics, logos, screenshots</td><td style="padding: 10px 12px; text-align: center; border-bottom: 1px solid var(--border);">Yes</td><td style="padding: 10px 12px; text-align: center; border-bottom: 1px solid var(--border);">Medium–Large</td></tr>
+ <tr><td style="padding: 10px 12px; border-bottom: 1px solid var(--border);"><strong style="color: var(--text-primary);">WebP</strong></td><td style="padding: 10px 12px; border-bottom: 1px solid var(--border);">Web images, modern browsers</td><td style="padding: 10px 12px; text-align: center; border-bottom: 1px solid var(--border);">Yes</td><td style="padding: 10px 12px; text-align: center; border-bottom: 1px solid var(--border);">Smallest</td></tr>
  </tbody>
  </table>
  </div>
  </section>
 
- <!-- FAQ Section -->
+ <section class="related-tools" data-generated-related-tools="true" aria-labelledby="relatedToolsHeading">
+  <h2 id="relatedToolsHeading">Related tools</h2>
+  <div class="related-tools-grid">
+   <a class="related-tool-card" href="/tools/image-resize">
+    <h3>Image Resize</h3>
+    <p>Resize pixel dimensions, set DPI, and target under 50 KB</p>
+   </a>
+   <a class="related-tool-card" href="/tools/image-compressor">
+    <h3>Image Compressor</h3>
+    <p>Reduce JPG, PNG, and WebP file sizes in your browser</p>
+   </a>
+   <a class="related-tool-card" href="/tools/image-crop">
+    <h3>Image Crop</h3>
+    <p>Trim images to custom areas or standard aspect ratios</p>
+   </a>
+   <a class="related-tool-card" href="/tools/jpg-to-pdf">
+    <h3>JPG to PDF</h3>
+    <p>Combine JPG, PNG, and WebP images into a PDF</p>
+   </a>
+  </div>
+ </section>
 
 </main>
 

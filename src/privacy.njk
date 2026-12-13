@@ -16,13 +16,13 @@ description: OnlinePDFPro Privacy Policy — how cookies, analytics, advertising
   </section>
 
   <section class="editorial-card">
-    <h2>2. Third-Party Services Used by Specific Tools</h2>
-    <p>Certain tools connect to external services to complete requested operations:</p>
+    <h2>2. Browser Processing &amp; Third-Party Services Used by Specific Tools</h2>
+    <p>Most PDF, image, and utility tools on OnlinePDFPro process files directly in your browser without uploading them to a server. Certain tools connect to external services to complete requested operations:</p>
     <ul>
-      <li><strong>PDF ↔ Word Conversion:</strong> PDF to Word and Word to PDF transmit files over HTTPS through our Cloudflare Worker gateway to a conversion container to generate the output file.</li>
+      <li><strong>PDF ↔ Word Conversion:</strong> PDF to Word and Word to PDF transmit files over HTTPS through our Cloudflare Worker gateway to an isolated LibreOffice conversion container to generate the output file.</li>
       <li><strong>AI &amp; Cloud OCR Features:</strong> Optional cloud OCR retry uses OCR.space when enabled. AI tools (Chat with PDF, PDF Summarizer, and Flashcards) send extracted document text through our Worker gateway to Groq/OpenRouter after confirmation.</li>
-      <li><strong>QR Code File Modes:</strong> Optional file or image QR hosting uses tmpfiles.org (temporary link) or ImgBB (when you provide an API key).</li>
-      <li><strong>Background Removal:</strong> Downloading AI segmentation models contacts Hugging Face and the library CDN.</li>
+      <li><strong>QR Code File Modes:</strong> Optional file, image, video, or folder QR hosting uploads the selected file to tmpfiles.org to create a temporary link (typically valid for ~60 minutes). Text, URL, Wi-Fi, vCard, and email QR codes are generated locally in your browser.</li>
+      <li><strong>Background Removal:</strong> Downloading AI segmentation models contacts Hugging Face and the library CDN; image segmentation then runs in your browser.</li>
     </ul>
   </section>
 

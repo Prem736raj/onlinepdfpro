@@ -8,8 +8,8 @@
  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://challenges.cloudflare.com https://www.googletagmanager.com https://pagead2.googlesyndication.com https://adservice.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://www.clarity.ms https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; frame-src 'self' https://challenges.cloudflare.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://pagead2.googlesyndication.com https://www.google.com; object-src 'none'; connect-src 'self' https://onlinepdfpro-proxy.prem736raj.workers.dev https://api.ocr.space https://tmpfiles.org https://challenges.cloudflare.com https://cdn.jsdelivr.net https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://pagead2.googlesyndication.com https://adservice.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://*.clarity.ms https://cloudflareinsights.com https://huggingface.co https://*.huggingface.co https://*.hf.co blob: data:; worker-src 'self' blob:;">
 <!-- ===== MUST HAVE SEO META TAGS ===== -->
 <!-- Primary Meta Tags -->
-<title>Add Bookmarks to PDF Online | OnlinePDFPro</title>
-<meta name="description" content="Add clickable bookmarks and outline entries to your PDF document for easier chapter navigation.">
+<title>PDF Bookmark Editor — Add Clickable PDF Outline | OnlinePDFPro</title>
+<meta name="description" content="Add or edit clickable sidebar bookmarks (PDF outline entries) locally in your browser for faster chapter navigation. Adds viewer outline entries rather than a printed table of contents page.">
 <meta name="author" content="OnlinePDFPro">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
 <link rel="canonical" href="https://onlinepdfpro.com/pdf-bookmark">
@@ -17,8 +17,8 @@
 <!-- Open Graph / Facebook -->
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://onlinepdfpro.com/pdf-bookmark">
-<meta property="og:title" content="Add Bookmarks to PDF Online | OnlinePDFPro">
-<meta property="og:description" content="Add clickable bookmarks and outline entries to your PDF document for easier chapter navigation.">
+<meta property="og:title" content="PDF Bookmark Editor — Add Clickable PDF Outline | OnlinePDFPro">
+<meta property="og:description" content="Add clickable sidebar bookmarks (PDF outline entries) locally in your browser. Creates viewer navigation outlines rather than a printed contents page.">
 <meta property="og:image" content="https://onlinepdfpro.com/og-image.jpg">
 <meta property="og:site_name" content="OnlinePDFPro">
 <meta property="og:locale" content="en_US">
@@ -26,8 +26,8 @@
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:url" content="https://onlinepdfpro.com/pdf-bookmark">
-<meta name="twitter:title" content="Add Bookmarks to PDF Online | OnlinePDFPro">
-<meta name="twitter:description" content="Add clickable bookmarks and outline entries to your PDF document for easier chapter navigation.">
+<meta name="twitter:title" content="PDF Bookmark Editor — Add Clickable PDF Outline | OnlinePDFPro">
+<meta name="twitter:description" content="Add clickable sidebar bookmarks (PDF outline entries) locally in your browser. Creates viewer navigation outlines rather than a printed contents page.">
 <meta name="twitter:image" content="https://onlinepdfpro.com/og-image.jpg">
 
 <!-- Favicons -->
@@ -422,7 +422,7 @@
 
  <div class="upload-zone glass-card fade-in" id="dropArea" style="animation-delay: 0.2s; cursor: pointer;">
  <p class="upload-text">Drop your PDF here</p>
- <p class="upload-hint">Add bookmarks, table of contents &amp; navigation to your PDF</p>
+ <p class="upload-hint">Runs locally in your browser. Adds clickable viewer sidebar bookmarks (PDF outline), not a printed contents page.</p>
  <input type="file" id="fileInput" accept=".pdf,application/pdf" hidden>
  <button type="button" class="btn btn-primary upload-btn" id="chooseFileBtn">Choose File</button>
  </div>
@@ -432,7 +432,7 @@
  <div class="editor-topbar">
  <div>
  <h2 style="color:var(--text-primary);margin:0 0 4px;font-size:1.35rem;">PDF Bookmark Editor</h2>
- <p style="color:var(--text-secondary);margin:0;font-size:0.95rem;">Add bookmarks to navigate directly to key pages</p>
+ <p style="color:var(--text-secondary);margin:0;font-size:0.95rem;">Create clickable PDF outline entries for viewer sidebar navigation (does not insert a printed contents page)</p>
  </div>
  <button type="button" class="btn btn-secondary" onclick="resetEditor()" style="padding:10px 18px;">Choose Another PDF</button>
  </div>
@@ -459,6 +459,28 @@
  </div>
 
 </div>
+
+ <section class="related-tools" data-generated-related-tools="true" aria-labelledby="relatedToolsHeading">
+  <h2 id="relatedToolsHeading">Related tools</h2>
+  <div class="related-tools-grid">
+   <a class="related-tool-card" href="/pdf-reader">
+    <h3>PDF Reader</h3>
+    <p>View and search PDF documents in your browser</p>
+   </a>
+   <a class="related-tool-card" href="/tools/merge-pdf">
+    <h3>Merge PDF</h3>
+    <p>Combine multiple PDFs before adding outline bookmarks</p>
+   </a>
+   <a class="related-tool-card" href="/tools/split-pdf">
+    <h3>Split PDF</h3>
+    <p>Extract chapters or page ranges into separate PDFs</p>
+   </a>
+   <a class="related-tool-card" href="/pdf-page-reorder">
+    <h3>PDF Page Reorder</h3>
+    <p>Drag and rearrange PDF page order</p>
+   </a>
+  </div>
+ </section>
 
 </main>
  <script src="/js/vendor/pdfjs/pdf.min.js"></script>
@@ -773,7 +795,18 @@
  </script>
  <script defer src="/counter.js"></script>
 <!-- Schema.org Structured Data -->
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Add Bookmarks to PDF","description":"Add bookmarks and table of contents to PDF documents for chapter navigation.","url":"https://onlinepdfpro.com/pdf-bookmark","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires HTML5 support","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Organization","name":"OnlinePDFPro","url":"https://onlinepdfpro.com/"}}</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "BreadcrumbList",
+ "itemListElement": [
+  { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://onlinepdfpro.com/" },
+  { "@type": "ListItem", "position": 2, "name": "Tools", "item": "https://onlinepdfpro.com/tools" },
+  { "@type": "ListItem", "position": 3, "name": "PDF Bookmarks", "item": "https://onlinepdfpro.com/pdf-bookmark" }
+ ]
+}
+</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PDF Bookmark Editor","description":"Add clickable sidebar outline bookmarks (/Outlines) to PDF documents locally in your browser for chapter navigation. Does not insert a printed table of contents page.","url":"https://onlinepdfpro.com/pdf-bookmark","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires HTML5 support","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Organization","name":"OnlinePDFPro","url":"https://onlinepdfpro.com/"}}</script>
 
 
 
