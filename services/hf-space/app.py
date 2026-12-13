@@ -629,7 +629,7 @@ class PdfWorkerPool:
 
     def status(self) -> dict:
         return {
-            "mode": "on-demand-soffice" if self.size == 0 else "unoserver",
+            "mode": "pdf2docx",
             "total": len(self.slots),
             "ready": sum(1 for s in self.slots if s.ready),
             "active": self.active,
