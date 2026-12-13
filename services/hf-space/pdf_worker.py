@@ -9,9 +9,26 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 import zipfile
 from pathlib import Path
+
+# Relax exact OOXML row/line/frame height rules emitted by pdf2docx so wrapped
+# or overlapped form lines expand instead of clipping or disappearing in Word.
+_TR_HEIGHT_EXACT_RE = re.compile(
+    rb'(<w:trHeight\b[^>]*?\bw:hRule\s*=\s*)(["\'])exact\2'
+)
+_SPACING_EXACT_RE = re.compile(
+    rb'(<w:spacing\b[^>]*?\bw:lineRule\s*=\s*)(["\'])exact\2'
+)
+_FRAME_EXACT_RE = re.compile(
+    rb'(<w:framePr\b[^>]*?\bw:hRule\s*=\s*)(["\'])exact\2'
+)
+
+# pdf2docx 0.5.8 defaults to 0.9, which can drop legitimate form text drawn
+# directly over dotted placeholders or shaded boxes; 0.99 only drops duplicates.
+_LINE_OVERLAP_THRESHOLD = 0.99
 
 
 class ValidationError(Exception):
@@ -79,6 +96,66 @@ def _prepare_source_pdf(fitz_mod: object, input_path: str, cleaned_path: str) ->
         doc.close()
 
 
+def _should_relax_xml_part(name: str) -> bool:
+    """Return True for OOXML document/header/footer/style parts."""
+    if name in ("word/document.xml", "word/styles.xml"):
+        return True
+    return name.startswith(("word/header", "word/footer")) and name.endswith(".xml")
+
+
+def _relax_exact_heights_xml(xml_bytes: bytes) -> bytes:
+    """Convert fixed 'exact' height/line rules to 'atLeast' to stop text clipping."""
+    updated = _TR_HEIGHT_EXACT_RE.sub(rb"\1\2atLeast\2", xml_bytes)
+    updated = _SPACING_EXACT_RE.sub(rb"\1\2atLeast\2", updated)
+    updated = _FRAME_EXACT_RE.sub(rb"\1\2atLeast\2", updated)
+    return updated
+
+
+def _postprocess_docx(output_path: str) -> None:
+    """Rewrite table/frame/line 'exact' height constraints in DOCX XML to 'atLeast'."""
+    path = Path(output_path)
+    tmp_path = path.with_suffix(".post.tmp")
+    replacements: dict[str, bytes] = {}
+
+    with zipfile.ZipFile(path, "r") as zin:
+        for info in zin.infolist():
+            if not _should_relax_xml_part(info.filename):
+                continue
+            raw = zin.read(info.filename)
+            relaxed = _relax_exact_heights_xml(raw)
+            if relaxed != raw:
+                replacements[info.filename] = relaxed
+
+        if not replacements:
+            return
+
+        try:
+            with zipfile.ZipFile(tmp_path, "w") as zout:
+                for info in zin.infolist():
+                    payload = replacements.get(info.filename)
+                    if payload is None:
+                        payload = zin.read(info.filename)
+                    compress = (
+                        info.compress_type
+                        if info.compress_type in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)
+                        else zipfile.ZIP_DEFLATED
+                    )
+                    out_info = zipfile.ZipInfo(
+                        filename=info.filename,
+                        date_time=info.date_time,
+                    )
+                    out_info.compress_type = compress
+                    zout.writestr(out_info, payload)
+        except Exception:
+            try:
+                tmp_path.unlink()
+            except OSError:
+                pass
+            raise
+
+    os.replace(tmp_path, path)
+
+
 def convert_one(fitz_mod: object, converter_cls: object, job: dict) -> None:
     input_path = job["input"]
     output_path = job["output"]
@@ -89,9 +166,11 @@ def convert_one(fitz_mod: object, converter_cls: object, job: dict) -> None:
     try:
         cv = converter_cls(source_path)
         try:
-            cv.convert(output_path)
+            cv.convert(output_path, line_overlap_threshold=_LINE_OVERLAP_THRESHOLD)
         finally:
             cv.close()
+        _validate_docx_file(output_path, max_output_size)
+        _postprocess_docx(output_path)
         _validate_docx_file(output_path, max_output_size)
     finally:
         if source_path == cleaned_path:
