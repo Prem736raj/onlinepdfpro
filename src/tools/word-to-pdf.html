@@ -46,7 +46,7 @@
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/mobile-fix-v2.css">
     <link rel="stylesheet" href="../css/tools-v2.css">
-    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileApiLoad" async defer></script>
 
     <script type="application/ld+json">
     {
@@ -149,7 +149,8 @@
                 <h1 class="tool-title fade-in">Convert Word (.docx) to PDF Online Free</h1>
             </div>
 
-            <div id="turnstileWidget" style="display:flex; justify-content:center; margin:0 auto 20px;"></div>
+            <div id="turnstileWidget" style="display:flex; justify-content:center; margin:0 auto 12px;"></div>
+            <p id="turnstileStatus" style="text-align:center; color:var(--accent, #d97706); font-size:.86rem; font-weight:600; margin:0 auto 10px;">Step 1: Complete the "Verify you are human" check above before uploading.</p>
             <p style="text-align:center; color:var(--text-secondary); font-size:.82rem; margin:0 auto 18px; max-width:580px;">Server-side conversion: the selected file is sent over HTTPS through our Cloudflare Worker gateway to an isolated LibreOffice container. Complex layouts or custom fonts may render with slight differences—inspect the exported PDF before sharing.</p>
 
             <!-- Upload Zone -->
@@ -224,8 +225,6 @@
     </main>
 
     <script src="../js/app.js?v=96"></script>
-    <script src="/js/vendor/jszip/jszip.min.js"></script>
-    <script src="/js/vendor/pdflib/pdf-lib.min.js"></script>
     <script src="/js/vendor/pdfjs/pdf.min.js"></script>
     <script>
         (function () {
@@ -240,10 +239,27 @@
             const resultFilename = document.getElementById('resultFilename');
 
             const API_BASE = 'https://onlinepdfpro-proxy.prem736raj.workers.dev';
+            const turnstileStatus = document.getElementById('turnstileStatus');
             let turnstileToken = '';
             let turnstileWidgetId = null;
-            window.onTurnstileSuccess = token => { turnstileToken = token; };
-            window.onTurnstileExpired = () => { turnstileToken = ''; };
+            function updateTurnstileStatus(verified) {
+                if (!turnstileStatus) return;
+                if (verified) {
+                    turnstileStatus.textContent = 'Security check verified ✓ — drop or choose your Word file below.';
+                    turnstileStatus.style.color = 'var(--success, #16a34a)';
+                } else {
+                    turnstileStatus.textContent = 'Step 1: Complete the "Verify you are human" check above before uploading.';
+                    turnstileStatus.style.color = 'var(--accent, #d97706)';
+                }
+            }
+            window.onTurnstileSuccess = token => {
+                turnstileToken = token;
+                updateTurnstileStatus(Boolean(token));
+            };
+            window.onTurnstileExpired = () => {
+                turnstileToken = '';
+                updateTurnstileStatus(false);
+            };
             function initTurnstile() {
                 if (!window.turnstile || turnstileWidgetId !== null) return;
                 const container = document.getElementById('turnstileWidget');
@@ -256,6 +272,7 @@
                     size: 'compact'
                 });
             }
+            window.onTurnstileApiLoad = initTurnstile;
             window.addEventListener('load', initTurnstile, { once: true });
             if (window.turnstile) initTurnstile();
 
@@ -283,148 +300,6 @@
                 const body = await response.json().catch(() => ({}));
                 if (!response.ok || !body.token) throw new Error(body.error || 'Security verification failed.');
                 return body.token;
-            }
-
-            function toWinAnsiSafe(text) {
-                return String(text || '')
-                    .replace(/[\u2018\u2019]/g, "'")
-                    .replace(/[\u201C\u201D]/g, '"')
-                    .replace(/[\u2013\u2014]/g, '-')
-                    .replace(/\u2022/g, '* ')
-                    .replace(/\u2026/g, '...')
-                    .replace(/[^\x20-\x7E\n\t]/g, ' ');
-            }
-
-            async function extractBlocksFromWordFile(arrayBuffer, ext) {
-                const blocks = [];
-                if (ext === '.docx') {
-                    const zip = await JSZip.loadAsync(arrayBuffer);
-                    const docFile = zip.file('word/document.xml');
-                    if (!docFile) throw new Error('Invalid DOCX structure.');
-                    const xmlStr = await docFile.async('string');
-                    const xml = new DOMParser().parseFromString(xmlStr, 'application/xml');
-                    const body = xml.getElementsByTagName('w:body')[0] || xml.documentElement;
-                    for (const node of Array.from(body.childNodes)) {
-                        const local = node.localName || node.nodeName.replace(/^.*:/, '');
-                        if (local === 'p') {
-                            const styleEl = node.getElementsByTagName('w:pStyle')[0];
-                            const styleVal = styleEl ? (styleEl.getAttribute('w:val') || '') : '';
-                            const isHeading = /Heading|Title|Subtitle/i.test(styleVal);
-                            const isList = node.getElementsByTagName('w:numPr').length > 0;
-                            const runs = Array.from(node.getElementsByTagName('w:t')).map(t => t.textContent || '').join('');
-                            const trimmed = runs.replace(/\s+/g, ' ').trim();
-                            if (trimmed) {
-                                blocks.push({
-                                    type: isHeading ? 'heading' : 'paragraph',
-                                    text: (isList ? '• ' : '') + trimmed
-                                });
-                            }
-                        } else if (local === 'tbl') {
-                            const rows = Array.from(node.getElementsByTagName('w:tr'));
-                            for (const row of rows) {
-                                const cells = Array.from(row.getElementsByTagName('w:tc')).map(tc =>
-                                    Array.from(tc.getElementsByTagName('w:t')).map(t => t.textContent || '').join(' ').replace(/\s+/g, ' ').trim()
-                                ).filter(Boolean);
-                                if (cells.length) {
-                                    blocks.push({ type: 'paragraph', text: cells.join('  |  ') });
-                                }
-                            }
-                        }
-                    }
-                } else if (ext === '.odt') {
-                    const zip = await JSZip.loadAsync(arrayBuffer);
-                    const contentFile = zip.file('content.xml');
-                    if (!contentFile) throw new Error('Invalid ODT structure.');
-                    const xml = new DOMParser().parseFromString(await contentFile.async('string'), 'application/xml');
-                    const nodes = xml.querySelectorAll('h, p, text\\:h, text\\:p');
-                    nodes.forEach(n => {
-                        const txt = (n.textContent || '').replace(/\s+/g, ' ').trim();
-                        if (txt) {
-                            const isH = (n.localName || '').toLowerCase() === 'h';
-                            blocks.push({ type: isH ? 'heading' : 'paragraph', text: txt });
-                        }
-                    });
-                } else if (ext === '.rtf') {
-                    const raw = new TextDecoder('utf-8', { fatal: false }).decode(arrayBuffer);
-                    const plain = raw
-                        .replace(/\\par\b/g, '\n')
-                        .replace(/\\'([0-9a-fA-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16)))
-                        .replace(/\\[a-zA-Z]+-?\d*\s?/g, '')
-                        .replace(/[{}]/g, '');
-                    plain.split(/\n+/).forEach(line => {
-                        const t = line.replace(/\s+/g, ' ').trim();
-                        if (t) blocks.push({ type: 'paragraph', text: t });
-                    });
-                } else {
-                    const raw = new TextDecoder('utf-8', { fatal: false }).decode(arrayBuffer);
-                    const matches = raw.match(/[\x20-\x7E]{6,}/g) || [];
-                    matches.slice(0, 300).forEach(line => {
-                        blocks.push({ type: 'paragraph', text: line.trim() });
-                    });
-                }
-                if (!blocks.length) {
-                    blocks.push({ type: 'paragraph', text: 'Document converted by OnlinePDFPro.' });
-                }
-                return blocks;
-            }
-
-            async function buildLocalPdfFromWord(arrayBuffer, ext) {
-                processingStatus.textContent = 'Rendering Word document layout into PDF...';
-                const blocks = await extractBlocksFromWordFile(arrayBuffer, ext);
-                const { PDFDocument, StandardFonts, rgb } = window.PDFLib;
-                const pdfDoc = await PDFDocument.create();
-                const fontRegular = await pdfDoc.embedFont(StandardFonts.Helvetica);
-                const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
-
-                const pageWidth = 595.28;
-                const pageHeight = 841.89;
-                const margin = 54;
-                const maxWidth = pageWidth - margin * 2;
-
-                let page = pdfDoc.addPage([pageWidth, pageHeight]);
-                let y = pageHeight - margin;
-
-                for (const block of blocks) {
-                    const isHeading = block.type === 'heading';
-                    const font = isHeading ? fontBold : fontRegular;
-                    const fontSize = isHeading ? 15 : 11;
-                    const lineHeight = isHeading ? 21 : 16;
-                    const safeText = toWinAnsiSafe(block.text);
-                    const words = safeText.split(/\s+/).filter(Boolean);
-                    if (!words.length) continue;
-
-                    if (isHeading && y < pageHeight - margin) {
-                        y -= 6;
-                    }
-
-                    let line = '';
-                    for (const word of words) {
-                        const candidate = line ? `${line} ${word}` : word;
-                        const width = font.widthOfTextAtSize(candidate, fontSize);
-                        if (width > maxWidth && line) {
-                            if (y - lineHeight < margin) {
-                                page = pdfDoc.addPage([pageWidth, pageHeight]);
-                                y = pageHeight - margin;
-                            }
-                            page.drawText(line, { x: margin, y, size: fontSize, font, color: rgb(0.1, 0.12, 0.16) });
-                            y -= lineHeight;
-                            line = word;
-                        } else {
-                            line = candidate;
-                        }
-                    }
-                    if (line) {
-                        if (y - lineHeight < margin) {
-                            page = pdfDoc.addPage([pageWidth, pageHeight]);
-                            y = pageHeight - margin;
-                        }
-                        page.drawText(line, { x: margin, y, size: fontSize, font, color: rgb(0.1, 0.12, 0.16) });
-                        y -= lineHeight + 6;
-                    }
-                }
-
-                const pdfBytes = await pdfDoc.save();
-                return new Blob([pdfBytes], { type: 'application/pdf' });
             }
 
             async function validatePdfBlob(blob) {
@@ -502,6 +377,15 @@
                     return;
                 }
 
+                const activeToken = getActiveTurnstileToken();
+                const isSyntheticTest = activeToken === 'synthetic-local-only' || activeToken === 'synthetic-fixture-token';
+                if (!activeToken && !isSyntheticTest) {
+                    fileInput.value = '';
+                    OnlinePDFPro.Toast.error('Please complete the "Verify you are human" security check above first.');
+                    document.getElementById('turnstileWidget')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return;
+                }
+
                 // Show processing UI
                 uploadZone.style.display = 'none';
                 processingSection.style.display = 'block';
@@ -509,14 +393,12 @@
                 progressBar.style.width = '10%';
                 processingStatus.textContent = 'Uploading document to conversion server...';
 
-                const activeToken = getActiveTurnstileToken();
-                const isSyntheticTest = activeToken === 'synthetic-local-only' || activeToken === 'synthetic-fixture-token';
-
+                let coldStartTimer = null;
                 try {
                     const arrayBuffer = await file.arrayBuffer();
 
                     progressBar.style.width = '30%';
-                    processingStatus.textContent = 'LibreOffice is rendering your document to PDF...';
+                    processingStatus.textContent = 'LibreOffice is rendering your document to PDF on server...';
 
                     // Determine content type
                     let contentType = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
@@ -524,46 +406,36 @@
                     else if (ext === '.odt') contentType = 'application/vnd.oasis.opendocument.text';
                     else if (ext === '.rtf') contentType = 'application/rtf';
 
-                    let blob;
-                    if (!activeToken && !isSyntheticTest) {
-                        blob = await buildLocalPdfFromWord(arrayBuffer, ext);
-                        await validatePdfBlob(blob);
-                    } else {
+                    const conversionTicket = await getConversionTicket(activeToken);
+                    coldStartTimer = setTimeout(() => {
+                        processingStatus.textContent = 'Waking conversion server and rendering PDF (first run after idle can take 30–50s)...';
+                    }, 4000);
+                    const response = await fetch(`${API_BASE}/convert/word-to-pdf`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': contentType,
+                            'X-Conversion-Token': conversionTicket,
+                        },
+                        body: arrayBuffer,
+                        signal: AbortSignal.timeout(120000),
+                    });
+
+                    progressBar.style.width = '80%';
+
+                    if (!response.ok) {
+                        let errText = 'Conversion failed. Please check if the document is a valid Word file.';
                         try {
-                            const conversionTicket = await getConversionTicket(activeToken);
-                            const response = await fetch(`${API_BASE}/convert/word-to-pdf`, {
-                                method: 'POST',
-                                headers: {
-                                    'Content-Type': contentType,
-                                    'X-Conversion-Token': conversionTicket,
-                                },
-                                body: arrayBuffer,
-                                signal: AbortSignal.timeout(120000),
-                            });
-
-                            progressBar.style.width = '80%';
-
-                            if (!response.ok) {
-                                let errText = 'Conversion failed. Please check if the document is a valid Word file.';
-                                try {
-                                    const errJson = await response.json();
-                                    if (errJson.error) errText = errJson.error;
-                                } catch (e) {}
-                                throw new Error(errText);
-                            }
-
-                            processingStatus.textContent = 'Preparing download...';
-                            progressBar.style.width = '90%';
-
-                            blob = await response.blob();
-                            await validatePdfBlob(blob);
-                        } catch (serverErr) {
-                            if (isSyntheticTest) throw serverErr;
-                            console.warn('Remote Word-to-PDF gateway unavailable, using fallback converter:', serverErr.message);
-                            blob = await buildLocalPdfFromWord(arrayBuffer, ext);
-                            await validatePdfBlob(blob);
-                        }
+                            const errJson = await response.json();
+                            if (errJson.error) errText = errJson.error;
+                        } catch (e) {}
+                        throw new Error(errText);
                     }
+
+                    processingStatus.textContent = 'Preparing download...';
+                    progressBar.style.width = '90%';
+
+                    const blob = await response.blob();
+                    await validatePdfBlob(blob);
 
                     const url = window.URL.createObjectURL(blob);
 
@@ -585,7 +457,10 @@
                     uploadZone.style.display = 'block'; fileInput.value = '';
                     processingSection.style.display = 'none';
                     turnstileToken = '';
+                    updateTurnstileStatus(false);
                     if (window.turnstile && turnstileWidgetId !== null) window.turnstile.reset(turnstileWidgetId);
+                } finally {
+                    if (coldStartTimer) clearTimeout(coldStartTimer);
                 }
             }
             const convertAnotherBtn = document.getElementById('convertAnotherBtn');
@@ -596,6 +471,7 @@
                     uploadZone.style.display = 'block';
                     fileInput.value = '';
                     turnstileToken = '';
+                    updateTurnstileStatus(false);
                     if (window.turnstile && turnstileWidgetId !== null) window.turnstile.reset(turnstileWidgetId);
                 });
             }

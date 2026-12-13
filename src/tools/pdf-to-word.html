@@ -38,7 +38,7 @@
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/mobile-fix-v2.css">
     <link rel="stylesheet" href="../css/tools-v2.css">
-    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileApiLoad" async defer></script>
 
     <style>
         .spinner {
@@ -117,7 +117,8 @@
                 <h1 class="tool-title fade-in">Convert PDF to Word (.docx) Online Free</h1>
             </div>
 
-            <div id="turnstileWidget" style="display:flex; justify-content:center; margin:0 auto 20px;"></div>
+            <div id="turnstileWidget" style="display:flex; justify-content:center; margin:0 auto 12px;"></div>
+            <p id="turnstileStatus" style="text-align:center; color:var(--accent, #d97706); font-size:.86rem; font-weight:600; margin:0 auto 10px;">Step 1: Complete the "Verify you are human" check above before uploading.</p>
             <p style="text-align:center; color:var(--text-secondary); font-size:.82rem; margin:0 auto 18px; max-width:560px;">This server conversion sends the selected PDF to our isolated conversion provider. Complete the security check before uploading. To avoid visual artifacts, annotations and interactive form widgets are intentionally omitted from the DOCX output.</p>
 
             <!-- Upload Zone -->
@@ -188,10 +189,27 @@
             const resultFilename = document.getElementById('resultFilename');
 
             const API_BASE = 'https://onlinepdfpro-proxy.prem736raj.workers.dev';
+            const turnstileStatus = document.getElementById('turnstileStatus');
             let turnstileToken = '';
             let turnstileWidgetId = null;
-            window.onTurnstileSuccess = token => { turnstileToken = token; };
-            window.onTurnstileExpired = () => { turnstileToken = ''; };
+            function updateTurnstileStatus(verified) {
+                if (!turnstileStatus) return;
+                if (verified) {
+                    turnstileStatus.textContent = 'Security check verified ✓ — drop or choose your PDF below.';
+                    turnstileStatus.style.color = 'var(--success, #16a34a)';
+                } else {
+                    turnstileStatus.textContent = 'Step 1: Complete the "Verify you are human" check above before uploading.';
+                    turnstileStatus.style.color = 'var(--accent, #d97706)';
+                }
+            }
+            window.onTurnstileSuccess = token => {
+                turnstileToken = token;
+                updateTurnstileStatus(Boolean(token));
+            };
+            window.onTurnstileExpired = () => {
+                turnstileToken = '';
+                updateTurnstileStatus(false);
+            };
             function initTurnstile() {
                 if (!window.turnstile || turnstileWidgetId !== null) return;
                 const container = document.getElementById('turnstileWidget');
@@ -204,6 +222,7 @@
                     size: 'compact'
                 });
             }
+            window.onTurnstileApiLoad = initTurnstile;
             window.addEventListener('load', initTurnstile, { once: true });
             if (window.turnstile) initTurnstile();
 
@@ -233,91 +252,22 @@
                 return body.token;
             }
 
-            function escapeXml(str) {
-                return String(str || '')
-                    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
-                    .replace(/&/g, '&amp;')
-                    .replace(/</g, '&lt;')
-                    .replace(/>/g, '&gt;')
-                    .replace(/"/g, '&quot;')
-                    .replace(/'/g, '&apos;');
-            }
-
-            async function buildLocalDocxFromPdf(arrayBuffer) {
-                const pdf = await pdfjsLib.getDocument({ data: arrayBuffer.slice(0), isEvalSupported: false }).promise;
-                const bodyParts = [];
+            async function ensurePdfNotEncrypted(arrayBuffer) {
+                if (!window.pdfjsLib) return;
+                let task = null;
                 try {
-                    for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-                        processingStatus.textContent = `Reconstructing page ${pageNum} of ${pdf.numPages} into Word format...`;
-                        const page = await pdf.getPage(pageNum);
-                        const tc = await page.getTextContent();
-                        const linesByY = [];
-                        for (const item of tc.items) {
-                            const text = String(item.str || '');
-                            if (!text.trim()) continue;
-                            const tx = item.transform || [12, 0, 0, 12, 0, 0];
-                            const x = Number(tx[4]) || 0;
-                            const y = Number(tx[5]) || 0;
-                            const fontSize = Math.round(Math.hypot(Number(tx[0]) || 12, Number(tx[1]) || 0));
-                            let line = linesByY.find(l => Math.abs(l.y - y) <= Math.max(4, fontSize * 0.35));
-                            if (!line) {
-                                line = { y, fontSize, items: [] };
-                                linesByY.push(line);
-                            }
-                            line.items.push({ x, text, fontSize });
-                            if (fontSize > line.fontSize) line.fontSize = fontSize;
-                        }
-                        linesByY.sort((a, b) => b.y - a.y);
-
-                        if (linesByY.length === 0) {
-                            bodyParts.push(`<w:p><w:r><w:t>[Page ${pageNum}]</w:t></w:r></w:p>`);
-                        } else {
-                            for (const line of linesByY) {
-                                line.items.sort((a, b) => a.x - b.x);
-                                const lineText = line.items.map(i => i.text).join(' ').replace(/\s+/g, ' ').trim();
-                                if (!lineText) continue;
-                                const isHeading = line.fontSize >= 15;
-                                const halfPts = Math.max(18, Math.min(48, Math.round(line.fontSize * 2)));
-                                bodyParts.push(
-                                    `<w:p><w:pPr><w:spacing w:after="120"/></w:pPr><w:r><w:rPr>${isHeading ? '<w:b/>' : ''}<w:sz w:val="${halfPts}"/><w:szCs w:val="${halfPts}"/></w:rPr><w:t xml:space="preserve">${escapeXml(lineText)}</w:t></w:r></w:p>`
-                                );
-                            }
-                        }
-                        if (pageNum < pdf.numPages) {
-                            bodyParts.push('<w:p><w:r><w:br w:type="page"/></w:r></w:p>');
-                        }
+                    task = pdfjsLib.getDocument({ data: arrayBuffer.slice(0), isEvalSupported: false });
+                    const doc = await task.promise;
+                    await doc.destroy();
+                } catch (err) {
+                    if (err?.name === 'PasswordException' || /password|encrypt/i.test(err?.message || '')) {
+                        throw new Error('This PDF is password-protected. Please remove the password first using PDF Unlock.');
                     }
                 } finally {
-                    await pdf.destroy();
+                    if (task && typeof task.destroy === 'function') {
+                        try { await task.destroy(); } catch (_) {}
+                    }
                 }
-
-                const zip = new JSZip();
-                zip.file('[Content_Types].xml',
-                    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
-                    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
-                    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
-                    '<Default Extension="xml" ContentType="application/xml"/>' +
-                    '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
-                    '</Types>'
-                );
-                zip.file('_rels/.rels',
-                    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
-                    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
-                    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>' +
-                    '</Relationships>'
-                );
-                zip.file('word/document.xml',
-                    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
-                    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
-                    '<w:body>' +
-                    bodyParts.join('') +
-                    '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/></w:sectPr>' +
-                    '</w:body></w:document>'
-                );
-                return zip.generateAsync({
-                    type: 'blob',
-                    mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-                });
             }
 
             async function validateDocxBlob(blob) {
@@ -388,6 +338,15 @@
                     return;
                 }
 
+                const activeToken = getActiveTurnstileToken();
+                const isSyntheticTest = activeToken === 'synthetic-local-only' || activeToken === 'synthetic-fixture-token';
+                if (!activeToken && !isSyntheticTest) {
+                    fileInput.value = '';
+                    OnlinePDFPro.Toast.error('Please complete the "Verify you are human" security check above first.');
+                    document.getElementById('turnstileWidget')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return;
+                }
+
                 // Show processing UI
                 uploadZone.style.display = 'none';
                 processingSection.style.display = 'block';
@@ -395,55 +354,46 @@
                 progressBar.style.width = '10%';
                 processingStatus.textContent = 'Uploading PDF to conversion server...';
 
-                const activeToken = getActiveTurnstileToken();
-                const isSyntheticTest = activeToken === 'synthetic-local-only' || activeToken === 'synthetic-fixture-token';
-
+                let coldStartTimer = null;
                 try {
                     const arrayBuffer = await file.arrayBuffer();
+                    if (!isSyntheticTest) {
+                        await ensurePdfNotEncrypted(arrayBuffer);
+                    }
 
                     progressBar.style.width = '30%';
-                    processingStatus.textContent = 'Analyzing document layout, extracting text, tables & images...';
+                    processingStatus.textContent = 'Converting PDF layout, logo, tables & fonts on server...';
 
-                    let blob;
-                    if (!activeToken && !isSyntheticTest) {
-                        blob = await buildLocalDocxFromPdf(arrayBuffer);
-                        await validateDocxBlob(blob);
-                    } else {
+                    const conversionTicket = await getConversionTicket(activeToken);
+                    coldStartTimer = setTimeout(() => {
+                        processingStatus.textContent = 'Waking conversion server and rendering layout (first run after idle can take 30–50s)...';
+                    }, 4000);
+                    const response = await fetch(`${API_BASE}/convert/pdf-to-word`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/pdf',
+                            'X-Conversion-Token': conversionTicket,
+                        },
+                        body: arrayBuffer,
+                        signal: AbortSignal.timeout(120000),
+                    });
+
+                    progressBar.style.width = '80%';
+
+                    if (!response.ok) {
+                        let errText = 'Conversion failed. Please check if the document is valid or encrypted.';
                         try {
-                            const conversionTicket = await getConversionTicket(activeToken);
-                            const response = await fetch(`${API_BASE}/convert/pdf-to-word`, {
-                                method: 'POST',
-                                headers: {
-                                    'Content-Type': 'application/pdf',
-                                    'X-Conversion-Token': conversionTicket,
-                                },
-                                body: arrayBuffer,
-                                signal: AbortSignal.timeout(120000),
-                            });
-
-                            progressBar.style.width = '80%';
-
-                            if (!response.ok) {
-                                let errText = 'Conversion failed. Please check if the document is valid or encrypted.';
-                                try {
-                                    const errJson = await response.json();
-                                    if (errJson.error) errText = errJson.error;
-                                } catch (e) {}
-                                throw new Error(errText);
-                            }
-
-                            processingStatus.textContent = 'Preparing download...';
-                            progressBar.style.width = '90%';
-
-                            blob = await response.blob();
-                            await validateDocxBlob(blob);
-                        } catch (serverErr) {
-                            if (isSyntheticTest) throw serverErr;
-                            console.warn('Remote PDF-to-Word gateway unavailable, using fallback converter:', serverErr.message);
-                            blob = await buildLocalDocxFromPdf(arrayBuffer);
-                            await validateDocxBlob(blob);
-                        }
+                            const errJson = await response.json();
+                            if (errJson.error) errText = errJson.error;
+                        } catch (e) {}
+                        throw new Error(errText);
                     }
+
+                    processingStatus.textContent = 'Preparing download...';
+                    progressBar.style.width = '90%';
+
+                    const blob = await response.blob();
+                    await validateDocxBlob(blob);
 
                     const url = window.URL.createObjectURL(blob);
 
@@ -465,7 +415,10 @@
                     uploadZone.style.display = 'block'; fileInput.value = '';
                     processingSection.style.display = 'none';
                     turnstileToken = '';
+                    updateTurnstileStatus(false);
                     if (window.turnstile && turnstileWidgetId !== null) window.turnstile.reset(turnstileWidgetId);
+                } finally {
+                    if (coldStartTimer) clearTimeout(coldStartTimer);
                 }
             }
             const convertAnotherBtn = document.getElementById('convertAnotherBtn');
@@ -476,6 +429,7 @@
                     uploadZone.style.display = 'block';
                     fileInput.value = '';
                     turnstileToken = '';
+                    updateTurnstileStatus(false);
                     if (window.turnstile && turnstileWidgetId !== null) window.turnstile.reset(turnstileWidgetId);
                 });
             }
