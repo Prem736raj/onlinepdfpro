@@ -248,3 +248,26 @@ test('Turnstile success from another hostname cannot authorize a conversion', as
         assert.equal(response.status, 403);
     } finally { globalThis.fetch = originalFetch; }
 });
+
+test('conversion fails over across comma-separated upstream URLs on 503', async () => {
+    const originalFetch = globalThis.fetch;
+    const called = [];
+    globalThis.fetch = async url => {
+        called.push(String(url));
+        if (called.length === 1) return new Response('busy', { status: 503 });
+        return new Response('%PDF-1.7\nok', { status: 200, headers: { 'content-type': 'application/pdf' } });
+    };
+    try {
+        // Minimal valid OLE header passes isOleBytes for /convert/word-to-pdf
+        const ole = new Uint8Array([0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1, 0x00]);
+        const result = await internal.handleConversion(
+            new Request('https://example.test', { method: 'POST', body: ole, headers: { 'content-type': 'application/msword' } }),
+            { ...env, WORD_TO_PDF_URL: 'https://space-1.hf.space/convert/word-to-pdf,https://space-2.hf.space/convert/word-to-pdf' },
+            '/convert/word-to-pdf',
+            {}
+        );
+        assert.equal(result.status, 200);
+        assert.equal(called.length, 2);
+        assert.notEqual(called[0], called[1]);
+    } finally { globalThis.fetch = originalFetch; }
+});
