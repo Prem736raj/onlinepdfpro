@@ -448,14 +448,24 @@ async function verifyConversionTicket(request, env, pathname) {
     } catch { return false; }
 }
 
+function parseUpstreamUrls(raw, fallback) {
+    const urls = String(raw || fallback || '')
+        .split(',')
+        .map(value => value.trim())
+        .filter(Boolean);
+    if (urls.length <= 1) return urls;
+    const start = Math.floor(Math.random() * urls.length);
+    return [...urls.slice(start), ...urls.slice(0, start)];
+}
+
 async function handleConversion(request, env, pathname, corsHeaders) {
-    const upstream = pathname === '/convert/pdf-to-word'
-        ? (env.PDF_TO_WORD_URL || 'https://prem736raj--pdf2docx-convert.modal.run')
-        : (env.WORD_TO_PDF_URL || 'https://prem736raj--docx2pdf-convert.modal.run');
+    const upstreams = pathname === '/convert/pdf-to-word'
+        ? parseUpstreamUrls(env.PDF_TO_WORD_URL, 'https://prem736raj--pdf2docx-convert.modal.run')
+        : parseUpstreamUrls(env.WORD_TO_PDF_URL, 'https://prem736raj--docx2pdf-convert.modal.run');
     const production = (env.ENVIRONMENT || 'production') === 'production';
-    // Modal endpoints must be protected independently. Requiring the Worker
+    // Upstream endpoints must be protected independently. Requiring the Worker
     // secret in production prevents a silent fallback to a public conversion
-    // URL; configure Modal to enforce the same bearer token as well.
+    // URL; configure the conversion service to enforce the same bearer token.
     if (production && !env.MODAL_API_TOKEN) {
         console.error('[Conversion] MODAL_API_TOKEN is not configured');
         return jsonResponse({ error: 'Conversion service is temporarily unavailable.' }, 503, corsHeaders);
@@ -475,26 +485,49 @@ async function handleConversion(request, env, pathname, corsHeaders) {
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 120000);
         try {
-        const response = await fetch(upstream, { method: 'POST', headers, body, signal: controller.signal });
-        body = null; // Input validation/upload is complete; do not retain it during output buffering.
-        if (!response.ok) {
-            response.body?.cancel().catch(() => {});
-            console.error('[Conversion] upstream failure', pathname, response.status);
-            return jsonResponse({ error: 'Conversion failed. Please verify the document and try again.' }, response.status >= 500 ? 502 : 400, corsHeaders);
-        }
-        // Keep both document directions within the same 50 MB parser budget.
-        const output = await readBoundedBytes(response, MAX_CONVERSION_SIZE, { signal: controller.signal, timeoutMs: 120000 });
-        if (!output.byteLength) return jsonResponse({ error: 'Conversion returned an empty file.' }, 502, corsHeaders);
-        if (!isValidConversionOutput(pathname, output)) {
-            console.error('[Conversion] upstream returned an invalid output signature', pathname);
-            return jsonResponse({ error: 'Conversion returned an invalid document.' }, 502, corsHeaders);
-        }
-        const responseHeaders = new Headers(corsHeaders);
-        responseHeaders.set('Content-Type', pathname.endsWith('pdf-to-word') ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' : 'application/pdf');
-        responseHeaders.set('Content-Disposition', 'attachment');
-        responseHeaders.set('Cache-Control', 'no-store');
-        responseHeaders.set('X-Content-Type-Options', 'nosniff');
-        return new Response(output, { status: 200, headers: responseHeaders });
+            let response = null;
+            let lastErr = null;
+            for (let i = 0; i < upstreams.length; i++) {
+                const upstream = upstreams[i];
+                const hasFallback = i < upstreams.length - 1;
+                try {
+                    const candidate = await fetch(upstream, { method: 'POST', headers, body, signal: controller.signal });
+                    if (hasFallback && (candidate.status === 502 || candidate.status === 503 || candidate.status === 504)) {
+                        candidate.body?.cancel().catch(() => {});
+                        console.warn('[Conversion] upstream busy/unavailable, failing over', pathname, candidate.status);
+                        continue;
+                    }
+                    response = candidate;
+                    break;
+                } catch (err) {
+                    lastErr = err;
+                    if (hasFallback && !controller.signal.aborted) {
+                        console.warn('[Conversion] upstream network error, failing over', pathname, err.message);
+                        continue;
+                    }
+                    throw err;
+                }
+            }
+            body = null; // Input validation/upload is complete; do not retain it during output buffering.
+            if (!response) throw lastErr || new Error('No conversion upstream available');
+            if (!response.ok) {
+                response.body?.cancel().catch(() => {});
+                console.error('[Conversion] upstream failure', pathname, response.status);
+                return jsonResponse({ error: 'Conversion failed. Please verify the document and try again.' }, response.status >= 500 ? 502 : 400, corsHeaders);
+            }
+            // Keep both document directions within the same 50 MB parser budget.
+            const output = await readBoundedBytes(response, MAX_CONVERSION_SIZE, { signal: controller.signal, timeoutMs: 120000 });
+            if (!output.byteLength) return jsonResponse({ error: 'Conversion returned an empty file.' }, 502, corsHeaders);
+            if (!isValidConversionOutput(pathname, output)) {
+                console.error('[Conversion] upstream returned an invalid output signature', pathname);
+                return jsonResponse({ error: 'Conversion returned an invalid document.' }, 502, corsHeaders);
+            }
+            const responseHeaders = new Headers(corsHeaders);
+            responseHeaders.set('Content-Type', pathname.endsWith('pdf-to-word') ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' : 'application/pdf');
+            responseHeaders.set('Content-Disposition', 'attachment');
+            responseHeaders.set('Cache-Control', 'no-store');
+            responseHeaders.set('X-Content-Type-Options', 'nosniff');
+            return new Response(output, { status: 200, headers: responseHeaders });
         } finally {
             clearTimeout(timeout);
         }

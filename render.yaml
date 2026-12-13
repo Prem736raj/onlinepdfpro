@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: onlinepdfpro-converter
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./services/hf-space/Dockerfile
+    dockerContext: ./services/hf-space
+    healthCheckPath: /health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: MODAL_API_TOKEN
+        sync: false
+      - key: UNO_WORKERS
+        value: "0"
+      - key: PDF_WORKERS
+        value: "1"
+      - key: PDF_WORKER_MAX_JOBS
+        value: "5"
+      - key: MAX_ACTIVE_CONVERSIONS
+        value: "1"
+      - key: MAX_QUEUED_JOBS
+        value: "10"
+      - key: QUEUE_WAIT_SECS
+        value: "30"
+      - key: CONVERT_TIMEOUT_SECS
+        value: "90"
