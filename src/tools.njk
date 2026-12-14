@@ -28,11 +28,6 @@ body.tp-body .header .nav-link:hover { color: var(--tp-text) !important; }
 .tp-search-wrap input::placeholder { color: var(--tp-text-muted); }
 .tp-search-icon { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); color: var(--tp-text-muted); pointer-events: none; }
 .tp-search-icon svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; }
-.tp-group-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 900px; margin: 20px auto 0; }
-.tp-group-link { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border: 1px solid var(--tp-border); border-radius: 6px; background: rgba(255,253,249,0.65); color: var(--tp-text); font-family: var(--tp-sans); font-size: 0.8rem; font-weight: 500; text-decoration: none; transition: border-color 0.2s, color 0.2s, background-color 0.2s; }
-[data-theme="dark"] .tp-group-link { background: var(--tp-card-bg); }
-.tp-group-link:hover, .tp-group-link:focus-visible { border-color: var(--tp-accent); color: var(--tp-accent); outline: none; }
-.tp-group-count { font-size: 0.72rem; color: var(--tp-text-muted); font-variant-numeric: tabular-nums; }
 .tp-main { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
 .tp-category { padding: 56px 0 0; scroll-margin-top: 96px; }
 .tp-category-header { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
@@ -79,11 +74,6 @@ body.tp-body .header .nav-link:hover { color: var(--tp-text) !important; }
         <div class="tp-search-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
         <input type="text" id="toolSearch" placeholder="Search tools..." aria-label="Search tools" autocomplete="off"/>
     </div>
-    <nav class="tp-group-nav" aria-label="Tool categories">
-        {% for category in toolRegistry.categories %}
-        <a class="tp-group-link" href="#cat-{{ category.name | lower | replace(' ', '-') }}">{{ category.name }} <span class="tp-group-count">({{ category.tools.length }})</span></a>
-        {% endfor %}
-    </nav>
 </section>
 
 <!-- ═══════ TOOLS ═══════ -->
