@@ -61,8 +61,9 @@ def test_native_layout_content_and_pagination(kind, tmp_path):
         if kind=='landscape':
             assert pdf[0].rect.width>pdf[0].rect.height
         if kind=='columns':
-            left=pdf[0].search_for('LEFT COLUMN LINE 0')[0]
-            right=pdf[0].search_for('RIGHT COLUMN LINE 0')[0]
-            assert right.x0>left.x1 and abs(right.y0-left.y0)<5
+            for row in range(8):
+                left=pdf[0].search_for(f'LEFT COLUMN LINE {row}')[0]
+                right=pdf[0].search_for(f'RIGHT COLUMN LINE {row}')[0]
+                assert right.x0>left.x1 and abs(right.y0-left.y0)<5
         for index,page in enumerate(pdf):
             page.get_pixmap().save(tmp_path/f'rendered-{index}.png')
