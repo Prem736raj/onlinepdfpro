@@ -10,7 +10,12 @@ container_name="onlinepdfpro-converter"
 revision="$(git -C "$repository_dir" rev-parse --short=12 HEAD)"
 engine_revision="$(git -C "$repository_dir" rev-parse --short=12 HEAD:services/hf-space)"
 image_name="onlinepdfpro-converter:$engine_revision"
-archive_file="$state_dir/converter-$engine_revision.tar"
+base_image="$image_name"
+ocr_enabled="${CONVERTER_OCR_ENABLED:-1}"
+if [[ "$ocr_enabled" == '1' ]]; then
+    image_name="onlinepdfpro-converter-ocr:$engine_revision"
+fi
+archive_file="$state_dir/${image_name/:/-}.tar"
 
 mkdir -p -- "$state_dir"
 chmod 700 "$state_dir"
@@ -30,7 +35,12 @@ if ! docker image inspect "$image_name" >/dev/null 2>&1; then
     if [[ -s "$archive_file" ]]; then
         docker image load --input "$archive_file"
     else
-        docker build --tag "$image_name" "$repository_dir/services/hf-space"
+        docker build --tag "$base_image" "$repository_dir/services/hf-space"
+        if [[ "$ocr_enabled" == '1' ]]; then
+            docker build --file "$repository_dir/services/hf-space/Dockerfile.ocr" \
+                --build-arg "CONVERTER_BASE_IMAGE=$base_image" \
+                --tag "$image_name" "$repository_dir/services/hf-space"
+        fi
     fi
 fi
 
@@ -62,7 +72,7 @@ if ! docker container inspect "$container_name" >/dev/null 2>&1; then
         --label com.onlinepdfpro.service=converter \
         --label "com.onlinepdfpro.revision=$revision" \
         --restart unless-stopped \
-        --memory 4g --cpus 2 --pids-limit 256 \
+        --memory 8g --cpus 3 --pids-limit 512 \
         --cap-drop ALL --security-opt no-new-privileges \
         --publish 127.0.0.1:7860:7860 \
         --env-file "$env_file" \
@@ -74,7 +84,7 @@ if ! docker container inspect "$container_name" >/dev/null 2>&1; then
         "$image_name" >/dev/null
 fi
 
-for attempt in {1..60}; do
+for attempt in {1..120}; do
     if curl --fail --silent --max-time 3 http://127.0.0.1:7860/health \
         | python3 -c 'import json,sys; h=json.load(sys.stdin); assert h["auth_configured"] and h["pdf_to_word_pool"]["ready"] >= 1 and h["word_to_pdf_pool"]["ready"] >= 1' 2>/dev/null; then
         echo "Converter is ready on port 7860 (revision $revision)."

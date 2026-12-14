@@ -35,5 +35,5 @@ for result in pipeline.predict(str(source)):
     print('RESULT_KEYS', list(result.keys()), flush=True)
     print('WORD_EXPORT', hasattr(result,'save_to_word'), flush=True)
     result.save_to_json(str(out / 'result.json'))
-    result.save_to_word(str(out / 'result.docx'))
+    result.save_to_word(str(out / 'word'))
 print('PROBE_PASSED', round(time.monotonic()-started,2), flush=True)
