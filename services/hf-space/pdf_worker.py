@@ -402,7 +402,8 @@ def convert_one(fitz_mod: object, converter_cls: object, job: dict) -> None:
             cv.close()
         _validate_docx_file(output_path, max_output_size)
         _ensure_text_not_dropped(fitz_mod, source_path, output_path)
-        _postprocess_docx(output_path)
+        # Exact spacing is part of PDF geometry. Globally relaxing it can push
+        # columns or tightly spaced tables onto additional Word pages.
         _validate_docx_file(output_path, max_output_size)
     finally:
         if hook is not None:
