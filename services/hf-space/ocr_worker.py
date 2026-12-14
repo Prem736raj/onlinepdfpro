@@ -3,6 +3,19 @@ import json
 import os
 from pathlib import Path
 import sys
+import tempfile
+import shutil
+
+
+def export_word(result, output):
+    # PaddleX 3.5 treats save_path as a directory, even if it ends in .docx.
+    # Keep assets and intermediate output inside the request's private directory.
+    with tempfile.TemporaryDirectory(prefix='word_export_', dir=Path(output).parent) as directory:
+        result.save_to_word(directory)
+        documents = list(Path(directory).glob('*.docx'))
+        if len(documents) != 1:
+            raise ValueError('OCR did not export exactly one Word document')
+        shutil.copyfile(documents[0], output)
 
 
 def create_pipeline():
@@ -26,10 +39,10 @@ def main():
             results = list(pipeline.predict(job['input']))
             if len(results) != 1:
                 raise ValueError('Expected one OCR page')
-            results[0].save_to_word(job['output'])
+            export_word(results[0], job['output'])
             from docx import Document
             text = ' '.join(Document(job['output']).element.itertext())
-            if not text.strip():
+            if not text.strip() and not Document(job['output']).element.xpath('//w:drawing'):
                 raise ValueError('OCR could not recover readable text; use a clearer scan')
             print(json.dumps({'ok': True}), file=control, flush=True)
         except Exception as exc:

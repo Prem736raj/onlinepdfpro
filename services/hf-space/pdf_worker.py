@@ -387,7 +387,7 @@ def convert_one(fitz_mod: object, converter_cls: object, job: dict) -> None:
             from ocr_pipeline import page_needs_ocr, convert_mixed
             with fitz_mod.open(source_path) as source:
                 routes = [page_needs_ocr(page) for page in source]
-                if len(source) > int(os.getenv('OCR_MAX_PAGES', '20')) and any(routes):
+                if sum(routes) > int(os.getenv('OCR_MAX_PAGES', '5')):
                     raise ValidationError('This scanned document exceeds the OCR page limit. Split it into smaller files.')
             if any(routes):
                 convert_mixed(fitz_mod, converter_cls, source_path, output_path, routes)
