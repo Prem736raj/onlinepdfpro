@@ -10,7 +10,18 @@ pinned: false
 
 # OnlinePDFPro Document Converter
 
-Combined, high-throughput FastAPI conversion service for `onlinepdfpro.com` running on Hugging Face Spaces (Docker, CPU Basic 2 vCPU / 16 GB RAM).
+Combined FastAPI conversion service for `onlinepdfpro.com`. Production runs
+this Docker image in the owner's Lightning CPU Studio through Cloudflare
+Tunnel; see [`../lightning/README.md`](../lightning/README.md). The prior Render
+deployment is retained in `render.yaml` for rollback. The
+`hf-space` directory and optional Hugging Face metadata are historical.
+
+The Render Free blueprint intentionally serializes both engines to fit the
+instance. Its queue can return 503 after 30 seconds; raising concurrency on this
+instance can exhaust memory. Changing providers alone does not improve layout.
+The service preserves visible form/annotation appearances before PDF import and
+fails rather than silently skipping a broken page. See
+[`../README.md`](../README.md) for production routing and content tests.
 
 ## Endpoints
 

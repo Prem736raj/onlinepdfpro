@@ -47,6 +47,9 @@ def test_pdf_worker_fast_path_skips_rewrite_when_no_annots(tmp_path: Path):
         first_annot = None
         first_widget = None
 
+        def get_text(self):
+            return ""
+
     class FakeDoc:
         is_encrypted = False
 
@@ -88,35 +91,26 @@ def test_pdf_worker_fast_path_skips_rewrite_when_no_annots(tmp_path: Path):
         },
     )
     assert seen_sources == [str(inp)]
-    assert seen_kwargs == [{"line_overlap_threshold": 0.99}]
+    assert seen_kwargs == [{"line_overlap_threshold": 0.99, "ignore_page_error": False}]
     assert not cleaned.exists()
     assert zipfile.is_zipfile(out)
 
 
-def test_pdf_worker_cleans_annots_and_rejects_encrypted(tmp_path: Path):
+def test_pdf_worker_flattens_annots_and_rejects_encrypted(tmp_path: Path):
     pdf_worker = _load_module("hf_pdf_worker", HF_SPACE_DIR / "pdf_worker.py")
     inp = tmp_path / "in.pdf"
     cleaned = tmp_path / "cleaned.pdf"
     out = tmp_path / "out.docx"
     inp.write_bytes(b"%PDF-1.7\n")
 
-    deleted = {"annots": 0, "widgets": 0, "saved": False}
+    processed = {"baked": False, "saved": False}
 
     class FakePage:
         first_annot = object()
         first_widget = object()
 
-        def annots(self):
-            return ["a1"]
-
-        def widgets(self):
-            return ["w1"]
-
-        def delete_annot(self, _a):
-            deleted["annots"] += 1
-
-        def delete_widget(self, _w):
-            deleted["widgets"] += 1
+        def get_text(self):
+            return ""
 
     class FakeDoc:
         is_encrypted = False
@@ -127,8 +121,12 @@ def test_pdf_worker_cleans_annots_and_rejects_encrypted(tmp_path: Path):
         def __iter__(self):
             return iter([FakePage()])
 
+        def bake(self, *, annots, widgets):
+            assert annots and widgets
+            processed["baked"] = True
+
         def save(self, target, **_kwargs):
-            deleted["saved"] = True
+            processed["saved"] = True
             Path(target).write_bytes(b"%PDF-1.7\n")
 
         def close(self):
@@ -151,7 +149,7 @@ def test_pdf_worker_cleans_annots_and_rejects_encrypted(tmp_path: Path):
         FakeConverter,
         {"input": str(inp), "output": str(out), "cleaned": str(cleaned), "max_output_size": 10 * 1024 * 1024},
     )
-    assert deleted == {"annots": 1, "widgets": 1, "saved": True}
+    assert processed == {"baked": True, "saved": True}
     assert seen_sources == [str(cleaned)]
     assert not cleaned.exists()
 
@@ -341,6 +339,9 @@ def test_pdf_worker_relaxes_exact_row_and_line_heights(tmp_path: Path):
     class FakePage:
         first_annot = None
         first_widget = None
+
+        def get_text(self):
+            return ""
 
     class FakeDoc:
         is_encrypted = False

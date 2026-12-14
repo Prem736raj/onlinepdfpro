@@ -1,6 +1,49 @@
 # PDF↔Word Conversion Backend
 
-Self-hosted backend for [onlinepdfpro.com](https://onlinepdfpro.com) providing two production conversion endpoints:
+## Current production deployment
+
+The website calls the Cloudflare Worker, which forwards both conversion routes
+through Cloudflare Tunnel to the combined Docker service in the owner's
+Lightning Free CPU Studio at `converter-origin.onlinepdfpro.com`. See
+[`lightning/README.md`](lightning/README.md) and
+[`../cf-worker/wrangler.toml`](../cf-worker/wrangler.toml). The container lives
+under `hf-space` for historical reasons; it does not require Hugging Face.
+
+PDF-to-Word uses `pdf2docx` (rule-based layout reconstruction, without OCR).
+Word-to-PDF uses LibreOffice. Neither route uses an AI model. Changing the host
+does not change these engines or guarantee matching Microsoft Word/iLovePDF.
+
+Lightning uses one warm worker per direction, two active conversions total,
+a 10-request queue and a 4 GB container memory limit. Free sessions require a
+restart every four hours and may sleep when idle. The external tunnel cannot
+wake a sleeping Studio; resume it in Lightning. Startup restores both Docker
+images and containers from private persistent archives. This is free testing
+capacity with interruptions, not an uninterrupted production hosting guarantee.
+
+The previous Render Free deployment remains described in
+[`../render.yaml`](../render.yaml) for rollback. It is configured for one active
+conversion across both directions,
+10 waiting requests, a 30-second queue wait and 90-second renderer timeout.
+It can also spend about a minute starting after inactivity. The Worker allows
+210 seconds including startup/queue/output, and the browser waits 240 seconds.
+Busy (503), quota (429), document (422) and timeout (504) errors are distinct.
+Longer deadlines do not increase the instance's CPU, memory or queue capacity.
+
+Run the local content and worker tests before deployment:
+
+```bash
+python -m pip install -r services/hf-space/requirements.txt pytest httpx
+python -m pytest services/tests/test_hf_space.py services/tests/test_conversion_content.py -q
+node scripts/test-worker.mjs
+```
+
+These content checks are required in CI. They are not a rendered-layout score:
+receipt fields, dotted rules, tables and page count still need visual/round-trip
+comparison. See [the conversion audit](../docs/conversion-audit-2026-12-14.md).
+
+## Optional split Gateway/Modal deployment
+
+The remaining setup documents the separate gateway and Modal services:
 
 | Direction | Service | Stack |
 |-----------|---------|-------|
@@ -155,12 +198,15 @@ Modal dashboard instead of relying on estimates in this repository.
 - Health endpoint performs a real probe conversion
 
 ### Service B — PDF → DOCX
-- PyMuPDF validates the PDF and removes annotations/widgets before conversion
+- PyMuPDF validates the PDF and flattens visible annotation/widget appearances
 - `pdf2docx==0.5.8` performs the conversion in a 2 vCPU/2 GB Modal container
 - Password-protected, corrupt, empty and oversized PDFs are rejected before work
 - Temporary files are removed after every request; the container scales down
-- Forms, annotations and some complex layout may not survive conversion because
-  the cleanup step deliberately removes them; this is disclosed in the UI
+- Filled form values and visible annotation appearances are baked into a temporary
+  PDF rather than deleted; the uploaded original is not modified. Interactive
+  fields, attached comment data and signatures do not remain interactive in DOCX.
+- Conversion fails if any page cannot be imported, rather than returning a
+  successful download with silently missing pages.
 
 ### Gateway
 - Per-IP rate limiting (sliding window)

@@ -36,8 +36,13 @@ image = (
     .pip_install(
         "fastapi",
         "pdf2docx==0.5.8",
-        "pymupdf>=1.24.0",
-        "python-docx",
+        "pymupdf==1.28.0",
+        "python-docx==1.2.0",
+        "numpy==2.4.6",
+        "fonttools==4.63.0",
+        "lxml==6.1.1",
+        "fire==0.7.1",
+        "opencv-python-headless==5.0.0.93",
     )
 )
 
@@ -66,29 +71,19 @@ def _validate_pdf(pdf_bytes: bytes) -> None:
 
 def _clean_pdf(pdf_bytes: bytes) -> bytes:
     """
-    Pre-process the PDF to remove elements that cause artifacts in conversion:
-    - Remove annotations (stamps, comments, form fields → square artifacts)
-    - Remove headers/footers that bleed into body text
+    Flatten visible annotation and form appearances before importing the PDF.
+    The source bytes remain unchanged; comments and field interactivity do not
+    survive, but visible values and stamps must not be silently deleted.
     """
     import fitz
 
     doc = fitz.open(stream=pdf_bytes, filetype="pdf")
 
-    for page in doc:
-        # Remove all annotations (these cause the square artifacts)
-        annots = list(page.annots()) if page.annots() else []
-        for annot in annots:
-            page.delete_annot(annot)
-
-        # Remove widgets/form fields (also cause artifacts)
-        widgets = list(page.widgets()) if page.widgets() else []
-        for widget in widgets:
-            page.delete_widget(widget)
-
-    # Save cleaned PDF
-    cleaned = doc.tobytes(deflate=True, garbage=4)
-    doc.close()
-    return cleaned
+    try:
+        doc.bake(annots=True, widgets=True)
+        return doc.tobytes(deflate=True, garbage=4)
+    finally:
+        doc.close()
 
 
 def _convert_pdf_to_docx(pdf_bytes: bytes) -> bytes:
@@ -109,7 +104,7 @@ def _convert_pdf_to_docx(pdf_bytes: bytes) -> bytes:
         # Convert with optimized settings
         cv = Converter(pdf_path)
         try:
-            cv.convert(docx_path)
+            cv.convert(docx_path, ignore_page_error=False)
         finally:
             cv.close()
 
