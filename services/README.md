@@ -9,12 +9,17 @@ Lightning Free CPU Studio at `converter-origin.onlinepdfpro.com`. See
 [`../cf-worker/wrangler.toml`](../cf-worker/wrangler.toml). The container lives
 under `hf-space` for historical reasons; it does not require Hugging Face.
 
-PDF-to-Word uses `pdf2docx` (rule-based layout reconstruction, without OCR).
-Word-to-PDF uses LibreOffice. Neither route uses an AI model. Changing the host
-does not change these engines or guarantee matching Microsoft Word/iLovePDF.
+PDF-to-Word keeps native pages on `pdf2docx` and uses the locally hosted
+PaddleOCR PP-StructureV3 model for scanned regions and rotated pages.
+Word-to-PDF uses LibreOffice. Default OCR recognition covers Chinese and
+English; this deployment does not establish support for every script,
+handwriting, equation or designed layout. Review the output before sharing it.
 
 Lightning uses one warm worker per direction, two active conversions total,
-a 10-request queue and a 4 GB container memory limit. Free sessions require a
+a 10-request queue and an 8 GB container memory limit. OCR runs in an isolated
+Python environment, with a maximum of five OCR pages per request and a
+90-second conversion deadline. Native pages do not count toward the OCR limit.
+Free sessions require a
 restart every four hours and may sleep when idle. The external tunnel cannot
 wake a sleeping Studio; resume it in Lightning. Startup restores both Docker
 images and containers from private persistent archives. This is free testing
