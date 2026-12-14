@@ -54,6 +54,7 @@ image = (
         "fonts-liberation2",
         "fonts-dejavu-core",
         "fonts-noto-core",
+        "fonts-noto-cjk",
         "fonts-crosextra-carlito",      # Calibri substitute (metric-compatible)
         "fonts-crosextra-caladea",       # Cambria substitute (metric-compatible)
         "ttf-mscorefonts-installer",     # Actual MS core fonts (Arial, Times New Roman, etc.)

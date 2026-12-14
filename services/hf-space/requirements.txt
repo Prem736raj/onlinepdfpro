@@ -2,7 +2,13 @@ fastapi>=0.115.0,<1.0.0
 uvicorn[standard]>=0.30.0,<1.0.0
 unoserver>=2.1
 pdf2docx==0.5.8
-pymupdf>=1.24.0
-python-docx>=1.1.0
+# Reproduce the stopped Modal converter's PDF stack. Open lower bounds pulled
+# PyMuPDF 2.2 and a different layout/ONNX stack into the Render migration.
+pymupdf==1.28.0
+python-docx==1.2.0
+numpy==2.4.6
+fonttools==4.63.0
+lxml==6.1.1
+fire==0.7.1
+opencv-python-headless==5.0.0.93
 python-multipart>=0.0.9
-opencv-python-headless>=4.9.0

@@ -13,6 +13,7 @@ import os
 import re
 import sys
 import zipfile
+from xml.etree import ElementTree
 from pathlib import Path
 
 # Relax exact OOXML row/line/frame height rules emitted by pdf2docx so wrapped
@@ -68,7 +69,7 @@ def _validate_docx_file(output_path: str, max_output_size: int) -> None:
 
 
 def _prepare_source_pdf(fitz_mod: object, input_path: str, cleaned_path: str) -> str:
-    """Validate the PDF and strip annotations/widgets only if present."""
+    """Validate and flatten visible annotations/field values into a temporary PDF."""
     try:
         doc = fitz_mod.open(input_path)
     except Exception as exc:
@@ -90,12 +91,10 @@ def _prepare_source_pdf(fitz_mod: object, input_path: str, cleaned_path: str) ->
         if not needs_clean:
             return input_path
 
-        for page in doc:
-            for annot in list(page.annots() or ()):
-                page.delete_annot(annot)
-            for widget in list(page.widgets() or ()):
-                page.delete_widget(widget)
-
+        # Deleting widgets discards filled-in values; deleting annotations loses
+        # visible stamps and markup. Baking preserves their rendered appearance
+        # while removing the interactive objects that pdf2docx cannot import.
+        doc.bake(annots=True, widgets=True)
         doc.save(cleaned_path, deflate=False, garbage=1)
         return cleaned_path
     finally:
@@ -357,6 +356,24 @@ def _postprocess_docx(output_path: str) -> None:
     os.replace(tmp_path, path)
 
 
+def _ensure_text_not_dropped(fitz_mod: object, source_path: str, output_path: str) -> None:
+    """Reject text-bearing inputs that the engine silently turns into blank DOCX."""
+    source = fitz_mod.open(source_path)
+    try:
+        has_text = any(page.get_text().strip() for page in source)
+    finally:
+        source.close()
+    if not has_text:
+        return  # Scans may legitimately contain only images; this is not OCR.
+    with zipfile.ZipFile(output_path) as archive:
+        with archive.open("word/document.xml") as xml:
+            for _, element in ElementTree.iterparse(xml, events=("end",)):
+                if element.tag == "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}t" and (element.text or "").strip():
+                    return
+                element.clear()
+    raise ValidationError("The editable converter could not preserve the text. Check the PDF's page orientation or use a different layout engine.")
+
+
 def convert_one(fitz_mod: object, converter_cls: object, job: dict) -> None:
     input_path = job["input"]
     output_path = job["output"]
@@ -368,10 +385,12 @@ def convert_one(fitz_mod: object, converter_cls: object, job: dict) -> None:
     try:
         cv = converter_cls(source_path)
         try:
-            cv.convert(output_path, line_overlap_threshold=_LINE_OVERLAP_THRESHOLD)
+            cv.convert(output_path, line_overlap_threshold=_LINE_OVERLAP_THRESHOLD,
+                       ignore_page_error=False)
         finally:
             cv.close()
         _validate_docx_file(output_path, max_output_size)
+        _ensure_text_not_dropped(fitz_mod, source_path, output_path)
         _postprocess_docx(output_path)
         _validate_docx_file(output_path, max_output_size)
     finally:

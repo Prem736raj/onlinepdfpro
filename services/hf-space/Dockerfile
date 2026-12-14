@@ -26,13 +26,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         fonts-liberation2 \
         fonts-dejavu-core \
         fonts-noto-core \
+        fonts-noto-cjk \
         fonts-crosextra-carlito \
         fonts-crosextra-caladea \
     && sed -i 's/^Components: main$/Components: main contrib/' /etc/apt/sources.list.d/debian.sources \
     && apt-get update \
     && echo 'ttf-mscorefonts-installer msttcorefonts/accepted-mscorefonts-eula select true' | debconf-set-selections \
-    && (apt-get install -y --no-install-recommends ttf-mscorefonts-installer || true) \
+    && apt-get install -y --no-install-recommends ttf-mscorefonts-installer \
     && fc-cache -f \
+    && fc-match -f '%{family}' Arial | grep -qi 'Arial' \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 

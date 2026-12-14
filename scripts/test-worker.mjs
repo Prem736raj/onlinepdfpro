@@ -101,7 +101,7 @@ test('conversion deadlines stay active during response-body consumption', async 
     try {
         const result = await internal.handleConversion(new Request('https://example.test', { method: 'POST', body: '%PDF-1.7\n',
             headers: { 'content-type': 'application/pdf' } }), env, '/convert/pdf-to-word', {});
-        assert.equal(result.status, 502);
+        assert.equal(result.status, 504);
         assert.equal(signals.length, 1);
         assert.ok(signals.every(signal => signal?.aborted));
     } finally { globalThis.fetch = realFetch; globalThis.setTimeout = realSetTimeout; }
@@ -269,5 +269,37 @@ test('conversion fails over across comma-separated upstream URLs on 503', async 
         assert.equal(result.status, 200);
         assert.equal(called.length, 2);
         assert.notEqual(called[0], called[1]);
+    } finally { globalThis.fetch = originalFetch; }
+});
+
+for (const [status, message] of [[413, /size limit/], [415, /not supported/],
+    [422, /could not be read/], [429, /Too many/], [503, /busy or starting/], [504, /timed out/]]) {
+    test(`conversion preserves actionable upstream ${status} without exposing its body`, async () => {
+        const originalFetch = globalThis.fetch;
+        globalThis.fetch = async () => new Response('Traceback: /tmp/private-document secret-token', {
+            status, headers: { 'retry-after': '7' }
+        });
+        try {
+            const result = await internal.handleConversion(new Request('https://example.test', {
+                method: 'POST', body: '%PDF-1.7\n', headers: { 'content-type': 'application/pdf' }
+            }), env, '/convert/pdf-to-word', {});
+            assert.equal(result.status, status);
+            const body = await result.text();
+            assert.match(body, message);
+            assert.doesNotMatch(body, /Traceback|private-document|secret-token/);
+            if (status === 429 || status === 503) assert.equal(result.headers.get('retry-after'), '7');
+        } finally { globalThis.fetch = originalFetch; }
+    });
+}
+
+test('conversion reports an aborted upstream as a timeout', async () => {
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = async () => { throw new DOMException('internal abort detail', 'AbortError'); };
+    try {
+        const result = await internal.handleConversion(new Request('https://example.test', {
+            method: 'POST', body: '%PDF-1.7\n', headers: { 'content-type': 'application/pdf' }
+        }), env, '/convert/pdf-to-word', {});
+        assert.equal(result.status, 504);
+        assert.match((await result.json()).error, /timed out/);
     } finally { globalThis.fetch = originalFetch; }
 });

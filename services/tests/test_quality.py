@@ -105,7 +105,13 @@ def _validate_docx(docx_bytes: bytes) -> dict:
 
     # Parse with python-docx
     doc = Document(BytesIO(docx_bytes))
-    paragraphs = [p.text for p in doc.paragraphs if p.text.strip()]
+    # doc.paragraphs excludes text inside tables. PDF-to-DOCX engines often
+    # reconstruct an entire receipt as a table, including nested table cells.
+    paragraphs = [
+        "".join(p.xpath(".//w:t/text()"))
+        for p in doc.element.body.xpath(".//w:p")
+    ]
+    paragraphs = [text for text in paragraphs if text.strip()]
     all_text = "\n".join(paragraphs)
 
     # Count tables

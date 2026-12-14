@@ -26,6 +26,14 @@ jobs:
           npm audit --audit-level=critical
       - name: Validate conversion service source
         run: python -m compileall -q services
+      - name: Test conversion engines and content preservation
+        env:
+          REQUIRE_LIBREOFFICE_TESTS: "1"
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libreoffice-writer fonts-liberation fonts-noto-core fonts-noto-cjk fonts-crosextra-carlito fonts-crosextra-caladea
+          python -m pip install -r services/hf-space/requirements.txt pytest httpx
+          python -m pytest services/tests/test_hf_space.py services/tests/test_conversion_content.py services/tests/test_word_rendering.py -q
       - name: Validate Worker configuration
         run: |
           node --input-type=module --check < cf-worker/pdf-api-proxy.js
