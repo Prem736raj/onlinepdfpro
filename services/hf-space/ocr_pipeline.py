@@ -74,6 +74,43 @@ def warm_ocr():
     return _ocr
 
 
+def scan_region_and_native_lines(page):
+    """Separate a scanned body from native headers/footers where unambiguous."""
+    import fitz
+    blocks = page.get_text('dict')['blocks']
+    images = [block for block in blocks if block.get('type') == 1
+              and fitz.Rect(block['bbox']).get_area() > page.rect.get_area() * 0.2]
+    text = [block for block in blocks if block.get('type') == 0]
+    if page.rotation or len(images) != 1 or not text:
+        return None, []
+    image = images[0]
+    rectangle = fitz.Rect(image['bbox'])
+    lines = [line for block in text for line in block.get('lines', [])]
+    if not all(line['bbox'][3] <= rectangle.y0 or line['bbox'][1] >= rectangle.y1 for line in lines):
+        return None, []
+    return image, lines
+
+
+def restore_native_lines(output, lines, image_bbox):
+    """Keep native header/footer spelling and font runs out of recognition."""
+    document = Document(output)
+    insert_at = 0
+    for line in sorted(lines, key=lambda line: (line['bbox'][1], line['bbox'][0])):
+        paragraph = document.add_paragraph()
+        paragraph.paragraph_format.space_before = Pt(0)
+        paragraph.paragraph_format.space_after = Pt(4)
+        for span in line.get('spans', []):
+            run = paragraph.add_run(span.get('text', ''))
+            run.font.name = span.get('font', 'Arial')
+            run.font.size = Pt(span.get('size', 11))
+            run.bold = bool(span.get('flags', 0) & 16)
+            run.italic = bool(span.get('flags', 0) & 2)
+        if line['bbox'][3] <= image_bbox[1]:
+            document.element.body.insert(insert_at, paragraph._p)
+            insert_at += 1
+    document.save(output)
+
+
 def merge_pages(paths: list[Path], output: str):
     """Merge page documents, retaining relationships, images and page sizes."""
     from docxcompose.composer import Composer
@@ -111,8 +148,17 @@ def convert_mixed(fitz_mod, converter_cls, source: str, output: str, ocr_pages: 
                         raise ValueError('Invalid PDF page dimensions')
                     scale = min(2.0, (12_000_000 / (page.rect.width * page.rect.height)) ** 0.5)
                     image_path = root / f'page-{index}.png'
-                    page.get_pixmap(matrix=fitz_mod.Matrix(scale, scale), alpha=False).save(image_path)
+                    image, native_lines = scan_region_and_native_lines(page)
+                    if image and image['width'] * image['height'] <= 12_000_000:
+                        # Avoid resampling a scan merely because a PDF adds a
+                        # native letterhead above it. Small table labels suffer.
+                        image_path.write_bytes(image['image'])
+                    else:
+                        native_lines = []
+                        page.get_pixmap(matrix=fitz_mod.Matrix(scale, scale), alpha=False).save(image_path)
                     warm_ocr().convert(image_path, target)
+                    if native_lines:
+                        restore_native_lines(target, native_lines, image['bbox'])
                 elif not page.get_text().strip() and not page.get_images() and not page.get_drawings():
                     blank = Document()
                     blank.sections[0].page_width = Pt(page.rect.width)
