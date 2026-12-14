@@ -35,6 +35,9 @@ const DEV_ORIGINS = [
 
 const MAX_UPLOAD_SIZE = 20 * 1024 * 1024; // store/general request limit; vision has a separate limit
 const MAX_CONVERSION_SIZE = 50 * 1024 * 1024;
+// Render Free can spend about a minute starting before our 30s queue and 90s
+// renderer budgets begin. The browser deadline must remain longer than this.
+const CONVERSION_TIMEOUT_MS = 210_000;
 const MAX_JSON_SIZE = 256 * 1024;
 const MAX_VISION_JSON_SIZE = 40 * 1024 * 1024;
 const MAX_AI_MESSAGES = 40;
@@ -483,7 +486,7 @@ async function handleConversion(request, env, pathname, corsHeaders) {
         const headers = { 'Content-Type': contentType, 'Accept': 'application/pdf, application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/json' };
         if (env.MODAL_API_TOKEN) headers.Authorization = `Bearer ${env.MODAL_API_TOKEN}`;
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 120000);
+        const timeout = setTimeout(() => controller.abort(), CONVERSION_TIMEOUT_MS);
         try {
             let response = null;
             let lastErr = null;
@@ -513,10 +516,29 @@ async function handleConversion(request, env, pathname, corsHeaders) {
             if (!response.ok) {
                 response.body?.cancel().catch(() => {});
                 console.error('[Conversion] upstream failure', pathname, response.status);
+                // Report actionable, bounded messages without exposing provider
+                // bodies (which can contain paths, stack traces, or credentials).
+                const failures = {
+                    413: ['The document exceeds the conversion size limit.', 413],
+                    415: ['The document format is not supported.', 415],
+                    422: ['The document could not be read or its text preserved. Check its password, integrity, and page orientation.', 422],
+                    429: ['Too many conversions. Please wait before trying again.', 429],
+                    503: ['The conversion server is busy or starting. Please wait and try again.', 503],
+                    504: ['The conversion timed out. Try a smaller or less complex document.', 504]
+                };
+                const failure = failures[response.status];
+                if (failure) {
+                    const errorHeaders = { ...corsHeaders };
+                    if (response.status === 429 || response.status === 503) {
+                        const retryAfter = response.headers.get('retry-after') || '5';
+                        errorHeaders['Retry-After'] = /^\d{1,3}$/.test(retryAfter) ? retryAfter : '5';
+                    }
+                    return jsonResponse({ error: failure[0] }, failure[1], errorHeaders);
+                }
                 return jsonResponse({ error: 'Conversion failed. Please verify the document and try again.' }, response.status >= 500 ? 502 : 400, corsHeaders);
             }
             // Keep both document directions within the same 50 MB parser budget.
-            const output = await readBoundedBytes(response, MAX_CONVERSION_SIZE, { signal: controller.signal, timeoutMs: 120000 });
+            const output = await readBoundedBytes(response, MAX_CONVERSION_SIZE, { signal: controller.signal, timeoutMs: CONVERSION_TIMEOUT_MS });
             if (!output.byteLength) return jsonResponse({ error: 'Conversion returned an empty file.' }, 502, corsHeaders);
             if (!isValidConversionOutput(pathname, output)) {
                 console.error('[Conversion] upstream returned an invalid output signature', pathname);
@@ -534,6 +556,7 @@ async function handleConversion(request, env, pathname, corsHeaders) {
     } catch (err) {
         console.error('[Conversion] request failed', pathname, err);
         if (err.name === 'BodyTooLargeError') return jsonResponse({ error: 'Document exceeds the 50MB processing limit.' }, 413, corsHeaders);
+        if (err.name === 'AbortError' || err.name === 'TimeoutError') return jsonResponse({ error: 'The conversion timed out while the server was starting or processing. Please try again shortly.' }, 504, corsHeaders);
         return jsonResponse({ error: 'Conversion service is temporarily unavailable.' }, 502, corsHeaders);
     }
 }

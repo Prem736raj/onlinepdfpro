@@ -224,7 +224,7 @@ except py_compile.PyCompileError as e:
 modal_code = (SERVICES_DIR / "pdf2docx" / "modal_app.py").read_text(encoding="utf-8")
 check("Modal app has pdf2docx conversion", "from pdf2docx import Converter" in modal_code)
 check("Modal app validates PDF bytes", "_validate_pdf" in modal_code)
-check("Modal app cleans annotations/widgets", "_clean_pdf" in modal_code and "delete_widget" in modal_code)
+check("Modal app preserves visible annotation/field appearances", "_clean_pdf" in modal_code and "doc.bake(annots=True, widgets=True)" in modal_code)
 check("Modal app enforces bearer auth", "hmac.compare_digest" in modal_code and "MODAL_API_TOKEN" in modal_code)
 check("Modal app injects conversion secret", "secrets=[conversion_secret]" in modal_code)
 check("Modal app has /warm endpoint", "warm" in modal_code)

@@ -103,7 +103,7 @@ for (const service of ['services/pdf2docx/modal_app.py', 'services/docx2pdf/moda
 const wordToPdfModal = read('services/docx2pdf/modal_app.py');
 check(/MAX_ARCHIVE_UNCOMPRESSED_SIZE/.test(wordToPdfModal) && /MAX_ARCHIVE_ENTRIES/.test(wordToPdfModal), 'Word-to-PDF bounds ZIP expansion before LibreOffice');
 check(/communicate\(timeout=CONVERT_TIMEOUT\)/.test(wordToPdfModal) && /killpg/.test(wordToPdfModal) && /rmtree\(user_dir/.test(wordToPdfModal), 'Word-to-PDF cleans timed-out LibreOffice process groups and profiles');
-check(/annotations and interactive form widgets are intentionally omitted/.test(read('src/tools/pdf-to-word.html')), 'PDF-to-Word clearly discloses annotation and form-field omission');
+check(/annotation appearances are flattened/.test(read('src/tools/pdf-to-word.html')) && /interactive fields and comment data are not retained/.test(read('src/tools/pdf-to-word.html')), 'PDF-to-Word discloses flattened appearances and lost interactivity');
 
 const headersContent = read('src/_headers');
 check(/Content-Security-Policy:/.test(headersContent) && /Content-Security-Policy-Report-Only:/.test(headersContent), 'HTTP headers enforce CSP while retaining report-only telemetry');
