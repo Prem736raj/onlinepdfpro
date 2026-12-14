@@ -8,8 +8,9 @@ state_dir="${CONVERTER_STATE_DIR:-$repository_dir/.audit/lightning}"
 env_file="${CONVERTER_ENV_FILE:-$state_dir/converter.env}"
 container_name="onlinepdfpro-converter"
 revision="$(git -C "$repository_dir" rev-parse --short=12 HEAD)"
-image_name="onlinepdfpro-converter:$revision"
-archive_file="$state_dir/converter-$revision.tar"
+engine_revision="$(git -C "$repository_dir" rev-parse --short=12 HEAD:services/hf-space)"
+image_name="onlinepdfpro-converter:$engine_revision"
+archive_file="$state_dir/converter-$engine_revision.tar"
 
 mkdir -p -- "$state_dir"
 chmod 700 "$state_dir"
@@ -77,6 +78,7 @@ for attempt in {1..60}; do
     if curl --fail --silent --max-time 3 http://127.0.0.1:7860/health \
         | python3 -c 'import json,sys; h=json.load(sys.stdin); assert h["auth_configured"] and h["pdf_to_word_pool"]["ready"] >= 1 and h["word_to_pdf_pool"]["ready"] >= 1' 2>/dev/null; then
         echo "Converter is ready on port 7860 (revision $revision)."
+        bash "$deployment_dir/tunnel.sh"
         exit 0
     fi
     sleep 2
