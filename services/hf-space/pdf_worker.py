@@ -421,6 +421,16 @@ def _normalize_column_breaks(output_path: str) -> None:
                 run = etree.Element(q('r'))
                 etree.SubElement(run, q('br')).set(q('type'), 'column')
                 following.insert(1 if following.find(q('pPr')) is not None else 0, run)
+                # PDF text boxes are rounded to tenths of a point. A trailing
+                # space immediately before a hard line break can wrap onto an
+                # empty line in Office, doubling the apparent line spacing.
+                sequence = [node for node in following.iter() if node.tag in (q('t'), q('br'))]
+                for text, line_break in zip(sequence, sequence[1:]):
+                    if text.tag == q('t') and line_break.tag == q('br') and not line_break.get(q('type')):
+                        text.text = (text.text or '').rstrip(' ')
+                indent = following.find(q('pPr') + '/' + q('ind'))
+                if indent is not None and int(indent.get(q('right'), '0')) >= 2:
+                    indent.set(q('right'), str(int(indent.get(q('right'))) - 2))
                 if not paragraph.findall('.//' + q('t')) and not paragraph.findall('.//' + q('drawing')):
                     paragraph.getparent().remove(paragraph)
             else:
