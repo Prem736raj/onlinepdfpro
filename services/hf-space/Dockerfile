@@ -27,6 +27,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         fonts-dejavu-core \
         fonts-noto-core \
         fonts-noto-cjk \
+        fonts-stix \
         fonts-crosextra-carlito \
         fonts-crosextra-caladea \
     && sed -i 's/^Components: main$/Components: main contrib/' /etc/apt/sources.list.d/debian.sources \
@@ -43,11 +44,14 @@ ENV PATH="/opt/venv/bin:$PATH"
 
 WORKDIR /app
 
+COPY fonts.conf /etc/fonts/conf.d/99-onlinepdfpro-fonts.conf
+RUN fc-cache -f && fc-match -f '%{family}' ArialMT | grep -qi 'Arial'
+
 COPY requirements.txt /app/requirements.txt
 RUN pip install --no-cache-dir --upgrade pip \
     && pip install --no-cache-dir -r /app/requirements.txt
 
-COPY pdf_worker.py app.py /app/
+COPY pdf_worker.py ocr_pipeline.py ocr_worker.py app.py /app/
 
 RUN useradd -m -u 1000 user \
     && chown -R user:user /app

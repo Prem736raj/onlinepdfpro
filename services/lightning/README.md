@@ -1,8 +1,10 @@
 # Lightning AI converter deployment
 
 This runs the shared `services/hf-space` Docker image in the owner's Lightning
-CPU Studio. Both conversion routes stay behind bearer authentication. It does
-not install a new OCR model or change conversion quality merely by moving hosts.
+CPU Studio. Both conversion routes stay behind bearer authentication. It
+installs a separate PaddleOCR PP-StructureV3 CPU runtime for scanned and mixed
+PDFs. Native pages keep pdf2docx; Word rendering uses LibreOffice. Model and
+native dependencies live in separate virtual environments.
 
 Use the Free Default CPU machine only. Free sessions have a four-hour limit;
 this script does not bypass that limit or enable paid compute. A working public
@@ -23,13 +25,20 @@ Keep it outside source control. Run:
 bash services/lightning/start.sh
 ```
 
-The container uses at most 2 CPUs and 4 GB RAM. One warm PDF worker and one warm
+The container uses at most 3 CPUs and 8 GB RAM. One warm PDF/OCR worker and one warm
 LibreOffice worker allow up to two active conversions. Studio port 7860 is bound
 to loopback. The approved Cloudflare Tunnel `onlinepdfpro-lightning` exposes
 `https://converter-origin.onlinepdfpro.com` to that port. Store its connector
 token in `.audit/lightning/tunnel.env` as `TUNNEL_TOKEN=...` with mode `600`.
 The application continues to require its separate bearer token. Lightning's
 current dashboard does not offer API Builder or Port Viewer for this account.
+
+The default OCR configuration recognizes Chinese and English and allows at
+most five OCR pages per request within the 90-second processing deadline. OCR
+does not guarantee exact typography or recognition of every script, equation
+or handwriting. Set `CONVERTER_OCR_ENABLED=0` only when deliberately restoring
+the native-only image. Stop any temporary `onlinepdfpro-ocr-lab` container before
+running the production OCR image to keep the free Studio within its RAM budget.
 
 ## Resume after sleep
 

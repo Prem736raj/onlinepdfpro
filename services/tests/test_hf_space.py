@@ -329,7 +329,7 @@ def test_low_memory_mode_env_and_memory_gate(monkeypatch):
     assert app_mod._conversion_gate is not None
 
 
-def test_pdf_worker_relaxes_exact_row_and_line_heights(tmp_path: Path):
+def test_pdf_worker_preserves_exact_row_and_line_heights(tmp_path: Path):
     pdf_worker = _load_module("hf_pdf_worker", HF_SPACE_DIR / "pdf_worker.py")
     inp = tmp_path / "in.pdf"
     cleaned = tmp_path / "cleaned.pdf"
@@ -403,12 +403,12 @@ def test_pdf_worker_relaxes_exact_row_and_line_heights(tmp_path: Path):
         updated_hdr = zf.read("word/header1.xml")
         untouched = zf.read("docProps/custom.xml")
 
-    assert b'<w:trHeight w:val="1366" w:hRule="atLeast"/>' in updated_doc
-    assert b'<w:spacing w:line="200" w:lineRule="atLeast"/>' in updated_doc
-    assert b'<w:framePr w:hRule=\'atLeast\' w:h="300"/>' in updated_doc
+    assert b'<w:trHeight w:val="1366" w:hRule="exact"/>' in updated_doc
+    assert b'<w:spacing w:line="200" w:lineRule="exact"/>' in updated_doc
+    assert b'<w:framePr w:hRule=\'exact\' w:h="300"/>' in updated_doc
     assert b'&lt;w:trHeight w:hRule="exact"/&gt;' in updated_doc
     assert b'<w:other w:hRule="exact"/>' in updated_doc
-    assert b'<w:trHeight w:hRule="atLeast" w:val="400"/>' in updated_hdr
+    assert b'<w:trHeight w:hRule="exact" w:val="400"/>' in updated_hdr
     assert untouched == unrelated_xml
 
 

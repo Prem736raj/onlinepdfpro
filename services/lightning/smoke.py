@@ -19,7 +19,7 @@ import fitz
 from docx import Document
 
 
-def check_service(base_url: str) -> dict:
+def check_service(base_url: str, require_ocr: bool = False) -> dict:
     token = os.getenv("CONVERSION_API_TOKEN") or os.getenv("MODAL_API_TOKEN")
     if not token:
         raise RuntimeError("A converter token is required")
@@ -82,10 +82,26 @@ def check_service(base_url: str) -> dict:
         output_text = " ".join(page.get_text() for page in output)
         assert all(marker in output_text for marker in ("WORD-CHECK-4726", "WORD-SECOND-PAGE", "TABLE-VALUE", "427.50"))
     word_to_pdf_secs = round(time.monotonic() - started, 2)
-    return {"origin": base_url, "authentication": "passed", "pdf_to_word": "passed",
+    result = {"origin": base_url, "authentication": "passed", "pdf_to_word": "passed",
             "word_to_pdf": "passed", "pdf_to_word_secs": pdf_to_word_secs,
             "word_to_pdf_secs": word_to_pdf_secs, "visual_equivalence_tested": False}
+    if require_ocr:
+        assert 'paddleocr' in health['pdf_to_word_pool']['mode'], 'OCR is not enabled'
+        with fitz.open() as printable:
+            page = printable.new_page()
+            page.insert_text((45,80), 'SCANNED DOCUMENT', fontsize=24)
+            page.insert_text((45,130), 'Amount: 427.50 EUR', fontsize=18)
+            raster = page.get_pixmap(matrix=fitz.Matrix(2,2)).tobytes('png')
+        with fitz.open() as scanned:
+            scanned.new_page().insert_image(fitz.Rect(0,0,595,842), stream=raster)
+            payload = scanned.tobytes()
+        started = time.monotonic()
+        editable = Document(io.BytesIO(call('/convert/pdf-to-word',payload,'application/pdf')))
+        text = ' '.join(editable.element.itertext())
+        assert 'SCANNED DOCUMENT' in text and '427.50' in text, 'Scanned content is not editable'
+        result.update(ocr='passed', ocr_secs=round(time.monotonic()-started,2))
+    return result
 
 
 if __name__ == "__main__":
-    print(json.dumps(check_service(sys.argv[1]), indent=2))
+    print(json.dumps(check_service(sys.argv[1], require_ocr='--ocr' in sys.argv[2:]), indent=2))

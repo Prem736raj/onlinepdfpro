@@ -1,0 +1,33 @@
+name: OCR quality
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'services/**'
+      - '.github/workflows/ocr-quality.yml'
+permissions:
+  contents: read
+jobs:
+  real-ocr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Build native converter
+        run: docker build -t converter:base services/hf-space
+      - name: Build OCR runtime and download official weights
+        run: docker build -f services/hf-space/Dockerfile.ocr --build-arg CONVERTER_BASE_IMAGE=converter:base -t converter:ocr services/hf-space
+      - name: Exercise OCR, native PDF, Word formats and rendered output
+        run: |
+          mkdir -p /tmp/quality-results
+          docker run --rm --memory=6g --cpus=2 --user root --entrypoint /bin/sh \
+            --volume "$PWD:/workspace:ro" --volume /tmp/quality-results:/quality-results \
+            --workdir /workspace converter:ocr -c \
+            'python -m pip install --no-cache-dir pytest httpx && status=0; REQUIRE_OCR_TESTS=1 REQUIRE_LIBREOFFICE_TESTS=1 python -m pytest services/tests/test_ocr_integration.py services/tests/test_ocr_routing.py services/tests/test_ocr_export.py services/tests/test_word_rendering.py services/tests/test_native_layout.py -v -s -p no:cacheprovider --basetemp=/quality-results/cases --junitxml=/quality-results/results.xml || status=$?; chmod -R a+rX /quality-results; exit "$status"'
+      - name: Save synthetic input, Word output and rendered pages
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: synthetic-conversion-quality
+          path: /tmp/quality-results
+          retention-days: 7

@@ -98,3 +98,43 @@ def test_word_formats_keep_pages_tables_images_and_text(extension, export_filter
         assert abs(label.y0 - value.y0) < 2, "Table values must stay on the same row"
         assert value.x0 > label.x1, "Table values must stay in the next column"
         assert first.get_images(), "Embedded image was lost"
+
+
+def test_word_sections_lists_merged_cells_and_office_fonts(tmp_path, conversion_client):
+    from docx.enum.section import WD_SECTION_START, WD_ORIENT
+    from docx.shared import Pt
+    document = Document()
+    document.styles['Normal'].font.name = 'Calibri'
+    document.styles['Normal'].font.size = Pt(11)
+    document.sections[0].footer.paragraphs[0].text = 'FOOTER REQUIRED'
+    document.add_paragraph('REPORT TITLE REQUIRED', style='Title')
+    document.add_paragraph('LIST ONE REQUIRED', style='List Number')
+    document.add_paragraph('LIST TWO REQUIRED', style='List Number')
+    table = document.add_table(rows=3, cols=3)
+    table.style = 'Table Grid'
+    table.cell(0,0).merge(table.cell(0,2)).text = 'MERGED HEADING REQUIRED'
+    table.cell(1,0).text = 'ROW VALUE REQUIRED'
+    document.add_section(WD_SECTION_START.NEW_PAGE)
+    landscape = document.sections[-1]
+    landscape.orientation = WD_ORIENT.LANDSCAPE
+    landscape.page_width, landscape.page_height = Inches(11.7), Inches(8.3)
+    run = document.add_paragraph().add_run('LANDSCAPE REQUIRED')
+    run.font.name = 'Cambria'
+    source = tmp_path/'sections.docx'
+    document.save(source)
+    response = conversion_client.post('/convert/word-to-pdf',
+        headers={'Authorization':'Bearer fixture-only-token'},
+        files={'file':(source.name,source.read_bytes(),'application/octet-stream')})
+    assert response.status_code == 200
+    output = tmp_path/'sections.pdf'
+    output.write_bytes(response.content)
+    with fitz.open(output) as pdf:
+        assert len(pdf) == 2
+        assert pdf[0].rect.width < pdf[0].rect.height
+        assert pdf[1].rect.width > pdf[1].rect.height
+        text = ' '.join(page.get_text() for page in pdf)
+        for marker in ['REPORT TITLE REQUIRED','LIST ONE REQUIRED','LIST TWO REQUIRED',
+                       'MERGED HEADING REQUIRED','ROW VALUE REQUIRED','LANDSCAPE REQUIRED','FOOTER REQUIRED']:
+            assert marker in text
+        for index,page in enumerate(pdf):
+            page.get_pixmap().save(tmp_path/f'word-rendered-{index}.png')

@@ -374,6 +374,88 @@ def _ensure_text_not_dropped(fitz_mod: object, source_path: str, output_path: st
     raise ValidationError("The editable converter could not preserve the text. Check the PDF's page orientation or use a different layout engine.")
 
 
+def _normalize_column_breaks(output_path: str) -> None:
+    """Use column breaks within matching sections, avoiding nextColumn sections.
+
+    pdf2docx emits a section for each column. LibreOffice can paginate those
+    section boundaries onto a new page. An explicit column break expresses the
+    same flow without changing page size, column widths, fonts or line heights.
+    """
+    from lxml import etree
+    namespace = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
+    q = lambda local: '{' + namespace + '}' + local
+    path = Path(output_path)
+    with zipfile.ZipFile(path) as archive:
+        raw = archive.read('word/document.xml')
+        if b'nextColumn' not in raw:
+            return
+        root = etree.fromstring(raw, etree.XMLParser(resolve_entities=False, no_network=True))
+        sections = root.findall('.//' + q('sectPr'))
+        changed = False
+        for previous, current in zip(sections, sections[1:]):
+            kind = current.find(q('type'))
+            columns = previous.find(q('cols'))
+            if kind is None or kind.get(q('val')) != 'nextColumn' or columns is None:
+                continue
+            if int(columns.get(q('num'), '1')) < 2:
+                continue
+            def geometry(section):
+                return [etree.tostring(section.find(q(name))) if section.find(q(name)) is not None else b''
+                        for name in ('pgSz', 'pgMar', 'cols')]
+            if geometry(previous) != geometry(current):
+                continue
+            properties = previous.getparent()
+            paragraph = properties.getparent()
+            if properties.tag != q('pPr') or paragraph.tag != q('p'):
+                continue
+            previous_kind = previous.find(q('type'))
+            if previous_kind is None:
+                current.remove(kind)
+            else:
+                kind.set(q('val'), previous_kind.get(q('val')))
+            properties.remove(previous)
+            following = paragraph.getnext()
+            if following is not None and following.tag == q('p'):
+                # Put the break at the start of the next text paragraph. A
+                # separate break paragraph consumes a line in the new column.
+                run = etree.Element(q('r'))
+                etree.SubElement(run, q('br')).set(q('type'), 'column')
+                following.insert(1 if following.find(q('pPr')) is not None else 0, run)
+                # PDF text boxes are rounded to tenths of a point. A trailing
+                # space immediately before a hard line break can wrap onto an
+                # empty line in Office, doubling the apparent line spacing.
+                sequence = [node for node in following.iter() if node.tag in (q('t'), q('br'))]
+                for text, line_break in zip(sequence, sequence[1:]):
+                    if text.tag == q('t') and line_break.tag == q('br') and not line_break.get(q('type')):
+                        text.text = (text.text or '').rstrip(' ')
+                indent = following.find(q('pPr') + '/' + q('ind'))
+                if indent is not None and int(indent.get(q('right'), '0')) >= 2:
+                    indent.set(q('right'), str(int(indent.get(q('right'))) - 2))
+                if not paragraph.findall('.//' + q('t')) and not paragraph.findall('.//' + q('drawing')):
+                    paragraph.getparent().remove(paragraph)
+            else:
+                spacing = properties.find(q('spacing'))
+                if spacing is None:
+                    spacing = etree.SubElement(properties, q('spacing'))
+                for key, value in [('before','0'),('after','0'),('line','1'),('lineRule','exact')]:
+                    spacing.set(q(key), value)
+                run = etree.SubElement(paragraph, q('r'))
+                etree.SubElement(run, q('br')).set(q('type'), 'column')
+            changed = True
+        if not changed:
+            return
+        rewritten = etree.tostring(root, xml_declaration=True, encoding='UTF-8', standalone=True)
+        temporary = path.with_suffix('.columns.tmp')
+        try:
+            with zipfile.ZipFile(temporary, 'w') as result:
+                for entry in archive.infolist():
+                    result.writestr(entry, rewritten if entry.filename == 'word/document.xml' else archive.read(entry.filename))
+            archive.close()
+            os.replace(temporary, path)
+        finally:
+            temporary.unlink(missing_ok=True)
+
+
 def convert_one(fitz_mod: object, converter_cls: object, job: dict) -> None:
     input_path = job["input"]
     output_path = job["output"]
@@ -383,6 +465,17 @@ def convert_one(fitz_mod: object, converter_cls: object, job: dict) -> None:
     source_path = _prepare_source_pdf(fitz_mod, input_path, cleaned_path)
     hook = _install_filler_cleanup_hook(converter_cls)
     try:
+        if os.getenv('OCR_ENABLED', '0') == '1':
+            from ocr_pipeline import page_needs_ocr, convert_mixed
+            with fitz_mod.open(source_path) as source:
+                routes = [page_needs_ocr(page) for page in source]
+                if sum(routes) > int(os.getenv('OCR_MAX_PAGES', '5')):
+                    raise ValidationError('This scanned document exceeds the OCR page limit. Split it into smaller files.')
+            if any(routes):
+                convert_mixed(fitz_mod, converter_cls, source_path, output_path, routes)
+                _validate_docx_file(output_path, max_output_size)
+                _ensure_text_not_dropped(fitz_mod, source_path, output_path)
+                return
         cv = converter_cls(source_path)
         try:
             cv.convert(output_path, line_overlap_threshold=_LINE_OVERLAP_THRESHOLD,
@@ -391,7 +484,9 @@ def convert_one(fitz_mod: object, converter_cls: object, job: dict) -> None:
             cv.close()
         _validate_docx_file(output_path, max_output_size)
         _ensure_text_not_dropped(fitz_mod, source_path, output_path)
-        _postprocess_docx(output_path)
+        # Exact spacing is part of PDF geometry. Globally relaxing it can push
+        # columns or tightly spaced tables onto additional Word pages.
+        _normalize_column_breaks(output_path)
         _validate_docx_file(output_path, max_output_size)
     finally:
         if hook is not None:
@@ -409,6 +504,9 @@ def main() -> int:
     try:
         import fitz  # PyMuPDF
         from pdf2docx import Converter
+        if os.getenv('OCR_ENABLED', '0') == '1':
+            from ocr_pipeline import warm_ocr
+            warm_ocr()
     except Exception as exc:
         control_out.write(json.dumps({"event": "error", "error": str(exc)}) + "\n")
         control_out.flush()
