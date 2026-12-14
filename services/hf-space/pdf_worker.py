@@ -7,6 +7,7 @@ killable child process with bounded lifetime (recycled after N jobs).
 
 from __future__ import annotations
 
+import copy
 import json
 import os
 import re
@@ -29,6 +30,11 @@ _FRAME_EXACT_RE = re.compile(
 # pdf2docx 0.5.8 defaults to 0.9, which can drop legitimate form text drawn
 # directly over dotted placeholders or shaded boxes; 0.99 only drops duplicates.
 _LINE_OVERLAP_THRESHOLD = 0.99
+
+# Crystal Reports / ERP receipts often draw full-width "." or "_" template runs
+# underneath filled field values; pdf2docx then stacks values onto extra lines.
+_FILLER_CHARS = frozenset({".", "_"})
+_MIN_FILLER_RUN = 5
 
 
 class ValidationError(Exception):
@@ -94,6 +100,201 @@ def _prepare_source_pdf(fitz_mod: object, input_path: str, cleaned_path: str) ->
         return cleaned_path
     finally:
         doc.close()
+
+
+def _iter_filler_segments(chars: list[dict], min_len: int = _MIN_FILLER_RUN):
+    """Yield (is_filler, start_idx, end_idx) segments over a span's char dicts."""
+    n = len(chars)
+    i = 0
+    while i < n:
+        ch = chars[i].get("c", "")
+        if ch in _FILLER_CHARS:
+            j = i + 1
+            while j < n and chars[j].get("c", "") == ch:
+                j += 1
+            if j - i >= min_len:
+                yield True, i, j
+                i = j
+                continue
+
+        chunk_start = i
+        i += 1
+        while i < n:
+            nxt = chars[i].get("c", "")
+            if nxt in _FILLER_CHARS:
+                k = i + 1
+                while k < n and chars[k].get("c", "") == nxt:
+                    k += 1
+                if k - i >= min_len:
+                    break
+            i += 1
+        yield False, chunk_start, i
+
+
+def _chars_bbox(chars: list[dict]) -> tuple[float, float, float, float] | None:
+    """Compute tight bounding box for a sequence of rawdict character dicts."""
+    x0 = float("inf")
+    y0 = float("inf")
+    x1 = float("-inf")
+    y1 = float("-inf")
+    found = False
+    for ch in chars:
+        bbox = ch.get("bbox")
+        if not bbox or len(bbox) != 4:
+            continue
+        bx0, by0, bx1, by1 = bbox
+        x0 = min(x0, bx0)
+        y0 = min(y0, by0)
+        x1 = max(x1, bx1)
+        y1 = max(y1, by1)
+        found = True
+    return (x0, y0, x1, y1) if found else None
+
+
+def _is_horizontal_line(line: dict) -> bool:
+    """Return True when a PDF line runs horizontally left-to-right."""
+    direction = line.get("dir")
+    if not direction or len(direction) < 2:
+        return True
+    return abs(float(direction[0])) >= 0.9
+
+
+def _collect_content_boxes(blocks: list[dict]) -> list[tuple[float, float, float, float, int, int, int]]:
+    """Collect tight bounding boxes of non-filler text chunks across a page."""
+    boxes: list[tuple[float, float, float, float, int, int, int]] = []
+    for bi, block in enumerate(blocks):
+        if block.get("type") != 0:
+            continue
+        for li, line in enumerate(block.get("lines", ())):
+            if not _is_horizontal_line(line):
+                continue
+            for si, span in enumerate(line.get("spans", ())):
+                chars = span.get("chars") or []
+                for is_filler, start, end in _iter_filler_segments(chars):
+                    if is_filler:
+                        continue
+                    visible = [c for c in chars[start:end] if c.get("c", "").strip()]
+                    if not visible:
+                        continue
+                    bbox = _chars_bbox(visible)
+                    if bbox and bbox[2] > bbox[0] and bbox[3] > bbox[1]:
+                        boxes.append((*bbox, bi, li, si))
+    return boxes
+
+
+def _overlaps_foreground_text(
+    run_bbox: tuple[float, float, float, float],
+    origin: tuple[int, int, int],
+    content_boxes: list[tuple[float, float, float, float, int, int, int]],
+) -> bool:
+    """Return True if a horizontal filler run sits underneath distinct text."""
+    rx0, ry0, rx1, ry1 = run_bbox
+    rh = max(ry1 - ry0, 1.0)
+    for fx0, fy0, fx1, fy1, fbi, fli, fsi in content_boxes:
+        if (fbi, fli, fsi) == origin:
+            continue
+        fh = max(fy1 - fy0, 1.0)
+        if fh > 2.5 * rh:
+            continue
+        y_overlap = min(ry1, fy1) - max(ry0, fy0)
+        if y_overlap <= 0.20 * min(rh, fh):
+            continue
+        fw = max(fx1 - fx0, 0.0)
+        x_overlap = min(rx1, fx1) - max(rx0, fx0)
+        if x_overlap > min(1.5, 0.25 * fw):
+            return True
+    return False
+
+
+def _strip_overlapped_fillers(blocks: list[dict]) -> None:
+    """Drop dot/underscore template runs overlapped by foreground form values."""
+    content_boxes = _collect_content_boxes(blocks)
+    if not content_boxes:
+        return
+
+    for bi, block in enumerate(blocks):
+        if block.get("type") != 0:
+            continue
+        lines = block.get("lines") or []
+        new_lines: list[dict] = []
+        block_changed = False
+
+        for li, line in enumerate(lines):
+            if not _is_horizontal_line(line):
+                new_lines.append(line)
+                continue
+
+            line_changed = False
+            split_spans: list[dict] = []
+            for si, span in enumerate(line.get("spans", ())):
+                chars = span.get("chars") or []
+                if not chars:
+                    split_spans.append(span)
+                    continue
+
+                kept_segments: list[list[dict]] = []
+                cur: list[dict] = []
+                span_changed = False
+                for is_filler, start, end in _iter_filler_segments(chars):
+                    seg = chars[start:end]
+                    if is_filler:
+                        run_bbox = _chars_bbox(seg)
+                        if run_bbox and _overlaps_foreground_text(run_bbox, (bi, li, si), content_boxes):
+                            span_changed = True
+                            if cur:
+                                kept_segments.append(cur)
+                                cur = []
+                            continue
+                    cur.extend(seg)
+                if cur:
+                    kept_segments.append(cur)
+
+                if not span_changed:
+                    split_spans.append(span)
+                    continue
+
+                line_changed = True
+                for seg in kept_segments:
+                    if not any(ch.get("c", "").strip() for ch in seg):
+                        continue
+                    bbox = _chars_bbox(seg)
+                    if not bbox:
+                        continue
+                    new_span = copy.copy(span)
+                    new_span["chars"] = seg
+                    new_span["bbox"] = bbox
+                    split_spans.append(new_span)
+
+            if not line_changed:
+                new_lines.append(line)
+            else:
+                block_changed = True
+                for ns in split_spans:
+                    new_line = copy.copy(line)
+                    new_line["spans"] = [ns]
+                    new_line["bbox"] = ns["bbox"]
+                    new_lines.append(new_line)
+
+        if block_changed:
+            block["lines"] = new_lines
+
+
+def _install_filler_cleanup_hook(converter_cls: object):
+    """Wrap pdf2docx's RawPageFitz._preprocess_text for the duration of convert_one."""
+    mod_name = getattr(converter_cls, "__module__", "")
+    if not mod_name.startswith("pdf2docx"):
+        return None
+    from pdf2docx.page.RawPageFitz import RawPageFitz
+
+    original = RawPageFitz._preprocess_text
+
+    def _wrapped_preprocess_text(self, **settings):
+        blocks = original(self, **settings)
+        _strip_overlapped_fillers(blocks)
+        return blocks
+
+    RawPageFitz._preprocess_text = _wrapped_preprocess_text
+    return RawPageFitz, original
 
 
 def _should_relax_xml_part(name: str) -> bool:
@@ -163,6 +364,7 @@ def convert_one(fitz_mod: object, converter_cls: object, job: dict) -> None:
     max_output_size = int(job["max_output_size"])
 
     source_path = _prepare_source_pdf(fitz_mod, input_path, cleaned_path)
+    hook = _install_filler_cleanup_hook(converter_cls)
     try:
         cv = converter_cls(source_path)
         try:
@@ -173,6 +375,9 @@ def convert_one(fitz_mod: object, converter_cls: object, job: dict) -> None:
         _postprocess_docx(output_path)
         _validate_docx_file(output_path, max_output_size)
     finally:
+        if hook is not None:
+            raw_page_cls, original = hook
+            raw_page_cls._preprocess_text = original
         if source_path == cleaned_path:
             try:
                 os.unlink(cleaned_path)

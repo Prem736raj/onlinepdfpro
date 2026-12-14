@@ -410,3 +410,45 @@ def test_pdf_worker_relaxes_exact_row_and_line_heights(tmp_path: Path):
     assert b'<w:trHeight w:hRule="atLeast" w:val="400"/>' in updated_hdr
     assert untouched == unrelated_xml
 
+
+def _make_rawdict_span(text: str, x0: float, y0: float, char_w: float = 5.0, h: float = 10.0) -> dict:
+    chars = []
+    cx = x0
+    for ch in text:
+        chars.append({"c": ch, "bbox": (cx, y0, cx + char_w, y0 + h)})
+        cx += char_w
+    return {"bbox": (x0, y0, cx, y0 + h), "chars": chars}
+
+
+def test_pdf_worker_strips_overlapped_fillers_only():
+    pdf_worker = _load_module("hf_pdf_worker", HF_SPACE_DIR / "pdf_worker.py")
+
+    # 1. Receipt template row where Receipt No. dots are filled, Payable At is empty
+    tmpl_span = _make_rawdict_span("No. ...... At ......", x0=10.0, y0=20.0)
+    val_span = _make_rawdict_span("1234", x0=30.0, y0=17.0)  # overlaps first "......" [30..60]
+    # 2. TOC line with dots between title and page number (must stay intact)
+    toc_span = _make_rawdict_span("Ch1 ...... 15", x0=10.0, y0=50.0)
+    # 3. Blank underscore form overlapped only by tall 48pt watermark (must stay intact)
+    form_span = _make_rawdict_span("Note: ______", x0=10.0, y0=90.0, h=10.0)
+    watermark_span = _make_rawdict_span("DRAFT", x0=20.0, y0=75.0, h=45.0)
+    # 4. Vertical/rotated text line (must stay untouched)
+    vert_span = _make_rawdict_span("......", x0=10.0, y0=130.0)
+
+    blocks = [
+        {"type": 0, "lines": [{"dir": [1.0, 0.0], "bbox": tmpl_span["bbox"], "spans": [tmpl_span]}]},
+        {"type": 0, "lines": [{"dir": [1.0, 0.0], "bbox": val_span["bbox"], "spans": [val_span]}]},
+        {"type": 0, "lines": [{"dir": [1.0, 0.0], "bbox": toc_span["bbox"], "spans": [toc_span]}]},
+        {"type": 0, "lines": [{"dir": [1.0, 0.0], "bbox": form_span["bbox"], "spans": [form_span]}]},
+        {"type": 0, "lines": [{"dir": [1.0, 0.0], "bbox": watermark_span["bbox"], "spans": [watermark_span]}]},
+        {"type": 0, "lines": [{"dir": [0.0, -1.0], "bbox": vert_span["bbox"], "spans": [vert_span]}]},
+    ]
+
+    pdf_worker._strip_overlapped_fillers(blocks)
+
+    row0_texts = ["".join(c["c"] for c in l["spans"][0]["chars"]) for l in blocks[0]["lines"]]
+    assert row0_texts == ["No. ", " At ......"]
+    assert "".join(c["c"] for c in blocks[2]["lines"][0]["spans"][0]["chars"]) == "Ch1 ...... 15"
+    assert "".join(c["c"] for c in blocks[3]["lines"][0]["spans"][0]["chars"]) == "Note: ______"
+    assert "".join(c["c"] for c in blocks[5]["lines"][0]["spans"][0]["chars"]) == "......"
+
+
