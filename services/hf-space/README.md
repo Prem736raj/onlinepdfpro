@@ -10,8 +10,10 @@ pinned: false
 
 # OnlinePDFPro Document Converter
 
-Combined FastAPI conversion service for `onlinepdfpro.com`. Production currently
-runs this Docker image on Render using the repository's `render.yaml`; the
+Combined FastAPI conversion service for `onlinepdfpro.com`. Production runs
+this Docker image in the owner's Lightning CPU Studio through Cloudflare
+Tunnel; see [`../lightning/README.md`](../lightning/README.md). The prior Render
+deployment is retained in `render.yaml` for rollback. The
 `hf-space` directory and optional Hugging Face metadata are historical.
 
 The Render Free blueprint intentionally serializes both engines to fit the

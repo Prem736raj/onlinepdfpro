@@ -3,15 +3,26 @@
 ## Current production deployment
 
 The website calls the Cloudflare Worker, which forwards both conversion routes
-to the combined Docker service on Render. See [`../render.yaml`](../render.yaml)
-and [`../cf-worker/wrangler.toml`](../cf-worker/wrangler.toml). The container lives
+through Cloudflare Tunnel to the combined Docker service in the owner's
+Lightning Free CPU Studio at `converter-origin.onlinepdfpro.com`. See
+[`lightning/README.md`](lightning/README.md) and
+[`../cf-worker/wrangler.toml`](../cf-worker/wrangler.toml). The container lives
 under `hf-space` for historical reasons; it does not require Hugging Face.
 
 PDF-to-Word uses `pdf2docx` (rule-based layout reconstruction, without OCR).
 Word-to-PDF uses LibreOffice. Neither route uses an AI model. Changing the host
 does not change these engines or guarantee matching Microsoft Word/iLovePDF.
 
-Render Free is configured for one active conversion across both directions,
+Lightning uses one warm worker per direction, two active conversions total,
+a 10-request queue and a 4 GB container memory limit. Free sessions require a
+restart every four hours and may sleep when idle. The external tunnel cannot
+wake a sleeping Studio; resume it in Lightning. Startup restores both Docker
+images and containers from private persistent archives. This is free testing
+capacity with interruptions, not an uninterrupted production hosting guarantee.
+
+The previous Render Free deployment remains described in
+[`../render.yaml`](../render.yaml) for rollback. It is configured for one active
+conversion across both directions,
 10 waiting requests, a 30-second queue wait and 90-second renderer timeout.
 It can also spend about a minute starting after inactivity. The Worker allows
 210 seconds including startup/queue/output, and the browser waits 240 seconds.
