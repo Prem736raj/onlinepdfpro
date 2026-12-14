@@ -374,6 +374,60 @@ def _ensure_text_not_dropped(fitz_mod: object, source_path: str, output_path: st
     raise ValidationError("The editable converter could not preserve the text. Check the PDF's page orientation or use a different layout engine.")
 
 
+def _normalize_column_breaks(output_path: str) -> None:
+    """Use column breaks within matching sections, avoiding nextColumn sections.
+
+    pdf2docx emits a section for each column. LibreOffice can paginate those
+    section boundaries onto a new page. An explicit column break expresses the
+    same flow without changing page size, column widths, fonts or line heights.
+    """
+    from lxml import etree
+    namespace = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
+    q = lambda local: '{' + namespace + '}' + local
+    path = Path(output_path)
+    with zipfile.ZipFile(path) as archive:
+        raw = archive.read('word/document.xml')
+        root = etree.fromstring(raw, etree.XMLParser(resolve_entities=False, no_network=True))
+        sections = root.findall('.//' + q('sectPr'))
+        changed = False
+        for previous, current in zip(sections, sections[1:]):
+            kind = current.find(q('type'))
+            columns = previous.find(q('cols'))
+            if kind is None or kind.get(q('val')) != 'nextColumn' or columns is None:
+                continue
+            if int(columns.get(q('num'), '1')) < 2:
+                continue
+            def geometry(section):
+                return [etree.tostring(section.find(q(name))) if section.find(q(name)) is not None else b''
+                        for name in ('pgSz', 'pgMar', 'cols')]
+            if geometry(previous) != geometry(current):
+                continue
+            properties = previous.getparent()
+            paragraph = properties.getparent()
+            if properties.tag != q('pPr') or paragraph.tag != q('p'):
+                continue
+            previous_kind = previous.find(q('type'))
+            if previous_kind is None:
+                current.remove(kind)
+            else:
+                kind.set(q('val'), previous_kind.get(q('val')))
+            properties.remove(previous)
+            run = etree.SubElement(paragraph, q('r'))
+            etree.SubElement(run, q('br')).set(q('type'), 'column')
+            changed = True
+        if not changed:
+            return
+        rewritten = etree.tostring(root, xml_declaration=True, encoding='UTF-8', standalone=True)
+        temporary = path.with_suffix('.columns.tmp')
+        try:
+            with zipfile.ZipFile(temporary, 'w') as result:
+                for entry in archive.infolist():
+                    result.writestr(entry, rewritten if entry.filename == 'word/document.xml' else archive.read(entry.filename))
+            os.replace(temporary, path)
+        finally:
+            temporary.unlink(missing_ok=True)
+
+
 def convert_one(fitz_mod: object, converter_cls: object, job: dict) -> None:
     input_path = job["input"]
     output_path = job["output"]
@@ -404,6 +458,7 @@ def convert_one(fitz_mod: object, converter_cls: object, job: dict) -> None:
         _ensure_text_not_dropped(fitz_mod, source_path, output_path)
         # Exact spacing is part of PDF geometry. Globally relaxing it can push
         # columns or tightly spaced tables onto additional Word pages.
+        _normalize_column_breaks(output_path)
         _validate_docx_file(output_path, max_output_size)
     finally:
         if hook is not None:
