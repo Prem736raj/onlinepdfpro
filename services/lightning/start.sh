@@ -30,11 +30,14 @@ if ! docker image inspect "$image_name" >/dev/null 2>&1; then
         docker image load --input "$archive_file"
     else
         docker build --tag "$image_name" "$repository_dir/services/hf-space"
-        # Lightning does not retain Docker's image cache across machine restarts.
-        # Keep a copy on the Studio's persistent filesystem instead.
-        docker image save --output "$archive_file.part" "$image_name"
-        mv -- "$archive_file.part" "$archive_file"
     fi
+fi
+
+# Lightning does not retain Docker's image cache across machine restarts.
+# Save an archive even when the first image was built manually for verification.
+if [[ ! -s "$archive_file" ]]; then
+    docker image save --output "$archive_file.part" "$image_name"
+    mv -- "$archive_file.part" "$archive_file"
 fi
 
 if docker container inspect "$container_name" >/dev/null 2>&1; then
