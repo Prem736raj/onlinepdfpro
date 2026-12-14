@@ -1,0 +1,13 @@
+ARG CONVERTER_BASE_IMAGE
+FROM ${CONVERTER_BASE_IMAGE}
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends libgl1 libgomp1 fonts-stix \
+    && rm -rf /var/lib/apt/lists/*
+COPY requirements-ocr.txt /app/requirements-ocr.txt
+RUN python3 -m venv /opt/ocr \
+    && /opt/ocr/bin/pip install --no-cache-dir -r /app/requirements-ocr.txt
+COPY ocr_worker.py /app/ocr_worker.py
+# Download official weights during the build, never during a user's upload.
+USER user
+RUN /opt/ocr/bin/python -c 'from ocr_worker import create_pipeline; create_pipeline()'
+ENV OCR_ENABLED=1 OCR_PYTHON=/opt/ocr/bin/python

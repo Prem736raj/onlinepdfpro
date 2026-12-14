@@ -383,6 +383,17 @@ def convert_one(fitz_mod: object, converter_cls: object, job: dict) -> None:
     source_path = _prepare_source_pdf(fitz_mod, input_path, cleaned_path)
     hook = _install_filler_cleanup_hook(converter_cls)
     try:
+        if os.getenv('OCR_ENABLED', '0') == '1':
+            from ocr_pipeline import page_needs_ocr, convert_mixed
+            with fitz_mod.open(source_path) as source:
+                routes = [page_needs_ocr(page) for page in source]
+                if len(source) > int(os.getenv('OCR_MAX_PAGES', '20')) and any(routes):
+                    raise ValidationError('This scanned document exceeds the OCR page limit. Split it into smaller files.')
+            if any(routes):
+                convert_mixed(fitz_mod, converter_cls, source_path, output_path, routes)
+                _validate_docx_file(output_path, max_output_size)
+                _ensure_text_not_dropped(fitz_mod, source_path, output_path)
+                return
         cv = converter_cls(source_path)
         try:
             cv.convert(output_path, line_overlap_threshold=_LINE_OVERLAP_THRESHOLD,
@@ -409,6 +420,9 @@ def main() -> int:
     try:
         import fitz  # PyMuPDF
         from pdf2docx import Converter
+        if os.getenv('OCR_ENABLED', '0') == '1':
+            from ocr_pipeline import warm_ocr
+            warm_ocr()
     except Exception as exc:
         control_out.write(json.dumps({"event": "error", "error": str(exc)}) + "\n")
         control_out.flush()

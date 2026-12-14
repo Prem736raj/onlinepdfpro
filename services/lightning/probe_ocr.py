@@ -26,10 +26,10 @@ draw.text((620,495), '427.50 EUR', font=font, fill='black')
 source = out / 'scanned.png'
 image.save(source)
 started = time.monotonic()
-pipeline = PPStructureV3(device='cpu', cpu_threads=2, enable_mkldnn=False,
+pipeline = PPStructureV3(device='cpu', cpu_threads=2, enable_mkldnn=True,
     use_doc_unwarping=False, use_formula_recognition=False,
     use_seal_recognition=False, use_chart_recognition=False,
-    layout_detection_model_name='PP-DocLayout_plus-L')
+    layout_detection_model_name='PP-DocLayout-M')
 print('MODEL_READY', round(time.monotonic()-started,2), flush=True)
 for result in pipeline.predict(str(source)):
     print('RESULT_KEYS', list(result.keys()), flush=True)

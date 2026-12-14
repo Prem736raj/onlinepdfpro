@@ -561,7 +561,7 @@ class PdfWorkerPool:
                 sys.executable, "-u", str(PDF_WORKER_SCRIPT),
                 **kwargs,
             )
-            line = await asyncio.wait_for(slot.proc.stdout.readline(), timeout=30)
+            line = await asyncio.wait_for(slot.proc.stdout.readline(), timeout=120 if os.getenv('OCR_ENABLED') == '1' else 30)
             msg = json.loads(line.decode("utf-8")) if line else {}
             if msg.get("event") == "ready":
                 slot.ready = True
@@ -629,7 +629,7 @@ class PdfWorkerPool:
 
     def status(self) -> dict:
         return {
-            "mode": "pdf2docx",
+            "mode": "pdf2docx+paddleocr" if os.getenv('OCR_ENABLED') == '1' else "pdf2docx",
             "total": len(self.slots),
             "ready": sum(1 for s in self.slots if s.ready),
             "active": self.active,
