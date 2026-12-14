@@ -14,6 +14,16 @@ pytestmark = pytest.mark.skipif(os.getenv('REQUIRE_OCR_TESTS') != '1', reason='R
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'hf-space'))
 
 
+@pytest.fixture(scope='module', autouse=True)
+def release_ocr_after_module():
+    yield
+    import ocr_pipeline
+    if ocr_pipeline._ocr is not None:
+        ocr_pipeline._ocr.proc.terminate()
+        ocr_pipeline._ocr.proc.wait(timeout=15)
+        ocr_pipeline._ocr = None
+
+
 def raster_page():
     with fitz.open() as source:
         page = source.new_page(width=595, height=842)
