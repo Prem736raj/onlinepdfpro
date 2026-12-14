@@ -25,8 +25,11 @@ bash services/lightning/start.sh
 
 The container uses at most 2 CPUs and 4 GB RAM. One warm PDF worker and one warm
 LibreOffice worker allow up to two active conversions. Studio port 7860 is bound
-to loopback; expose that port through Lightning's authenticated routing or the
-API Builder. The application itself continues to require its bearer token.
+to loopback. The approved Cloudflare Tunnel `onlinepdfpro-lightning` exposes
+`https://converter-origin.onlinepdfpro.com` to that port. Store its connector
+token in `.audit/lightning/tunnel.env` as `TUNNEL_TOKEN=...` with mode `600`.
+The application continues to require its separate bearer token. Lightning's
+current dashboard does not offer API Builder or Port Viewer for this account.
 
 ## Resume after sleep
 
@@ -38,7 +41,10 @@ nohup bash /teamspace/studios/this_studio/onlinepdfpro/services/lightning/start.
 ```
 
 An on-start action starts the service when the Studio is allowed to resume. It
-does not guarantee that the free plan can serve traffic continuously.
+does not guarantee that the free plan can serve traffic continuously. The
+external Cloudflare connector cannot wake a sleeping Studio. Open the Studio
+and resume its Free Default CPU machine after a session ends. Docker archives
+restore both the converter and the pinned Cloudflare connector on restart.
 
 ## Verification and cutover
 
@@ -46,7 +52,8 @@ Run the service's real-engine tests inside the built image, then check both
 conversion routes through the public Lightning URL. Verify unauthenticated
 conversion requests return 401, health reports configured authentication and
 ready worker pools, and synthetic content survives PDF-to-Word and Word-to-PDF.
-Also test Studio sleep/resume and public endpoint auto-start.
+Also test Studio sleep/resume and recovery of the public endpoint. Do not claim
+automatic wake on public requests: the external tunnel is offline during sleep.
 
 Only after those checks, change the Worker's `PDF_TO_WORD_URL` and
 `WORD_TO_PDF_URL` to the observed Lightning endpoint. Preserve the Render URLs

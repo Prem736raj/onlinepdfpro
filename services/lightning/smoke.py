@@ -59,8 +59,6 @@ def check_service(base_url: str) -> dict:
     converted_word = call("/convert/pdf-to-word", pdf_source, "application/pdf")
     word = Document(io.BytesIO(converted_word))
     # Tables are where pdf2docx places many reconstructed PDF lines.
-    from lxml import etree
-
     word_text = " ".join(word.element.itertext())
     assert all(marker in word_text for marker in ("PDF-CHECK-4726", "PDF-SECOND-PAGE", "427.50"))
     pdf_to_word_secs = round(time.monotonic() - started, 2)
