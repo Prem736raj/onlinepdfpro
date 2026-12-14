@@ -32,7 +32,7 @@ jobs:
           docker run --rm --memory=512m --user root --entrypoint /bin/sh \
             --volume "$PWD:/workspace:ro" --workdir /workspace \
             onlinepdfpro-converter:test -c \
-            'python -m pip install --no-cache-dir pytest httpx && REQUIRE_LIBREOFFICE_TESTS=1 python -m pytest services/tests/test_hf_space.py services/tests/test_conversion_content.py services/tests/test_word_rendering.py -q -p no:cacheprovider'
+            'python -m pip install --no-cache-dir pytest httpx && REQUIRE_LIBREOFFICE_TESTS=1 python -m pytest services/tests/test_hf_space.py services/tests/test_conversion_content.py services/tests/test_word_rendering.py services/tests/test_ocr_routing.py -q -p no:cacheprovider'
       - name: Validate Worker configuration
         run: |
           node --input-type=module --check < cf-worker/pdf-api-proxy.js

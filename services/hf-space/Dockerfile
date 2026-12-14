@@ -47,7 +47,7 @@ COPY requirements.txt /app/requirements.txt
 RUN pip install --no-cache-dir --upgrade pip \
     && pip install --no-cache-dir -r /app/requirements.txt
 
-COPY pdf_worker.py app.py /app/
+COPY pdf_worker.py ocr_pipeline.py ocr_worker.py app.py /app/
 
 RUN useradd -m -u 1000 user \
     && chown -R user:user /app
