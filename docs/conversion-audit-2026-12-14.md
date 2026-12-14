@@ -157,6 +157,25 @@ benchmark an alternative layout engine on a public, anonymized corpus before
 changing the production engine. No paid plan, external conversion provider,
 restarted Modal deployment or production publication is part of this branch.
 
+## Validation
+
+The local PDF/service suite passes 19 checks. The four real LibreOffice tests
+are explicitly skipped on the local Windows environment, where the binary is
+unavailable. All 23 checks passed on the initial Linux CI run. The final workflow
+builds the actual Debian production image and runs the same suite with a 512 MB
+memory limit; CPU throughput is not simulated by that memory limit.
+
+The npm regression suite and static performance budget pass. The existing
+watcher test passes on Linux CI but times out on a nested-template assertion on
+the local Windows environment. That platform issue is outside the converter fix.
+
+Both unmodified production routes were also exercised through the normal website
+verification/upload/download flow using synthetic files. The PDF-to-Word download
+retains its reference and amount. The Word-to-PDF download is a single page with
+its table, reference and amount intact and identifies LibreOffice 7.4. Its rendered
+page was inspected. Those live smoke checks test the existing production release,
+not this unmerged branch.
+
 ## References
 
 - [Stopped PDF converter](https://modal.com/apps/prem736raj/main/ap-iwCNmVohnOUwoX8QWHsDSh)
