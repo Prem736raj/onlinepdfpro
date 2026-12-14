@@ -1,7 +1,7 @@
 # Lightning AI converter deployment
 
 This runs the shared `services/hf-space` Docker image in the owner's Lightning
-CPU Studio. Both conversion routes stay behind bearer authentication. It does
+CPU Studio. Both conversion routes stay behind bearer authentication. It
 installs a separate PaddleOCR PP-StructureV3 CPU runtime for scanned and mixed
 PDFs. Native pages keep pdf2docx; Word rendering uses LibreOffice. Model and
 native dependencies live in separate virtual environments.
