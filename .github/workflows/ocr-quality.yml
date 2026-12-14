@@ -23,7 +23,7 @@ jobs:
           docker run --rm --memory=6g --cpus=2 --user root --entrypoint /bin/sh \
             --volume "$PWD:/workspace:ro" --volume /tmp/quality-results:/quality-results \
             --workdir /workspace converter:ocr -c \
-            'python -m pip install --no-cache-dir pytest httpx && REQUIRE_OCR_TESTS=1 REQUIRE_LIBREOFFICE_TESTS=1 python -m pytest services/tests/test_ocr_integration.py services/tests/test_ocr_routing.py services/tests/test_ocr_export.py services/tests/test_word_rendering.py services/tests/test_native_layout.py -v -s --basetemp=/quality-results --junitxml=/quality-results/results.xml'
+            'python -m pip install --no-cache-dir pytest httpx && REQUIRE_OCR_TESTS=1 REQUIRE_LIBREOFFICE_TESTS=1 python -m pytest services/tests/test_ocr_integration.py services/tests/test_ocr_routing.py services/tests/test_ocr_export.py services/tests/test_word_rendering.py services/tests/test_native_layout.py -v -s -p no:cacheprovider --basetemp=/quality-results/cases --junitxml=/quality-results/results.xml'
       - name: Save synthetic input, Word output and rendered pages
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
