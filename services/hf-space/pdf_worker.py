@@ -414,8 +414,23 @@ def _normalize_column_breaks(output_path: str) -> None:
             else:
                 kind.set(q('val'), previous_kind.get(q('val')))
             properties.remove(previous)
-            run = etree.SubElement(paragraph, q('r'))
-            etree.SubElement(run, q('br')).set(q('type'), 'column')
+            following = paragraph.getnext()
+            if following is not None and following.tag == q('p'):
+                # Put the break at the start of the next text paragraph. A
+                # separate break paragraph consumes a line in the new column.
+                run = etree.Element(q('r'))
+                etree.SubElement(run, q('br')).set(q('type'), 'column')
+                following.insert(1 if following.find(q('pPr')) is not None else 0, run)
+                if not paragraph.findall('.//' + q('t')) and not paragraph.findall('.//' + q('drawing')):
+                    paragraph.getparent().remove(paragraph)
+            else:
+                spacing = properties.find(q('spacing'))
+                if spacing is None:
+                    spacing = etree.SubElement(properties, q('spacing'))
+                for key, value in [('before','0'),('after','0'),('line','1'),('lineRule','exact')]:
+                    spacing.set(q(key), value)
+                run = etree.SubElement(paragraph, q('r'))
+                etree.SubElement(run, q('br')).set(q('type'), 'column')
             changed = True
         if not changed:
             return
