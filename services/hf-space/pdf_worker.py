@@ -387,6 +387,8 @@ def _normalize_column_breaks(output_path: str) -> None:
     path = Path(output_path)
     with zipfile.ZipFile(path) as archive:
         raw = archive.read('word/document.xml')
+        if b'nextColumn' not in raw:
+            return
         root = etree.fromstring(raw, etree.XMLParser(resolve_entities=False, no_network=True))
         sections = root.findall('.//' + q('sectPr'))
         changed = False
@@ -423,6 +425,7 @@ def _normalize_column_breaks(output_path: str) -> None:
             with zipfile.ZipFile(temporary, 'w') as result:
                 for entry in archive.infolist():
                     result.writestr(entry, rewritten if entry.filename == 'word/document.xml' else archive.read(entry.filename))
+            archive.close()
             os.replace(temporary, path)
         finally:
             temporary.unlink(missing_ok=True)
