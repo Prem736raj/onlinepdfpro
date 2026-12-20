@@ -75,7 +75,7 @@ export function prepareHtml(html, { canonicalPath, routes, aliases = new Map(), 
             if (location) edits.push({ start: location.startOffset, end: location.endOffset, text: '' });
         }
         if (node.tagName === 'script' && attribute(node, 'src')?.startsWith('/js/analytics.js')) hasAnalytics = true;
-        if (node.tagName === 'script' && (attribute(node, 'src') || '').includes('pagead2.googlesyndication.com')) hasAdSenseScript = true;
+        if (node.tagName === 'script' && URL.parse(attribute(node, 'src') || '', origin)?.origin === 'https://pagead2.googlesyndication.com') hasAdSenseScript = true;
         if (node.tagName === 'a' || node.tagName === 'link') {
             const href = attribute(node, 'href');
             if (href) change(node, 'href', normalizeUrl(href));
@@ -112,7 +112,7 @@ export function prepareHtml(html, { canonicalPath, routes, aliases = new Map(), 
             let data;
             try { data = JSON.parse(textNode.value); } catch { throw new Error(`Invalid JSON-LD on ${canonicalPath}`); }
             const normalizeData = value => {
-                if (typeof value === 'string') return value.startsWith(origin) ? normalizeUrl(value) : value;
+                if (typeof value === 'string') return URL.parse(value)?.origin === origin ? normalizeUrl(value) : value;
                 if (Array.isArray(value)) return value.map(normalizeData);
                 if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, normalizeData(item)]));
                 return value;

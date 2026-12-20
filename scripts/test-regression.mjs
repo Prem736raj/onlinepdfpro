@@ -62,7 +62,8 @@ check(!/\[data-theme="dark"\]\.checker-bg/.test(read('src/remove-background.html
 
 const htmlToPdf = read('src/tools/html-to-pdf.html');
 check(/function sanitizeHTML\s*\(/.test(htmlToPdf), 'HTML-to-PDF has an explicit sanitizer');
-check(/BLOCKED_HTML_TAGS/.test(htmlToPdf) && /name\.startsWith\('on'\)/.test(htmlToPdf), 'HTML-to-PDF strips active tags and event handlers');
+check(/DOMPurify\.sanitize\(/.test(htmlToPdf) && /RETURN_DOM_FRAGMENT: true/.test(htmlToPdf)
+    && exists('js/vendor/dompurify/purify.min.js'), 'HTML-to-PDF requires local DOMPurify and returns a sanitized fragment');
 check(/replaceChildren\(sanitizeHTML/.test(htmlToPdf) && /appendChild\(sanitizeHTML/.test(htmlToPdf), 'HTML-to-PDF only previews/renders sanitized fragments');
 const textExtractor = read('src/pdf-to-text-extractor.html');
 check(/matchAll\(regex\)/.test(textExtractor) && /matchView\.replaceChildren\(fragment\)/.test(textExtractor) && !/matchView\.innerHTML/.test(textExtractor), 'Text extractor highlights user text with DOM nodes without double-escaping');
@@ -281,11 +282,13 @@ async function browserSmoke() {
             window.showTab('preview');
         });
         const htmlResult = await page.evaluate(() => ({
+            heading: document.querySelector('#previewArea h1')?.textContent,
             xss: window.__onlinePdfProXss,
             scripts: document.querySelectorAll('#previewArea script').length,
             handlers: Array.from(document.querySelectorAll('#previewArea *')).some(node => Array.from(node.attributes).some(attr => attr.name.startsWith('on'))),
             javascriptLinks: Array.from(document.querySelectorAll('#previewArea [href]')).some(node => /^javascript:/i.test(node.getAttribute('href') || ''))
         }));
+        check(htmlResult.heading === 'Safe text', 'HTML-to-PDF preserves the document heading');
         check(!htmlResult.xss && htmlResult.scripts === 0 && !htmlResult.handlers && !htmlResult.javascriptLinks, 'HTML-to-PDF blocks malicious scripts, handlers and javascript URLs in the browser');
 
         // Exercise both OCR privacy branches with a tiny fixture and browser

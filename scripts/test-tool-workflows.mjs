@@ -427,7 +427,7 @@ test("PDF to Text: all pages and literal hostile strings survive TXT/Markdown ex
       false,
     );
     await click(p, "#downloadTxtBtn");
-    assert.match((await download(p)).bytes.toString(), /<script>/);
+    assert.ok((await download(p)).bytes.toString().includes("<script>"));
     await click(p, "#downloadMdBtn");
     assert.match((await download(p, 1)).name, /\.md$/);
     assert.deepEqual(p.testErrors, []);

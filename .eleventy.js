@@ -21,6 +21,9 @@ module.exports = async function(eleventyConfig) {
   eleventyConfig.addPassthroughCopy('src/**/*.css');
   // Publish browser scripts, keeping Eleventy data modules out of the site.
   eleventyConfig.addPassthroughCopy('src/js/**/*.js');
+  eleventyConfig.addPassthroughCopy({
+    'node_modules/dompurify/dist/purify.min.js': 'js/vendor/dompurify/purify.min.js'
+  });
   eleventyConfig.addPassthroughCopy('src/counter.js');
   eleventyConfig.addPassthroughCopy('src/sw.js');
   eleventyConfig.addPassthroughCopy('src/**/*.png');
@@ -75,7 +78,7 @@ module.exports = async function(eleventyConfig) {
     });
 
     let minified = content
-      .replace(/<!--(?!\[if\s)[\s\S]*?-->/g, '')
+      .replace(/<!--(?!\[if\s)[\s\S]*?-->/g, ' ')
       .replace(/\s{2,}/g, ' ')
       .replace(/>\s+</g, '><')
       .replace(/^\s+|\s+$/g, '')

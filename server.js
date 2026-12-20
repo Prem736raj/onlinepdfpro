@@ -1,4 +1,5 @@
 const express = require('express');
+const { rateLimit } = require('express-rate-limit');
 const fs = require('node:fs');
 const path = require('node:path');
 const {
@@ -16,7 +17,7 @@ function getSiteDir() {
   if (fs.existsSync(path.join(BUILT_SITE_DIR, 'index.html'))) {
     return BUILT_SITE_DIR;
   }
-  return ROOT_DIR;
+  throw new Error('Missing _site/index.html. Run npm run build before starting the server.');
 }
 
 function loadRedirects(siteDir) {
@@ -34,6 +35,13 @@ function loadRedirects(siteDir) {
 
 const app = express();
 app.disable('x-powered-by');
+// Limit static assets and misses alike. Do not trust arbitrary forwarded IPs.
+app.use(rateLimit({
+  windowMs: 60_000,
+  limit: 600,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+}));
 
 const siteDir = getSiteDir();
 const redirectRules = loadRedirects(siteDir);
@@ -43,7 +51,8 @@ app.use((req, res, next) => {
     return next();
   }
 
-  const parsedUrl = new URL(req.originalUrl, 'http://localhost');
+  const parsedUrl = URL.parse(req.originalUrl, 'http://localhost');
+  if (!parsedUrl || parsedUrl.origin !== 'http://localhost') return res.sendStatus(400);
   const redirect = resolveRedirect(parsedUrl.pathname, parsedUrl.search, redirectRules);
   if (redirect) {
     return res.redirect(redirect.status, redirect.location);

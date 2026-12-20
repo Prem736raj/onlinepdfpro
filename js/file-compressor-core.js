@@ -1173,9 +1173,9 @@
 
     if (cleanExt === 'svg') {
       return text
-        .replace(/<!--[\s\S]*?-->/g, '')
-        .replace(/<metadata[\s\S]*?<\/metadata>/gi, '')
-        .replace(/\s+(?:inkscape|sodipodi):[a-zA-Z0-9_-]+="[^"]*"/g, '')
+        .replace(/<!--[\s\S]*?-->/g, ' ')
+        .replace(/<metadata[\s\S]*?<\/metadata>/gi, ' ')
+        .replace(/\s+(?:inkscape|sodipodi):[a-zA-Z0-9_-]+="[^"]*"/g, ' ')
         .replace(/(\d+\.\d{2})\d+/g, '$1')
         .replace(/>\s+</g, '><')
         .replace(/\s{2,}/g, ' ')
@@ -1184,7 +1184,7 @@
 
     if (cleanExt === 'xml' || cleanExt === 'html' || cleanExt === 'htm') {
       return text
-        .replace(/<!--(?!\[if)[\s\S]*?-->/g, '')
+        .replace(/<!--(?!\[if)[\s\S]*?-->/g, ' ')
         .replace(/>\s+</g, '><')
         .replace(/\s{2,}/g, ' ')
         .trim();

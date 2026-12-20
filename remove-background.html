@@ -899,6 +899,11 @@
     rCtx.drawImage(origImgObj, 0, 0, w, h);
     origRgba = new Uint8ClampedArray(rCtx.getImageData(0, 0, w, h).data);
 
+    // Only expose decoded pixels to the comparison previews.
+    const previewBlob = await new Promise(resolve => rCanvas.toBlob(resolve, 'image/png'));
+    if (runId !== processingRunId) return;
+    if (!previewBlob) throw new Error('Could not generate the image preview.');
+
     // Pre-size brush path buffer once per image (prevents per-move allocation jank)
     pathCanvas.width = w;
     pathCanvas.height = h;
@@ -925,7 +930,7 @@
 
     // Sync Original & Compare URLs
     revokeUrl(origObjectUrl);
-    origObjectUrl = URL.createObjectURL(file);
+    origObjectUrl = URL.createObjectURL(previewBlob);
     if ($('originalImage')) $('originalImage').src = origObjectUrl;
     if ($('compareBefore_img')) $('compareBefore_img').src = origObjectUrl;
 
