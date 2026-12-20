@@ -1,6 +1,23 @@
 # OnlinePDFPro
 
+<!-- project-tour -->
+![OnlinePDFPro · JavaScript · Python · Cloudflare](docs/showcase/header.svg)
+
 OnlinePDFPro is a web toolkit for working with PDFs, images, documents, QR codes, and related productivity tasks.
+
+[Open site](https://onlinepdfpro.com/) · [Conversion tests](https://github.com/Prem736raj/onlinepdfpro/tree/main/services/tests) · [Portfolio](https://prem736raj.github.io/#onlinepdfpro) · [Report a security concern](SECURITY.md)
+
+## Try it
+
+Try [merging two sample PDFs](https://onlinepdfpro.com/tools/merge-pdf). For Word conversion, compare page count, headings and tables against the input. Formatting can vary with fonts, scans and layout.
+
+## How it works
+
+**Browser tools → optional Worker gateway → conversion service → downloadable output**
+
+Lightweight operations run in the browser. Conversions that need a server use a separate service. The tests check content, page layout and OCR routing.
+
+<!-- /project-tour -->
 
 ## Website
 
