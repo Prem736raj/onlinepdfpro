@@ -1,5 +1,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { parseFragment } from 'parse5';
+
+function labelText(node) {
+  if (node.nodeName === '#text') return node.value;
+  return (node.childNodes || []).map(labelText).join('');
+}
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -74,7 +80,7 @@ for (const check of checks) {
     const buttonMatches = [...html.matchAll(/<button[^>]*class="([^"]*upload-btn[^"]*)"[^>]*>([\s\S]*?)<\/button>/gi)];
     assert.ok(buttonMatches.length >= check.expectedButtons.length, `Expected at least ${check.expectedButtons.length} upload-btn in ${relPath}, found ${buttonMatches.length}`);
 
-    const labels = buttonMatches.map(m => m[2].replace(/<[^>]+>/g, '').trim());
+    const labels = buttonMatches.map(m => labelText(parseFragment(m[2])).trim());
     for (const expected of check.expectedButtons) {
       assert.ok(labels.includes(expected), `Expected button "${expected}" in ${relPath}. Found: ${JSON.stringify(labels)}`);
     }

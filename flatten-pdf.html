@@ -670,13 +670,27 @@
  document.getElementById('resultSummary').textContent = mode === 'forms'
  ? 'Form fields are static. Searchable text, other annotations and links remain.'
  : 'Image-based output: searchable text and interactive document features were removed. Review every page before sharing.';
- document.getElementById('resultStats').innerHTML =
- '<div class="stat-item"><span class="number">' + result.pageCount + '</span><span class="label">Pages Processed</span></div>' +
- (mode === 'forms' ? '<div class="stat-item"><span class="number">' + result.fieldsFlattened + '</span><span class="label">Form Fields Flattened</span></div>' : '');
- document.getElementById('beforeAfter').innerHTML =
- '<span class="file-size size-before">Before: ' + formatSize(originalSize) + '</span>' +
- '<span class="size-arrow" aria-hidden="true">→</span>' +
- '<span class="file-size size-after">After: ' + formatSize(flattenedBytes.length) + '</span>';
+ function resultNode(tag, className, label) {
+ const element = document.createElement(tag);
+ element.className = className;
+ element.textContent = label;
+ return element;
+ }
+ function resultStat(value, label) {
+ const item = resultNode('div', 'stat-item', '');
+ item.append(resultNode('span', 'number', value), resultNode('span', 'label', label));
+ return item;
+ }
+ const stats = document.getElementById('resultStats');
+ stats.replaceChildren(resultStat(result.pageCount, 'Pages Processed'));
+ if (mode === 'forms') stats.append(resultStat(result.fieldsFlattened, 'Form Fields Flattened'));
+ const arrow = resultNode('span', 'size-arrow', '\u2192');
+ arrow.setAttribute('aria-hidden', 'true');
+ document.getElementById('beforeAfter').replaceChildren(
+ resultNode('span', 'file-size size-before', 'Before: ' + formatSize(originalSize)),
+ arrow,
+ resultNode('span', 'file-size size-after', 'After: ' + formatSize(flattenedBytes.length))
+ );
  document.getElementById('resultBox').style.display = 'block';
  try { incrementCounter('flattenPDF'); incrementTodayCount(); } catch (_) {}
  } catch (err) {

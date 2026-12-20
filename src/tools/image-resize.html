@@ -1686,8 +1686,9 @@
 
     presetBtns.forEach(function (b) { b.classList.remove('is-selected'); });
     this.classList.add('is-selected');
-    presetStatus.innerHTML =
-     '<strong>Selected:</strong> ' + activePresetLabel + ' (' + w + ' × ' + h + ' px) • ' + targetDPI + ' DPI • Target &lt; ' + targetKB + ' KB';
+    const selected = document.createElement('strong');
+    selected.textContent = 'Selected:';
+    presetStatus.replaceChildren(selected, ' ' + activePresetLabel + ' (' + w + ' × ' + h + ' px) • ' + targetDPI + ' DPI • Target < ' + targetKB + ' KB');
     updateLiveSpec();
     scheduleLiveRender(0);
    });
