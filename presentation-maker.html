@@ -1,7 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
 
-<head>
+<head><script id="initial-theme" data-cfasync="false">
+(function () {
+    var theme;
+    try { theme = localStorage.getItem('doctools-theme'); } catch (_) {}
+    if (theme !== 'dark' && theme !== 'light') {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    document.documentElement.setAttribute('data-theme', theme);
+})();
+</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- Fix: Force scroll to top on page load (prevents blank-page bug) -->
    
@@ -46,14 +55,6 @@
  <link rel="stylesheet" href="css/mobile-fix-v2.css">
  <link rel="stylesheet" href="css/tools-v2.css">
  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Online Presentation Maker","url":"https://onlinepdfpro.com/presentation-maker","description":"Free online presentation maker to create and edit slides. Export as PPTX or PDF.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
- <script>
- (function() {
-  var saved = localStorage.getItem('doctools-theme');
-  var validSaved = saved === 'light' || saved === 'dark';
-  var systemPrefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  document.documentElement.setAttribute('data-theme', validSaved ? saved : (systemPrefersDark ? 'dark' : 'light'));
- })();
- </script>
  <link rel="preconnect" href="https://fonts.googleapis.com">
  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
  <link href="https://fonts.googleapis.com/css2?family=Roboto&family=Open+Sans&family=Lato&family=Montserrat&family=Poppins&family=Raleway&family=Nunito&family=Inter&family=Playfair+Display&family=Merriweather&family=Source+Sans+3&family=PT+Sans&family=Noto+Sans&family=Ubuntu&family=Rubik&family=Work+Sans&family=Quicksand&family=Mulish&family=Barlow&family=Josefin+Sans&family=Dancing+Script&family=Pacifico&family=Caveat&family=Satisfy&family=Great+Vibes&family=Libre+Baskerville&family=Crimson+Text&family=EB+Garamond&family=Bitter&family=Tinos&family=Noto+Serif&display=swap" rel="stylesheet">
