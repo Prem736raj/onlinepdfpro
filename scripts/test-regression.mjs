@@ -69,7 +69,7 @@ const textExtractor = read('src/pdf-to-text-extractor.html');
 check(/matchAll\(regex\)/.test(textExtractor) && /matchView\.replaceChildren\(fragment\)/.test(textExtractor) && !/matchView\.innerHTML/.test(textExtractor), 'Text extractor highlights user text with DOM nodes without double-escaping');
 
 const worker = read('cf-worker/pdf-api-proxy.js');
-check(/TURNSTILE_SECRET_KEY/.test(worker) && /siteverify/.test(worker), 'Worker validates Turnstile server-side');
+check(!/siteverify|turnstile/i.test(worker), 'Worker requires no verification widget');
 check(/CONVERSION_SIGNING_SECRET/.test(worker) && /x-conversion-token/i.test(worker), 'Conversions require a signed short-lived ticket');
 check(/payload\.path\s*!==\s*pathname/.test(worker), 'Worker strictly binds conversion ticket to target route');
 check(/MODAL_API_TOKEN/.test(worker) && /temporarily unavailable/.test(worker), 'Worker fails closed when Modal authentication is not configured');
@@ -141,12 +141,12 @@ check(/cloudOcrConsent/.test(ocr) && /optional retry|only when you consent|expli
 check(/ocr\.space/.test(ocr) && /Tesseract/i.test(ocr), 'OCR names both local and cloud providers');
 for (const page of ['src/tools/chat-with-pdf.html', 'src/tools/pdf-summarizer.html', 'src/tools/pdf-to-flashcards.html']) {
     const source = read(page);
-    check(/cloudOcrConsent/.test(source) && /requireTurnstileToken/.test(source), `${page} gates cloud OCR and AI requests`);
-    check(/render\(container/.test(source) && /getResponse\(turnstileWidgetId\)/.test(source) && /reset\(turnstileWidgetId\)/.test(source), `${page} explicitly manages its Turnstile widget ID`);
+    check(/cloudOcrConsent/.test(source) && /!cloudOcrConsent\.checked/.test(source), `${page} preserves cloud OCR consent`);
+    check(!/turnstile/i.test(source), page + ' has no AI challenge');
 }
 for (const page of ['src/tools/pdf-to-word.html', 'src/tools/word-to-pdf.html']) {
     const source = read(page);
-    check(/render\(container/.test(source) && /reset\(turnstileWidgetId\)/.test(source), `${page} explicitly renders and resets Turnstile by widget ID`);
+    check(!/turnstile/i.test(source) && /getConversionTicket\(\)/.test(source), page + ' automatically requests a signed conversion ticket');
 }
 check(!exists('src/study-materials.html') && !exists('src/products/dbms-notes.njk') && !exists('src/viewstudymaterials.njk') && !exists('src/_includes/study-detail.njk') && !exists('src/assets/study-materials') && !exists('src/js/store.js') && !exists('src/_data/dbmsPages.js') && !exists('src/_data/storeProducts.js'), 'Deprecated study materials pages, PDFs, and store metadata are removed');
 const pageNumbers = read('src/tools/add-page-numbers-to-pdf.html');

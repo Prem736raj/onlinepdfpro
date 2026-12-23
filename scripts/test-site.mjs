@@ -93,11 +93,10 @@ test('HTML preparation removes empty ad gaps while preserving populated containe
     assert.equal(prepareHtml(result, { canonicalPath: '/', routes: new Map(), csp: "default-src 'self'" }), result);
 });
 
-test('protected tools use the public Turnstile widget key observed in the account dashboard', () => {
+test('conversion and AI pages work without a human verification widget', () => {
     for (const tool of ['chat-with-pdf', 'pdf-summarizer', 'pdf-to-flashcards', 'word-to-pdf', 'pdf-to-word']) {
-        const html = fs.readFileSync(path.join(site, `tools/${tool}.html`), 'utf8');
-        assert.match(html, /sitekey:\s*'0x4AAAAAAEh3z6dQZl38ae8E'/, `${tool}: public widget key`);
-        assert.ok(!html.includes('0x4AAAAAAEh3z6dQZ138ae8E'), `${tool}: mistyped key must not survive`);
+        const html = fs.readFileSync(path.join(site, 'tools', tool + '.html'), 'utf8');
+        assert.doesNotMatch(html, /turnstile|verify you are human|complete the security check/i, tool);
     }
 });
 

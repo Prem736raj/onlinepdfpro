@@ -4,7 +4,7 @@
  * Routes:
  *   POST /ai/chat    — Groq LLM (text chat, summarizer, flashcards)
  *   POST /ai/vision  — OpenRouter (vision/multimodal models)
- *   POST /convert/token — Turnstile-gated short-lived conversion ticket
+ *   POST /convert/token — Rate-limited short-lived conversion ticket
  *   POST /convert/pdf-to-word — Controlled PDF→DOCX gateway
  *   POST /convert/word-to-pdf — Controlled DOC/DOCX/ODT/RTF→PDF gateway
  *   GET  /health     — Health check
@@ -14,7 +14,6 @@
  * Secrets (set via Wrangler CLI, never in wrangler.toml):
  *   - GROQ_API_KEY (secret: npx wrangler secret put GROQ_API_KEY)
  *   - OPENROUTER_API_KEY (secret: npx wrangler secret put OPENROUTER_API_KEY)
- *   - TURNSTILE_SECRET_KEY (secret: npx wrangler secret put TURNSTILE_SECRET_KEY)
  *   - CONVERSION_SIGNING_SECRET (secret: npx wrangler secret put CONVERSION_SIGNING_SECRET)
  *   - MODAL_API_TOKEN (required in production for protected Modal endpoints)
  */
@@ -65,7 +64,7 @@ const ALLOWED_VISION_MODELS = new Set([
 // Browser POSTs send an Origin header from an allowed domain. Requests without
 // an Origin are still handled for health checks, server webhooks, and clients
 // that do not expose the header; the value is defence-in-depth only and never
-// substitutes for Turnstile, signed tickets, JWTs, or HMAC verification.
+// substitutes for signed tickets, JWTs, or HMAC verification.
 function getAllowedOrigins(env) {
     const isProd = (env.ENVIRONMENT || 'production') === 'production';
     return isProd ? PROD_ORIGINS : [...PROD_ORIGINS, ...DEV_ORIGINS];
@@ -143,16 +142,13 @@ export default {
             }
         }
 
-        // Origin is only a CORS/defence-in-depth signal; it is never treated as
-        // authentication. AI and conversion routes also require Turnstile and,
-        // for conversion, a short-lived server-signed ticket.
-        const ip = requestIp(request);
+        // Origin checks constrain browser callers. Quotas apply independently
+        // to all clients, and uploads require a signed route- and IP-bound ticket.
+        if (request.method === 'POST' && PROTECTED_PATHS.has(url.pathname) && !origin) {
+            return jsonResponse({ error: 'Please use OnlinePDFPro to submit this request.' }, 403, corsHeaders);
+        }
 
         if (url.pathname === '/convert/token' && request.method === 'POST') {
-            const token = request.headers.get('x-turnstile-token') || request.headers.get('cf-turnstile-response');
-            if (!await verifyTurnstile(token, ip, env)) {
-                return jsonResponse({ error: 'Security verification failed. Please complete the verification and try again.' }, 403, corsHeaders);
-            }
             let targetPath = '';
             const contentType = request.headers.get('content-type') || '';
             if (contentType.includes('application/json')) {
@@ -175,28 +171,18 @@ export default {
 
         if (CONVERSION_PATHS.has(url.pathname) && request.method === 'POST') {
             if (!await verifyConversionTicket(request, env, url.pathname)) {
-                return jsonResponse({ error: 'Conversion authorization expired or invalid for this route. Please retry the verification.' }, 403, corsHeaders);
+                return jsonResponse({ error: 'Conversion authorization expired or invalid for this route. Please select the file again.' }, 403, corsHeaders);
             }
             return handleConversion(request, env, url.pathname, corsHeaders);
         }
 
         // AI Chat proxy (Groq — text-only LLM)
         if (url.pathname === '/ai/chat' && request.method === 'POST') {
-            const turnstileToken = request.headers.get('x-turnstile-token') || request.headers.get('cf-turnstile-response');
-            const isHuman = await verifyTurnstile(turnstileToken, ip, env);
-            if (!isHuman) {
-                return jsonResponse({ error: 'Security verification failed. Please refresh the page and try again.' }, 403, getCORSHeaders(request, allowedOrigins));
-            }
             return handleGroqChat(request, env, allowedOrigins);
         }
 
         // AI Vision proxy (OpenRouter — multimodal)
         if (url.pathname === '/ai/vision' && request.method === 'POST') {
-            const turnstileToken = request.headers.get('x-turnstile-token') || request.headers.get('cf-turnstile-response');
-            const isHuman = await verifyTurnstile(turnstileToken, ip, env);
-            if (!isHuman) {
-                return jsonResponse({ error: 'Security verification failed. Please refresh the page and try again.' }, 403, getCORSHeaders(request, allowedOrigins));
-            }
             return handleOpenRouterVision(request, env, allowedOrigins);
         }
 
@@ -233,44 +219,12 @@ function getCORSHeaders(request, allowedOrigins) {
     const origin = request.headers.get('Origin') || '';
     const headers = {
         'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Turnstile-Token, cf-turnstile-response, X-Conversion-Token',
+        'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Conversion-Token',
         'Access-Control-Max-Age': '86400',
         'Vary': 'Origin'
     };
     if (allowedOrigins.includes(origin)) headers['Access-Control-Allow-Origin'] = origin;
     return headers;
-}
-
-async function verifyTurnstile(token, ip, env) {
-    const secret = env.TURNSTILE_SECRET_KEY;
-    if (!secret || typeof token !== 'string' || token.length === 0 || token.length > 2048) return false;
-    try {
-        const formData = new FormData();
-        formData.append('secret', secret);
-        formData.append('response', token);
-        if (ip && ip !== 'unknown') formData.append('remoteip', ip);
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 8000);
-        try {
-            const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-            method: 'POST',
-                body: formData,
-                signal: controller.signal
-            });
-        if (!res.ok) return false;
-        const outcome = JSON.parse(new TextDecoder().decode(await readBoundedBytes(res, MAX_JSON_SIZE, { signal: controller.signal })));
-        const hostname = String(outcome.hostname || '').toLowerCase();
-        const allowedHostnames = String(env.TURNSTILE_ALLOWED_HOSTNAMES || 'onlinepdfpro.com,www.onlinepdfpro.com')
-            .split(',').map(value => value.trim().toLowerCase()).filter(Boolean);
-        const hostnameValid = (env.ENVIRONMENT || 'production') !== 'production' && !hostname
-            ? true
-            : allowedHostnames.includes(hostname);
-        return outcome.success === true && hostnameValid;
-        } finally { clearTimeout(timeout); }
-    } catch (err) {
-        console.error('Turnstile verification error:', err);
-        return false;
-    }
 }
 
 function handleCORS(request, allowedOrigins) {
@@ -495,7 +449,7 @@ async function handleConversion(request, env, pathname, corsHeaders) {
                 const hasFallback = i < upstreams.length - 1;
                 try {
                     const candidate = await fetch(upstream, { method: 'POST', headers, body, signal: controller.signal });
-                    if (hasFallback && (candidate.status === 502 || candidate.status === 503 || candidate.status === 504)) {
+                    if (hasFallback && [502, 503, 504, 521, 522, 523, 524, 530].includes(candidate.status)) {
                         candidate.body?.cancel().catch(() => {});
                         console.warn('[Conversion] upstream busy/unavailable, failing over', pathname, candidate.status);
                         continue;
@@ -526,16 +480,18 @@ async function handleConversion(request, env, pathname, corsHeaders) {
                     503: ['The conversion server is busy or starting. Please wait and try again.', 503],
                     504: ['The conversion timed out. Try a smaller or less complex document.', 504]
                 };
-                const failure = failures[response.status];
+                const failure = failures[response.status] || (response.status >= 500
+                    ? ['The conversion server is offline or unreachable. Please try again later.', 503]
+                    : null);
                 if (failure) {
                     const errorHeaders = { ...corsHeaders };
-                    if (response.status === 429 || response.status === 503) {
+                    if (failure[1] === 429 || failure[1] === 503) {
                         const retryAfter = response.headers.get('retry-after') || '5';
                         errorHeaders['Retry-After'] = /^\d{1,3}$/.test(retryAfter) ? retryAfter : '5';
                     }
                     return jsonResponse({ error: failure[0] }, failure[1], errorHeaders);
                 }
-                return jsonResponse({ error: 'Conversion failed. Please verify the document and try again.' }, response.status >= 500 ? 502 : 400, corsHeaders);
+                return jsonResponse({ error: 'The conversion service could not accept the request. Please try again later.' }, 502, corsHeaders);
             }
             // Keep both document directions within the same 50 MB parser budget.
             const output = await readBoundedBytes(response, MAX_CONVERSION_SIZE, { signal: controller.signal, timeoutMs: CONVERSION_TIMEOUT_MS });

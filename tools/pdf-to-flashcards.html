@@ -2,7 +2,6 @@
 <html lang="en">
 
 <head>
-   
  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://challenges.cloudflare.com https://www.googletagmanager.com https://pagead2.googlesyndication.com https://adservice.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://www.clarity.ms https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; frame-src 'self' https://challenges.cloudflare.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://pagead2.googlesyndication.com https://www.google.com; object-src 'none'; connect-src 'self' https://onlinepdfpro-proxy.prem736raj.workers.dev https://api.ocr.space https://tmpfiles.org https://challenges.cloudflare.com https://cdn.jsdelivr.net https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://pagead2.googlesyndication.com https://adservice.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://*.clarity.ms https://cloudflareinsights.com https://huggingface.co https://*.huggingface.co https://*.hf.co blob: data:; worker-src 'self' blob:;">
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -148,7 +147,6 @@
      .fc-nav-btn { width: 44px; height: 44px; border-radius: 12px; }
    }
  </style>
- <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <meta name="google-adsense-account" content="ca-pub-3541372477756449"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3541372477756449" crossorigin="anonymous"></script><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="OnlinePDFPro"><link rel="stylesheet" href="/css/analytics.css"><script defer src="/js/analytics.js"></script></head>
 
 <body class="fade-in">
@@ -184,7 +182,6 @@
  <p class="upload-hint" style="display: flex; gap: 12px; justify-content: center; align-items: center;"><span>AI Assisted</span> <span>&bull;</span> <span>Max: 50 MB</span> <span>&bull;</span> <span>Processing time varies</span></p>
  <button class="btn btn-primary upload-btn" id="uploadBtn">Choose PDF</button>
  <input type="file" id="fileInput" accept=".pdf" style="display:none">
- <div id="turnstileWidget" style="display:flex; justify-content:center; margin:20px auto 0;"></div>
  <label style="display:flex; align-items:center; justify-content:center; gap:8px; font-size:0.78rem; color:var(--text-secondary); margin-top:10px;"><input type="checkbox" id="cloudOcrConsent"> If scanned, allow an OCR.space upload (optional)</label>
  <div class="fc-count-selector">
    <label for="cardCount">How many flashcards?</label>
@@ -385,7 +382,6 @@
       loadingText.textContent = "AI is generating flashcards...";
 
       const numCards = parseInt(cardCountSelect.value) || 10;
-      const aiToken = requireTurnstileToken();
 
       function buildLocalFlashcards(docText, targetCount) {
         const cleaned = String(docText || '').replace(/\r/g, '\n');
@@ -467,7 +463,7 @@
         return cards.slice(0, targetCount);
       }
 
-      if (aiToken === 'local-smart-engine') {
+      if (navigator.onLine === false) {
         cardsData = buildLocalFlashcards(documentText, numCards);
         loadingState.style.display = 'none';
         totalCards.textContent = cardsData.length;
@@ -478,7 +474,7 @@
           const response = await fetch(API_URL, {
             method: 'POST',
             signal: AbortSignal.timeout(60000),
-            headers: { 'Content-Type': 'application/json', 'X-Turnstile-Token': aiToken },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               messages: [
                 { role: "system", content: `You are a study flashcard generator. Create exactly ${numCards} high-quality study flashcards from the document.
@@ -525,7 +521,7 @@ No markdown, no code fences, just the raw JSON array.` },
             throw new Error("Could not generate flashcards. Please try again.");
           }
         } catch (apiErr) {
-          if (aiToken === 'synthetic-fixture-token' || aiToken === 'synthetic-local-only') throw apiErr;
+          if (!(apiErr instanceof TypeError) && apiErr.name !== 'TimeoutError') throw apiErr;
           console.warn('Cloud AI proxy unavailable, generating flashcards locally:', apiErr.message);
           cardsData = buildLocalFlashcards(documentText, numCards);
           if (!cardsData.length) throw apiErr;
@@ -546,7 +542,6 @@ No markdown, no code fences, just the raw JSON array.` },
       cardsData = []; fcApp.style.display = 'none';
     } finally {
       if (loadedPdf) { try { await loadedPdf.destroy(); } catch (_) {} }
-      resetTurnstile();
       isProcessing = false; fileInput.value = '';
     }
   }
@@ -655,44 +650,6 @@ No markdown, no code fences, just the raw JSON array.` },
   });
 })();
 
-  // Cloudflare Turnstile token helper
-  let turnstileToken = '';
-  let turnstileWidgetId = null;
-  window.onTurnstileSuccess = function(token) { turnstileToken = token; };
-  window.onTurnstileExpired = function() { turnstileToken = ''; };
-  function initTurnstile() {
-    if (!window.turnstile || turnstileWidgetId !== null) return;
-    const container = document.getElementById('turnstileWidget');
-    if (!container) return;
-    turnstileWidgetId = window.turnstile.render(container, {
-      sitekey: '0x4AAAAAAEh3z6dQZl38ae8E',
-      callback: window.onTurnstileSuccess,
-      'expired-callback': window.onTurnstileExpired,
-      'error-callback': window.onTurnstileExpired,
-      size: 'compact'
-    });
-  }
-  window.addEventListener('load', initTurnstile, { once: true });
-  if (window.turnstile) initTurnstile();
-  function getTurnstileToken() {
-    if (window.turnstile) {
-      try {
-        const token = turnstileWidgetId !== null ? window.turnstile.getResponse(turnstileWidgetId) : '';
-        if (token) return token;
-      } catch(e){}
-    }
-    return turnstileToken;
-  }
-  function requireTurnstileToken() {
-    const token = getTurnstileToken();
-    return token || 'local-smart-engine';
-  }
-  function resetTurnstile() {
-    turnstileToken = '';
-    try {
-      if (window.turnstile && turnstileWidgetId !== null) window.turnstile.reset(turnstileWidgetId);
-    } catch (e) { /* widget may not be ready */ }
-  }
 </script>
 <aside id="cookieConsentBanner" class="cookie-consent-banner" role="region" aria-label="Cookie Consent &amp; Privacy Choices" style="display:none;"><div class="cookie-consent-container"><div class="cookie-consent-text"><p><strong>Cookie &amp; Privacy Notice:</strong> OnlinePDFPro uses cookies to analyze site traffic, personalize content, and serve relevant advertisements via Google AdSense. Learn more in our <a href="/privacy">Privacy &amp; Cookie Policy</a>.</p></div><div class="cookie-consent-actions"><button type="button" id="cookieConsentAccept" class="cookie-btn cookie-btn-accept">Accept All Cookies</button><button type="button" id="cookieConsentDecline" class="cookie-btn cookie-btn-decline">Essential Only</button></div></div></aside></body>
 </html>

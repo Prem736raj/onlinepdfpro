@@ -2,8 +2,7 @@
 <html lang="en">
 
 <head>
-   
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://www.googletagmanager.com https://pagead2.googlesyndication.com https://www.clarity.ms https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: blob:; object-src 'none'; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.clarity.ms https://challenges.cloudflare.com https://onlinepdfpro-proxy.prem736raj.workers.dev; frame-src https://challenges.cloudflare.com; worker-src 'self' blob:; frame-ancestors 'none';">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://www.googletagmanager.com https://pagead2.googlesyndication.com https://www.clarity.ms; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: blob:; object-src 'none'; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.clarity.ms https://onlinepdfpro-proxy.prem736raj.workers.dev; frame-src 'none'; worker-src 'self' blob:; frame-ancestors 'none';">
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
@@ -46,7 +45,6 @@
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/mobile-fix-v2.css">
     <link rel="stylesheet" href="../css/tools-v2.css">
-    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileApiLoad" async defer></script>
 
     <script type="application/ld+json">
     {
@@ -132,7 +130,6 @@
                 <span style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 0.9rem; opacity: 0.5;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></span>
                 <input type="text" id="globalToolSearch" placeholder="Search tools..." style="padding: 8px 12px 8px 32px; border-radius: 20px; border: 1px solid var(--border, #e2e8f0); background: var(--bg-primary, #fff); color: var(--text-primary, #1a1a2e); font-size: 0.85rem; width: 180px; transition: width 0.2s, border-color 0.2s; outline: none;">
             </div>
-            
                 <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode"
                     type="button" style="font-size:20px; background:none; border:1px solid var(--border); border-radius:50%; width:44px; height:44px; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.2s;">
                     <span class="theme-icon-light"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></span>
@@ -149,8 +146,6 @@
                 <h1 class="tool-title fade-in">Convert Word (.docx) to PDF Online Free</h1>
             </div>
 
-            <div id="turnstileWidget" style="display:flex; justify-content:center; margin:0 auto 12px;"></div>
-            <p id="turnstileStatus" style="text-align:center; color:var(--accent, #d97706); font-size:.86rem; font-weight:600; margin:0 auto 10px;">Step 1: Complete the "Verify you are human" check above before uploading.</p>
             <p style="text-align:center; color:var(--text-secondary); font-size:.82rem; margin:0 auto 18px; max-width:580px;">Server-side conversion: the selected file is sent over HTTPS through our Cloudflare Worker gateway to an isolated LibreOffice container. Complex layouts or custom fonts may render with slight differences—inspect the exported PDF before sharing.</p>
 
             <!-- Upload Zone -->
@@ -239,66 +234,18 @@
             const resultFilename = document.getElementById('resultFilename');
 
             const API_BASE = 'https://onlinepdfpro-proxy.prem736raj.workers.dev';
-            const turnstileStatus = document.getElementById('turnstileStatus');
-            let turnstileToken = '';
-            let turnstileWidgetId = null;
-            function updateTurnstileStatus(verified) {
-                if (!turnstileStatus) return;
-                if (verified) {
-                    turnstileStatus.textContent = 'Security check verified ✓ — drop or choose your Word file below.';
-                    turnstileStatus.style.color = 'var(--success, #16a34a)';
-                } else {
-                    turnstileStatus.textContent = 'Step 1: Complete the "Verify you are human" check above before uploading.';
-                    turnstileStatus.style.color = 'var(--accent, #d97706)';
-                }
-            }
-            window.onTurnstileSuccess = token => {
-                turnstileToken = token;
-                updateTurnstileStatus(Boolean(token));
-            };
-            window.onTurnstileExpired = () => {
-                turnstileToken = '';
-                updateTurnstileStatus(false);
-            };
-            function initTurnstile() {
-                if (!window.turnstile || turnstileWidgetId !== null) return;
-                const container = document.getElementById('turnstileWidget');
-                if (!container) return;
-                turnstileWidgetId = window.turnstile.render(container, {
-                    sitekey: '0x4AAAAAAEh3z6dQZl38ae8E',
-                    callback: window.onTurnstileSuccess,
-                    'expired-callback': window.onTurnstileExpired,
-                    'error-callback': window.onTurnstileExpired,
-                    size: 'compact'
-                });
-            }
-            window.onTurnstileApiLoad = initTurnstile;
-            window.addEventListener('load', initTurnstile, { once: true });
-            if (window.turnstile) initTurnstile();
 
-            function getActiveTurnstileToken() {
-                if (window.turnstile && turnstileWidgetId !== null) {
-                    try {
-                        const t = window.turnstile.getResponse(turnstileWidgetId);
-                        if (t) return t;
-                    } catch (_) {}
-                }
-                return turnstileToken;
-            }
-
-            async function getConversionTicket(activeToken) {
-                if (!activeToken) throw new Error('Please complete the security check first.');
+            async function getConversionTicket() {
                 const response = await fetch(`${API_BASE}/convert/token`, {
                     method: 'POST',
                     headers: {
-                        'Content-Type': 'application/json',
-                        'X-Turnstile-Token': activeToken
+                        'Content-Type': 'application/json'
                     },
                     signal: AbortSignal.timeout(20000),
                     body: JSON.stringify({ target: '/convert/word-to-pdf' })
                 });
                 const body = await response.json().catch(() => ({}));
-                if (!response.ok || !body.token) throw new Error(body.error || 'Security verification failed.');
+                if (!response.ok || !body.token) throw new Error(body.error || 'The converter could not be reached. Please try again later.');
                 return body.token;
             }
 
@@ -377,15 +324,6 @@
                     return;
                 }
 
-                const activeToken = getActiveTurnstileToken();
-                const isSyntheticTest = activeToken === 'synthetic-local-only' || activeToken === 'synthetic-fixture-token';
-                if (!activeToken && !isSyntheticTest) {
-                    fileInput.value = '';
-                    OnlinePDFPro.Toast.error('Please complete the "Verify you are human" security check above first.');
-                    document.getElementById('turnstileWidget')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    return;
-                }
-
                 // Show processing UI
                 uploadZone.style.display = 'none';
                 processingSection.style.display = 'block';
@@ -393,7 +331,7 @@
                 progressBar.style.width = '10%';
                 processingStatus.textContent = 'Uploading document to conversion server...';
 
-                let coldStartTimer = null;
+                let progressTimer = null;
                 try {
                     const arrayBuffer = await file.arrayBuffer();
 
@@ -406,9 +344,9 @@
                     else if (ext === '.odt') contentType = 'application/vnd.oasis.opendocument.text';
                     else if (ext === '.rtf') contentType = 'application/rtf';
 
-                    const conversionTicket = await getConversionTicket(activeToken);
-                    coldStartTimer = setTimeout(() => {
-                        processingStatus.textContent = 'Waking conversion server and rendering PDF (first run after idle can take 30–50s)...';
+                    const conversionTicket = await getConversionTicket();
+                    progressTimer = setTimeout(() => {
+                        processingStatus.textContent = 'Still converting your file. Large documents can take longer...';
                     }, 4000);
                     const response = await fetch(`${API_BASE}/convert/word-to-pdf`, {
                         method: 'POST',
@@ -423,7 +361,7 @@
                     progressBar.style.width = '80%';
 
                     if (!response.ok) {
-                        let errText = 'Conversion failed. Please check if the document is a valid Word file.';
+                        let errText = 'The conversion service did not respond correctly. Please try again later.';
                         try {
                             const errJson = await response.json();
                             if (errJson.error) errText = errJson.error;
@@ -456,11 +394,8 @@
                     OnlinePDFPro.Toast.error('Error: ' + err.message);
                     uploadZone.style.display = 'block'; fileInput.value = '';
                     processingSection.style.display = 'none';
-                    turnstileToken = '';
-                    updateTurnstileStatus(false);
-                    if (window.turnstile && turnstileWidgetId !== null) window.turnstile.reset(turnstileWidgetId);
                 } finally {
-                    if (coldStartTimer) clearTimeout(coldStartTimer);
+                    if (progressTimer) clearTimeout(progressTimer);
                 }
             }
             const convertAnotherBtn = document.getElementById('convertAnotherBtn');
@@ -470,9 +405,6 @@
                     processingSection.style.display = 'none';
                     uploadZone.style.display = 'block';
                     fileInput.value = '';
-                    turnstileToken = '';
-                    updateTurnstileStatus(false);
-                    if (window.turnstile && turnstileWidgetId !== null) window.turnstile.reset(turnstileWidgetId);
                 });
             }
         })();
