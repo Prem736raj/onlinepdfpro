@@ -46,7 +46,6 @@ const env = {
     ENVIRONMENT: 'production', RELEASE_ID: 'test-release',
     API_RATE_LIMITER: limiter, AI_CHAT_LIMITER: limiter,
     AI_VISION_LIMITER: limiter, CONVERSION_LIMITER: limiter,
-    TURNSTILE_SECRET_KEY: 'test-only-turnstile-secret',
     CONVERSION_SIGNING_SECRET: 'test-only-ticket-signing-secret',
     MODAL_API_TOKEN: 'test-only-modal-token',
     PDF_TO_WORD_URL: 'https://conversion.example/pdf-to-word',
@@ -213,13 +212,10 @@ for (const [route, binding] of [['/ai/chat', 'AI_CHAT_LIMITER'], ['/ai/vision', 
 
 test('conversion tickets are signed and bound to route and client IP', async () => {
     const originalFetch = globalThis.fetch;
-    globalThis.fetch = async url => {
-        assert.equal(String(url), 'https://challenges.cloudflare.com/turnstile/v0/siteverify');
-        return Response.json({ success: true, hostname: 'onlinepdfpro.com' });
-    };
+    globalThis.fetch = async () => assert.fail('Ticket issuance must not call external verification');
     try {
         const response = await request('/convert/token', { method: 'POST', headers: {
-            'Content-Type': 'application/json', 'X-Turnstile-Token': 'test-human'
+            'Content-Type': 'application/json'
         }, body: JSON.stringify({ target: '/convert/pdf-to-word' }) });
         assert.equal(response.status, 200);
         const { token, target } = await response.json();
@@ -238,14 +234,26 @@ test('conversion tickets are signed and bound to route and client IP', async () 
     } finally { globalThis.fetch = originalFetch; }
 });
 
-test('Turnstile success from another hostname cannot authorize a conversion', async () => {
+for (const route of ['/ai/chat', '/ai/vision', '/convert/token', '/convert/pdf-to-word', '/convert/word-to-pdf']) {
+    test(route + ' rejects absent and untrusted origins', async () => {
+        for (const Origin of ['', 'https://attacker.example']) {
+            const result = await request(route, { method: 'POST', headers: { Origin, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ target: '/convert/pdf-to-word' }) });
+            assert.equal(result.status, 403);
+        }
+    });
+}
+
+test('a disconnected conversion tunnel reports an outage instead of blaming the document', async () => {
     const originalFetch = globalThis.fetch;
-    globalThis.fetch = async () => Response.json({ success: true, hostname: 'attacker.example' });
+    globalThis.fetch = async () => new Response('error code: 1033', { status: 530 });
     try {
-        const response = await request('/convert/token', { method: 'POST', headers: {
-            'Content-Type': 'application/json', 'X-Turnstile-Token': 'test-human'
-        }, body: JSON.stringify({ target: '/convert/pdf-to-word' }) });
-        assert.equal(response.status, 403);
+        const result = await internal.handleConversion(new Request('https://example.test', {
+            method: 'POST', body: '%PDF-1.7\n', headers: { 'content-type': 'application/pdf' }
+        }), env, '/convert/pdf-to-word', {});
+        assert.equal(result.status, 503);
+        assert.match((await result.json()).error, /offline or unreachable/);
+        assert.equal(result.headers.get('retry-after'), '5');
     } finally { globalThis.fetch = originalFetch; }
 });
 

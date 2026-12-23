@@ -150,9 +150,9 @@ pytest tests/test_quality.py -v --tb=short
 | `API_KEY` | _(empty)_ | Optional API key for authentication |
 | `ALLOWED_ORIGINS` | `https://onlinepdfpro.com,https://www.onlinepdfpro.com` | CORS allowed origins (comma-separated) |
 
-The production Worker additionally requires `TURNSTILE_SECRET_KEY`,
-`CONVERSION_SIGNING_SECRET`, and `MODAL_API_TOKEN` as Cloudflare secrets. Keep
-all three out of source control and rotate them if they have ever been exposed.
+The production Worker additionally requires
+`CONVERSION_SIGNING_SECRET` and `MODAL_API_TOKEN` as Cloudflare secrets. Keep
+both out of source control and rotate them if they have ever been exposed.
 
 ## API Reference
 

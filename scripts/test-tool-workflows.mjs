@@ -779,7 +779,6 @@ test("Flashcards: AI response validation, coverage, Unicode CSV and same-file re
     },
   });
   try {
-    await p.evaluate(() => onTurnstileSuccess("synthetic-local-only"));
     await upload(p, "#fileInput", fixtures.pdf);
     await p.waitForFunction(() =>
       document
@@ -799,7 +798,6 @@ test("Flashcards: AI response validation, coverage, Unicode CSV and same-file re
         },
       ],
     };
-    await p.evaluate(() => onTurnstileSuccess("synthetic-local-only"));
     await upload(p, "#fileInput", fixtures.pdf);
     await visible(p, "#fcApp");
     assert.match(await p.$eval("#documentScope", (e) => e.textContent), /3/);
@@ -824,7 +822,6 @@ test("Flashcards: AI response validation, coverage, Unicode CSV and same-file re
         },
       ],
     };
-    await p.evaluate(() => onTurnstileSuccess("synthetic-local-only"));
     await upload(p, "#fileInput", fixtures.pdf);
     await p.waitForFunction(() =>
       document.getElementById("backText").textContent.includes("END OF ANSWER"),
@@ -879,14 +876,12 @@ for (const [name, route, fixture, extension] of [
       },
     });
     try {
-      await p.evaluate(() => onTurnstileSuccess("synthetic-local-only"));
       await upload(p, "#fileInput", fixtures[fixture]);
       await p.waitForFunction(
         () => document.getElementById("fileInput").value === "",
       );
       assert.ok(p.testAlerts.some((x) => /valid|invalid|expected/i.test(x)));
       valid = true;
-      await p.evaluate(() => onTurnstileSuccess("synthetic-local-only"));
       await upload(p, "#fileInput", fixtures[fixture]);
       await visible(p, "#resultsSection");
       await click(p, "#downloadBtn");

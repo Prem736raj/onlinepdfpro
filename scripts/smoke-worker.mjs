@@ -54,10 +54,18 @@ export async function smokeWorker({ baseUrl, release, request = fetch,
     const unknown = await probe('/not-a-real-route');
     assert.equal(unknown.response.status, 404, 'Unknown routes must return 404');
     for (const route of ['/ai/chat', '/ai/vision', '/convert/token', '/convert/pdf-to-word', '/convert/word-to-pdf']) {
-        const result = await probe(route, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
-        assert.equal(result.response.status, 403, `${route}: unauthenticated work must be rejected`);
+        // Token issuance and AI require the site origin. Uploads still require a signed ticket.
+        const origin = route === '/convert/token' || route.startsWith('/ai/') ? '' : 'https://onlinepdfpro.com';
+        const result = await probe(route, { method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json' }, body: '{}' });
+        assert.equal(result.response.status, 403, `${route}: requests without an origin or upload ticket must be rejected`);
         assert.equal(typeof result.body.error, 'string', `${route}: usable error required`);
     }
+    const ticket = await probe('/convert/token', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ target: '/convert/pdf-to-word' })
+    });
+    assert.equal(ticket.response.status, 200, 'The site must be able to request a conversion ticket');
+    assert.ok(ticket.body.token && ticket.body.target === '/convert/pdf-to-word', 'Missing conversion ticket or target');
     const hostile = await probe('/ai/chat', { method: 'POST', headers: {
         Origin: 'https://not-onlinepdfpro.example', 'Content-Type': 'application/json'
     }, body: '{}' });

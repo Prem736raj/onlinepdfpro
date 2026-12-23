@@ -40,7 +40,7 @@ try {
     const errors = [];
     let ocrCalls = 0;
     let failAi = true;
-    const cors = { 'Access-Control-Allow-Origin': base, 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, X-Turnstile-Token' };
+    const cors = { 'Access-Control-Allow-Origin': base, 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' };
     page.on('pageerror', error => errors.push(error.message));
     await page.setRequestInterception(true);
     page.on('request', request => {
@@ -56,9 +56,7 @@ try {
         }
         return request.respond({ status: 200, contentType: request.resourceType() === 'script' ? 'application/javascript' : 'text/plain', body: '' });
     });
-    const token = () => page.evaluate(() => window.onTurnstileSuccess('synthetic-fixture-token'));
     await page.goto(`${base}/tools/pdf-summarizer.html`, { waitUntil: 'load' });
-    await token();
     await (await page.$('#fileInput')).uploadFile(longFixture);
     await page.waitForFunction(() => document.querySelector('#loadingText').textContent.includes('Request quota reached'));
     const summaryRequest = requests.at(-1).body;
@@ -68,7 +66,6 @@ try {
     assert.equal(await page.$eval('#uploadZone', el => el.style.display), 'block');
     assert.equal(await page.$eval('#loadingState .spinner', el => el.style.display), 'none');
     failAi = false;
-    await token();
     await (await page.$('#fileInput')).uploadFile(longFixture);
     await page.waitForFunction(() => document.querySelector('#summaryResult').style.display === 'block');
     assert.match(await page.$eval('#summaryContent', el => el.textContent), /Synthetic answer/);
@@ -88,7 +85,6 @@ try {
 
     const send = async question => {
         await page.waitForFunction(() => !document.querySelector('#sendBtn').disabled);
-        await token();
         await page.type('#chatInput', question);
         const count = requests.length;
         const response = page.waitForResponse(result => result.url().includes('/ai/') && result.request().method() === 'POST');
