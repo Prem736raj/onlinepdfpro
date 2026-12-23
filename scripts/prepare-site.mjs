@@ -3,11 +3,15 @@
 // Apply shared production metadata to BOTH kinds of page, using parsed HTML
 // locations so document scripts, styles, and tool markup remain byte-identical.
 import fs from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parse } from 'parse5';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+// Standalone tools bypass Nunjucks. Install the same synchronous script on
+// both kinds of pages before any stylesheet or body can paint.
+const themeScript = readFileSync(new URL('../src/_includes/partials/scripts.njk', import.meta.url), 'utf8').trim();
 const origin = 'https://onlinepdfpro.com';
 export const cleanPath = relative => {
     const url = `/${relative.replaceAll('\\', '/')}`;
@@ -137,6 +141,10 @@ export function prepareHtml(html, { canonicalPath, routes, aliases = new Map(), 
             }
         }
     });
+    if (head?.sourceCodeLocation?.startTag && !head.childNodes.some(node => attribute(node, 'id') === 'initial-theme')) {
+        const at = head.sourceCodeLocation.startTag.endOffset;
+        edits.push({ start: at, end: at, text: themeScript });
+    }
     if (!hasCanonical && head?.sourceCodeLocation?.endTag) {
         const at = head.sourceCodeLocation.endTag.startOffset;
         edits.push({ start: at, end: at, text: `<link rel="canonical" href="${origin}${aliases.get(canonicalPath) || canonicalPath}">` });

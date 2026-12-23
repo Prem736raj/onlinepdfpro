@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'parse5';
 import { createRequire } from 'node:module';
@@ -14,6 +15,31 @@ const files = fs.readdirSync(site, { recursive: true }).filter(file => file.ends
 const redirectLines = fs.readFileSync(path.join(root, 'src/_redirects'), 'utf8').split(/\r?\n/)
     .map(line => line.trim()).filter(line => line && !line.startsWith('#'));
 const redirects = new Map(redirectLines.map(line => line.split(/\s+/).slice(0, 2)));
+
+test('every page applies its theme before styling or loading app.js', () => {
+    let script;
+    for (const file of files) {
+        if (/^google[0-9a-f]+\.html$/.test(file)) continue;
+        const html = fs.readFileSync(path.join(site, file), 'utf8');
+        const first = html.match(/<head\b[^>]*>\s*<script id="initial-theme"[^>]*>([\s\S]*?)<\/script>/i);
+        assert.ok(first, file);
+        assert.equal(html.split('doctools-theme').length, 2, file);
+        script ??= first[1];
+        assert.equal(first[1], script, file);
+    }
+    for (const [saved, dark, expected] of [
+        ['dark', false, 'dark'], ['light', true, 'light'], [null, true, 'dark'],
+        [null, false, 'light'], ['invalid', true, 'dark'], ['blocked', true, 'dark']
+    ]) {
+        let applied;
+        vm.runInNewContext(script, {
+            localStorage: { getItem() { if (saved === 'blocked') throw Error(); return saved; } },
+            window: { matchMedia: () => ({ matches: dark }) },
+            document: { documentElement: { setAttribute(name, value) { applied = [name, value]; } } }
+        });
+        assert.deepEqual(applied, ['data-theme', expected]);
+    }
+});
 
 test('the homepage focuses on six featured workflows while the directory preserves every tool', () => {
     const registry = createRequire(import.meta.url)('../src/_data/tools.js').tools;

@@ -1,7 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
 
-<head>
+<head><script id="initial-theme" data-cfasync="false">
+(function () {
+    var theme;
+    try { theme = localStorage.getItem('doctools-theme'); } catch (_) {}
+    if (theme !== 'dark' && theme !== 'light') {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    document.documentElement.setAttribute('data-theme', theme);
+})();
+</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- Fix: Force scroll to top on page load (prevents blank-page bug) -->
    
@@ -436,16 +445,6 @@
  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
  <!-- MOBILE FIX -->
 
- <!-- Theme Prevention (FOIT) -->
- <script>
- (function() {
-  var savedTheme = localStorage.getItem('doctools-theme');
-  var theme = savedTheme === 'light' || savedTheme === 'dark'
-    ? savedTheme
-    : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-  document.documentElement.setAttribute('data-theme', theme);
-})();
- </script>
 <meta name="google-adsense-account" content="ca-pub-3541372477756449"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3541372477756449" crossorigin="anonymous"></script><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="OnlinePDFPro"><link rel="stylesheet" href="/css/analytics.css"><script defer src="/js/analytics.js"></script></head>
 
 <body>

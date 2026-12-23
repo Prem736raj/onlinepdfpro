@@ -9,15 +9,16 @@
 
 const ThemeManager = {
     init() {
-        const savedTheme = localStorage.getItem('doctools-theme');
+        let savedTheme;
+        try { savedTheme = localStorage.getItem('doctools-theme'); } catch (_) {}
         const hasExplicitTheme = savedTheme === 'light' || savedTheme === 'dark';
         const mediaQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
         const initialTheme = hasExplicitTheme ? savedTheme : (mediaQuery && mediaQuery.matches ? 'dark' : 'light');
-        this.setTheme(initialTheme, hasExplicitTheme);
+        this.setTheme(initialTheme, false);
 
         if (!hasExplicitTheme && mediaQuery) {
             const applySystemTheme = (event) => {
-                if (!localStorage.getItem('doctools-theme')) {
+                if (!this.hasUserChoice) {
                     this.setTheme(event.matches ? 'dark' : 'light', false);
                 }
             };
@@ -35,7 +36,10 @@ const ThemeManager = {
     setTheme(theme, persist = true) {
         if (theme !== 'light' && theme !== 'dark') theme = 'light';
         document.documentElement.setAttribute('data-theme', theme);
-        if (persist) localStorage.setItem('doctools-theme', theme);
+        if (persist) {
+            this.hasUserChoice = true;
+            try { localStorage.setItem('doctools-theme', theme); } catch (_) {}
+        }
     },
 
     toggle() {
@@ -59,7 +63,7 @@ const MobileMenu = {
         };
 
         document.querySelectorAll('.menu-toggle').forEach((button) => {
-            setMenuIcon(button, button.textContent.trim() || '☰');
+            setMenuIcon(button, button.textContent.trim() || 'â˜°');
             if (!button.getAttribute('aria-label') || button.getAttribute('aria-label') === 'Menu') {
                 button.setAttribute('aria-label', 'Open menu');
             }
@@ -71,7 +75,7 @@ const MobileMenu = {
         if (menuToggle && nav) {
             const closeMenu = () => {
                 nav.classList.remove('active');
-                setMenuIcon(menuToggle, '☰');
+                setMenuIcon(menuToggle, 'â˜°');
                 menuToggle.classList.remove('open');
                 menuToggle.setAttribute('aria-expanded', 'false');
                 menuToggle.setAttribute('aria-label', 'Open menu');
@@ -79,7 +83,7 @@ const MobileMenu = {
             menuToggle.addEventListener('click', (e) => {
                 e.stopPropagation();
                 const isOpen = nav.classList.toggle('active');
-                setMenuIcon(menuToggle, isOpen ? '✕' : '☰');
+                setMenuIcon(menuToggle, isOpen ? 'âœ•' : 'â˜°');
                 menuToggle.classList.toggle('open', isOpen);
                 menuToggle.setAttribute('aria-expanded', String(isOpen));
                 menuToggle.setAttribute('aria-label', isOpen ? 'Close menu' : 'Open menu');
@@ -469,7 +473,7 @@ const HistoryDB = {
     },
     _getToolName() {
         const titleEl = document.querySelector('.tool-title');
-        if (titleEl) return titleEl.textContent.split('\u2014')[0].split('\u2013')[0].split('—')[0].split('–')[0].trim();
+        if (titleEl) return titleEl.textContent.split('\u2014')[0].split('\u2013')[0].split('â€”')[0].split('â€“')[0].trim();
         return document.title.split('|')[0].trim() || 'Unknown Tool';
     },
     async saveEntry(blob, filename, originalFiles = null) {
@@ -624,7 +628,7 @@ const Downloader = {
         dlBtn.type = 'button';
         dlBtn.className = 'rename-dl-btn';
         dlBtn.id = 'renameDlBtn';
-        dlBtn.textContent = '⬇ Download';
+        dlBtn.textContent = 'â¬‡ Download';
         actions.append(cancelBtn, dlBtn);
         sheet.append(title, inputWrap, actions);
         overlay.appendChild(sheet);
@@ -780,7 +784,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (toolPage) {
         const t = document.querySelector('.tool-title');
         if (t) {
-            const name = t.textContent.split('—')[0].trim();
+            const name = t.textContent.split('â€”')[0].trim();
             const id = window.location.pathname.split('/').pop().replace('.html', '');
             RecentlyUsed.add(id, name);
         }
