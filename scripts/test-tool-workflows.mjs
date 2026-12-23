@@ -880,7 +880,9 @@ for (const [name, route, fixture, extension] of [
       await p.waitForFunction(
         () => document.getElementById("fileInput").value === "",
       );
-      assert.ok(p.testAlerts.some((x) => /valid|invalid|expected/i.test(x)));
+      const error = await p.$eval(".toast-error", (node) => node.textContent);
+      assert.match(error, /conversion service returned an invalid/i);
+      assert.equal(await p.$("#turnstileWidget"), null);
       valid = true;
       await upload(p, "#fileInput", fixtures[fixture]);
       await visible(p, "#resultsSection");
