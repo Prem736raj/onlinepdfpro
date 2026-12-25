@@ -40,13 +40,10 @@ module.exports = async function(eleventyConfig) {
   eleventyConfig.addPassthroughCopy('src/**/*.otf');
   eleventyConfig.addPassthroughCopy('src/**/*.wasm');
   eleventyConfig.addPassthroughCopy('src/**/*.gz');
-  // Vendor libraries are committed under the repository-level js/ directory
-  // because several of them are large binary/runtime assets. Copy them into
-  // the deployable site as well; otherwise an _site-only Pages deployment
-  // would publish the HTML without the libraries its tools load. The two
-  // fontkit files are sourced from src/js/vendor so they are not copied twice.
+  // Keep one source for each vendor runtime under js/vendor. Copy only the
+  // listed libraries so the Pages artifact includes every tool dependency.
   [
-    'docx', 'file-saver', 'heic2any', 'html2canvas', 'jspdf',
+    'docx', 'file-saver', 'fontkit', 'heic2any', 'html2canvas', 'jspdf',
     'jszip', 'pdf-decrypt', 'pdf-encrypt',
     'pdfjs', 'pdflib', 'pptxgenjs', 'qr-code-styling', 'tesseract'
   ].forEach(name => eleventyConfig.addPassthroughCopy({ [`js/vendor/${name}`]: `js/vendor/${name}` }));
